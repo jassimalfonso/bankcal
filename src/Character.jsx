@@ -5,7 +5,7 @@ import { BUDDIES, Buddy } from './buddies'
 export function moodFor(budget, spent) {
   if (budget == null) return 'sleepy'
   const left = budget - spent
-  if (left < 0) return 'calm' // a bigger day is nothing for the buddy to worry about
+  if (left < 0) return 'full' // a bigger day: the buddy is happily stuffed
   if (left / budget < 0.15) return 'ok'
   return 'happy'
 }

@@ -18,14 +18,13 @@ import { WeighCard } from './WeighIn'
 import { weekTicks } from '../habits'
 import Activity from './Activity'
 import { WordsCard } from './DailyCards'
+import { BIG_DAY, pickBy } from '../motivation'
 
 function message(name, budget, spent, week) {
   if (budget == null) return `${name} is asleep until you set a daily budget.`
   const left = budget - spent
-  // a bigger day is put in its real context: the week
-  if (left < 0) return week?.days > 1 && week.net >= 0
-    ? `A bigger day, and your week is still ${fmt(week.net)} kcal under. Nothing to make up for.`
-    : 'A bigger day. It happens, and one day changes very little. Nothing to make up for.'
+  // above budget is no big deal: a light line, plus the week for perspective
+  if (left < 0) return `${pickBy(BIG_DAY, dayKey()).replaceAll('{name}', name)}${week?.days > 1 && week.net >= 0 ? ` Your week is still ${fmt(week.net)} kcal under.` : ''}`
   if (spent === 0) return `Full tank. ${name} is ready for the day.`
   if (left / budget < 0.15) return `Nearly empty. Pick something light next.`
   return `${name} is feeling light. Keep it going.`
@@ -156,7 +155,7 @@ export default function Today(props) {
           <>
             <div className="hero-num" key={left} data-bump="1">
               <b>{fmt(shownLeft ?? 0)}</b>
-              <span>{party ? 'kcal enjoyed' : over ? 'kcal above today' : 'kcal left'}</span>
+              <span>{party ? 'kcal enjoyed' : over ? 'kcal extra today' : 'kcal left'}</span>
             </div>
             <p className="hero-msg">{party ? `${profile.name} is celebrating with you. Enjoy every bite.` : message(profile.name, budget, spent, props.week)}</p>
             {props.focus && <button className="focus-chip" onClick={() => props.focus.go === 'train' ? props.goTab('train') : props.focus.go === 'habits' ? goSetup('habits') : null}><span>One thing today</span>{props.focus.emoji} {props.focus.text}</button>}

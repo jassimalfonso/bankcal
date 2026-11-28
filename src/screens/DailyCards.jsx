@@ -1,7 +1,7 @@
 import { createPortal } from 'react-dom'
 import { weekSummary, deficitDays, fmt, KCAL_PER_KG, fmtSleep, sleepHours, SLEEP_TARGET, DEFAULT_BED, DEFAULT_WAKE } from '../calc'
 import { GOOD_REFS, OVER_REFS, pick, useVerse } from '../quotes'
-import { BOUNCE_BACK, GOOD_DAY } from '../motivation'
+import { BIG_DAY_TITLES, GOOD_DAY, pickBy } from '../motivation'
 import { useEffect, useRef, useState } from 'react'
 import ShareSheet from './ShareSheet'
 import Character from '../Character'
@@ -175,16 +175,16 @@ export function DayResult({ profile, budget, spent, earn, streakDays, today, wee
   const net = budget - spent
   const good = net >= 0
   const verse = useVerse(pick(good ? GOOD_REFS : OVER_REFS, today), today)
-  const quote = pick(good ? GOOD_DAY : BOUNCE_BACK, today)
+  const quote = good ? pick(GOOD_DAY, today) : null // a big day needs no pep talk
   return createPortal(
     <div className="sheet-wrap center" onClick={onClose}>
       <div className={`daily-card result ${good ? 'good' : 'over'}`} onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Today's result">
         {good && <div className="confetti" aria-hidden="true">{Array.from({ length: 18 }, (_, i) => <i key={i} style={{ '--i': i }} />)}</div>}
-        <Character kind={profile.character} mood={good ? 'happy' : 'calm'} size={110} className="bob" acc={profile.accessory} />
-        <h2>{good ? 'Good job!' : 'Day closed. A bigger one, and that’s okay'}</h2>
+        <Character kind={profile.character} mood={good ? 'happy' : 'full'} size={110} className="bob" acc={profile.accessory} />
+        <h2>{good ? 'Good job!' : pickBy(BIG_DAY_TITLES, today)}</h2>
         {good
           ? <p className="big-net">+{fmt(net)} <span>kcal saved</span></p>
-          : <p className="muted over-line">{fmt(-net)} kcal above today’s budget</p>}
+          : <p className="muted over-line">{fmt(-net)} kcal extra. No big deal.</p>}
         {good ? (
           <>
             <p className="muted">You stayed within your budget{earn.total > 0 ? ` and earned ${fmt(earn.total)} kcal from activity` : ''}.</p>
@@ -192,15 +192,14 @@ export function DayResult({ profile, budget, spent, earn, streakDays, today, wee
           </>
         ) : (
           <div className="tips">
-            <p className="muted">One day changes very little. Here’s what went right:</p>
             <ul>
-              <li>You logged {logged > 1 ? `all ${logged} things you ate` : 'your day'}. Being honest with the numbers is the habit that matters most.</li>
-              {earn.total > 0 && <li>You moved: {fmt(earn.total)} kcal from steps and workouts.</li>}
+              <li>You logged {logged > 1 ? `all ${logged} things` : 'it'} anyway. That’s the real win ✅</li>
+              {earn.total > 0 && <li>You moved too: {fmt(earn.total)} kcal 👟</li>}
               {week?.days > 1 && week.net >= 0
-                ? <li>Your last 7 days are still {fmt(week.net)} kcal under budget overall.</li>
-                : <li>Your budget is back in full tomorrow.</li>}
+                ? <li>Your week is still {fmt(week.net)} kcal under. See? Tiny blip 📉</li>
+                : <li>Fresh budget tomorrow, same as always 🌅</li>}
             </ul>
-            <p className="muted">There’s nothing to make up for. Eat normally tomorrow.</p>
+            <p className="muted">Nothing to make up for. Just eat normally tomorrow.</p>
           </div>
         )}
         {quote && (
@@ -215,7 +214,7 @@ export function DayResult({ profile, budget, spent, earn, streakDays, today, wee
             <span className="word-ref">{verse.reference}{verse.version ? ` · ${verse.version}` : ''}</span>
           </div>
         )}
-        <button className="btn-primary" onClick={onClose}>{good ? 'Close my day' : 'Got it'}</button>
+        <button className="btn-primary" onClick={onClose}>{good ? 'Close my day' : 'No biggie'}</button>
       </div>
     </div>
   , document.body

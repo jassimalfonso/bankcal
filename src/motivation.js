@@ -34,3 +34,18 @@ export const BOUNCE_BACK = [
   { text: 'Patience is the key to relief.', by: 'Arabic proverb' },
   { text: 'Start where you are. Use what you have. Do what you can.', by: 'Arthur Ashe' },
 ]
+
+// A day above budget is no big deal, so the app says so with a smile. One line per day, picked
+// by the date so it stays the same all day. {name} is the buddy.
+export const BIG_DAY = [
+  'Big appetite day. {name} fully approves 😋',
+  'Plot twist: you were hungry. No big deal.',
+  '{name} is in a happy food coma. Worth it.',
+  'The budget was more of a suggestion today. Fine by {name}.',
+  'Tank’s full, and then some. Carry on 🚀',
+  'Some days are snack days. This was one.',
+  '{name} saw nothing. Delicious nothing 🤫',
+  'Extra fuel on board. Tomorrow’s a normal day.',
+]
+export const BIG_DAY_TITLES = ['That was a feast day 🍝', 'Big day. No biggie 😋', 'Well fed and done for the day 🌙', 'A proper appetite today 🍽️']
+export const pickBy = (list, key) => list[[...String(key)].reduce((a, c) => a + c.charCodeAt(0), 0) % list.length]
