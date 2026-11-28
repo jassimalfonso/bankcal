@@ -36,18 +36,30 @@ import Onboarding from './screens/Onboarding'
 import { play } from './sound'
 import { IconMe, IconTrain, IconPlus, IconStatement, IconToday } from './icons'
 
+// Light, dark, or auto (follow the phone). Auto is resolved here to plain 'light' or 'dark' on the
+// page, so every dark-mode style applies in auto as well, and it switches live with the phone.
 function useMode(mode) {
+  const [dark, setDark] = useState(false)
   useEffect(() => {
-    document.documentElement.dataset.mode = mode
-    const dark = mode === 'dark' || (mode === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches)
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#101114' : '#F2F3F7')
+    if (mode == null) return
+    const mq = matchMedia('(prefers-color-scheme: dark)')
+    const apply = () => {
+      const d = mode === 'dark' || (mode === 'auto' && mq.matches)
+      document.documentElement.dataset.mode = d ? 'dark' : 'light'
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', d ? '#101114' : '#F2F3F7')
+      setDark(d)
+    }
+    apply()
+    mq.addEventListener?.('change', apply)
+    return () => mq.removeEventListener?.('change', apply)
   }, [mode])
+  return dark
 }
 
 export default function App() {
   const [user, setUser] = useState(undefined) // undefined = still checking
   useEffect(() => onAuthStateChanged(auth, setUser), [])
-  useMode('light')
+  useMode(user || DEMO ? null : 'light') // signed out: always light. Signed in, the profile decides (below)
 
   if (DEMO && location.search.includes('buddies')) return <BuddySheet />
   if (DEMO && !location.search.includes('signin')) return <Bank user={{ uid: 'demo', email: 'demo@example.com' }} />
@@ -83,17 +95,17 @@ function Bank({ user }) {
     addEventListener('scroll', on, { passive: true })
     return () => removeEventListener('scroll', on)
   }, [])
-  useMode(profile?.mode ?? 'light')
+  const darkNow = useMode(profile?.mode ?? 'light')
   useEffect(() => {
     const bg = profile?.bg ?? 'glow'
     document.body.dataset.bg = bg
     // match the phone's status bar to the top of the background
-    const dark = document.documentElement.dataset.mode === 'dark' || (document.documentElement.dataset.mode === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches)
+    const dark = darkNow
     const top = dark
       ? { sunrise: '#3a2020', ocean: '#10243a', meadow: '#1a2a14', lavender: '#221a3a', sakura: '#3a1a26', beach: '#0f2838', peach: '#3a2612', dusk: '#161a3a', paper: '#1a1a1a' }[bg] ?? '#101114'
       : { sunrise: '#ffe7d6', ocean: '#d8ecff', meadow: '#e6f6d8', lavender: '#ebe3ff', sakura: '#ffe3ee', beach: '#cfefff', peach: '#ffe6c9', dusk: '#d9dcff', paper: '#ffffff' }[bg] ?? '#F2F3F7'
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', top)
-  }, [profile?.bg, profile?.mode])
+  }, [profile?.bg, profile?.mode, darkNow])
 
   // Re-check the clock every minute and when the app returns to the front, so a new day starts on time
   const [, tick] = useState(0)
