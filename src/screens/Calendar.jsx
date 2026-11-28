@@ -62,7 +62,7 @@ export default function Calendar(props) {
             </button>
           ))}
         </div>
-        <div className="cal-legend"><span><i className="good" />Within budget</span><span><i className="over" />Over</span><span><i />Not logged</span></div>
+        <div className="cal-legend"><span><i className="good" />Within budget</span><span><i className="over" />Bigger day</span><span><i />Not logged</span></div>
       </section>
 
       <div className="tiles two">

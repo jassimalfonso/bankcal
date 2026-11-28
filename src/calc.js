@@ -741,3 +741,20 @@ export function sumMacros(entries) {
   for (const e of entries) { const m = macrosOf(e); if ('p' in m) { p += m.p; c += m.c; f += m.f; n++ } }
   return { p: Math.round(p), c: Math.round(c), f: Math.round(f), n, of: entries.length }
 }
+
+// ───────── The week, not the day ─────────
+// One bigger day matters very little; the last 7 days together are the honest picture. Returns the
+// calories under (+) or above (−) budget across the logged days of the last 7, today included.
+export function weekBalance(entries, budgetFor, todayKey) {
+  const spent = {}
+  for (const e of entries) spent[e.day] = (spent[e.day] ?? 0) + e.kcal
+  const [y, m, d] = todayKey.split('-').map(Number)
+  let net = 0, days = 0
+  for (let i = 0; i < 7; i++) {
+    const k = dayKey(new Date(y, m - 1, d - i))
+    const b = budgetFor(k)
+    if (!(k in spent) || b == null) continue
+    net += b - spent[k]; days++
+  }
+  return { net: Math.round(net), days }
+}

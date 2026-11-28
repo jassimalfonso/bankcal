@@ -3,7 +3,6 @@
 // the "good" or "bounce back" lists.
 export const MOTIVATION = [
   { text: 'The journey of a thousand miles begins with one step.', by: 'Lao Tzu' },
-  { text: 'Fall seven times, stand up eight.', by: 'Japanese proverb' },
   { text: 'Well done is better than well said.', by: 'Benjamin Franklin' },
   { text: 'Little by little, one travels far.', by: 'Spanish proverb' },
   { text: 'Discipline is the bridge between goals and accomplishment.', by: 'Jim Rohn' },
@@ -32,8 +31,6 @@ export const GOOD_DAY = [
 ]
 
 export const BOUNCE_BACK = [
-  { text: 'Fall seven times, stand up eight.', by: 'Japanese proverb' },
-  { text: 'Our greatest glory is not in never falling, but in rising every time we fall.', by: 'Oliver Goldsmith' },
   { text: 'Patience is the key to relief.', by: 'Arabic proverb' },
   { text: 'Start where you are. Use what you have. Do what you can.', by: 'Arthur Ashe' },
 ]

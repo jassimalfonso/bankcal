@@ -65,7 +65,7 @@ export default function Statement(props) {
         </div>
         <p className="chart-detail">
           <b>{sel.d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}</b>
-          {props.profile?.days?.[sel.key]?.party ? ' · 🎉 celebration day' : ''}{sel.items.length ? <> · ate {fmt(sel.spent)}{budgetFor(sel.key) != null ? ` of ${fmt(budgetFor(sel.key))}` : ''}{sel.net != null ? <> · <span className={sel.net < 0 ? 'neg' : 'pos'}>{sel.net >= 0 ? `${fmt(sel.net)} under` : `${fmt(-sel.net)} over`}</span></> : ''}</> : ' · nothing logged'}
+          {props.profile?.days?.[sel.key]?.party ? ' · 🎉 celebration day' : ''}{sel.items.length ? <> · ate {fmt(sel.spent)}{budgetFor(sel.key) != null ? ` of ${fmt(budgetFor(sel.key))}` : ''}{sel.net != null ? <> · <span className={sel.net < 0 ? 'calm' : 'pos'}>{sel.net >= 0 ? `${fmt(sel.net)} under` : `${fmt(-sel.net)} over`}</span></> : ''}</> : ' · nothing logged'}
           <small>{open ? ' Tap the bar again to close' : ' Tap a bar for that day’s details'}</small>
         </p>
         {open && <DayDetail d={sel} budget={budgetFor(sel.key)} profile={props.profile} onFull={() => document.getElementById('day-list')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} />}
@@ -94,7 +94,7 @@ export default function Statement(props) {
 
       <h2 className="group-title" id="day-list">
         {sel.key === dayKey() ? 'Today' : sel.d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' })}
-        {sel.net != null && <span className={sel.net < 0 ? 'neg' : 'pos'}>{sel.net >= 0 ? `${fmt(sel.net)} saved` : `${fmt(-sel.net)} over`}</span>}
+        {sel.net != null && <span className={sel.net < 0 ? 'neg' : 'pos'}>{sel.net >= 0 ? `${fmt(sel.net)} saved` : `${fmt(-sel.net)} above budget`}</span>}
       </h2>
       {sel.items.length ? (
         <ul className="card list">{sel.items.map((e) => <Row key={e.id} e={e} cats={props.profile?.foodCats} onEdit={() => props.editEntry?.(e)} />)}</ul>
@@ -326,7 +326,7 @@ function DeficitCard({ mine, profile, keys, today }) {
       {pickD && (() => {
         const r = rows.find((x) => x.key === pickD)
         const when = new Date(pickD + 'T12:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })
-        return <p className="chart-detail"><b>{when}</b>{r.deficit == null ? ' · nothing logged' : <> · used {fmt(r.used)} · ate {fmt(r.ate)} · <span className={r.deficit > 0 ? 'pos' : 'neg'}>{r.deficit > 0 ? `${fmt(r.deficit)} deficit` : `${fmt(-r.deficit)} over`}</span></>}</p>
+        return <p className="chart-detail"><b>{when}</b>{r.deficit == null ? ' · nothing logged' : <> · used {fmt(r.used)} · ate {fmt(r.ate)} · <span className={r.deficit > 0 ? 'pos' : 'calm'}>{r.deficit > 0 ? `${fmt(r.deficit)} deficit` : `${fmt(-r.deficit)} over`}</span></>}</p>
       })()}
       <p className="df-foot">Tap a day for details. Up = burned more than you ate. {now ? 'Today counts as you go.' : ''} Days with nothing logged are left out.</p>
     </section>

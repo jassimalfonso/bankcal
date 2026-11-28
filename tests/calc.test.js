@@ -386,3 +386,11 @@ test('macros scale with the portion and total up per day', () => {
   assert.deepEqual(mOf({ p: 24, c: '', f: 3 }), {})
   assert.deepEqual(sumMacros([{ kcal: 300, p: 20, c: 30, f: 10 }, { kcal: 100 }, { kcal: 50, p: 1.4, c: 2, f: 0 }]), { p: 21, c: 32, f: 10, n: 2, of: 3 })
 })
+
+import { weekBalance } from '../src/calc.js'
+test('weekBalance adds up the last 7 logged days and skips days with no budget', () => {
+  const entries = [{ day: '2026-11-29', kcal: 2300 }, { day: '2026-11-28', kcal: 1500 }, { day: '2026-11-25', kcal: 1800 }, { day: '2026-11-24', kcal: 9000 }, { day: '2026-11-20', kcal: 5000 }]
+  const budgetFor = (k) => (k === '2026-11-24' ? null : 2000) // the 24th was a celebration day
+  assert.deepEqual(weekBalance(entries, budgetFor, '2026-11-29'), { net: 400, days: 3 })
+  assert.deepEqual(weekBalance([], budgetFor, '2026-11-29'), { net: 0, days: 0 })
+})

@@ -170,21 +170,21 @@ export function WelcomeBack({ profile, left, onDone, onSkipNext, leaving }) {
   )
 }
 
-export function DayResult({ profile, budget, spent, earn, streakDays, today, onClose }) {
+export function DayResult({ profile, budget, spent, earn, streakDays, today, week, logged, onClose }) {
   useEscape(onClose)
   const net = budget - spent
   const good = net >= 0
   const verse = useVerse(pick(good ? GOOD_REFS : OVER_REFS, today), today)
   const quote = pick(good ? GOOD_DAY : BOUNCE_BACK, today)
-  // 30 min brisk walk (5.6 km/h ≈ 4.3 MET, net of resting)
-  const walkKcal = Math.round(3.3 * (+profile.weight || 70) * 0.5)
   return createPortal(
     <div className="sheet-wrap center" onClick={onClose}>
       <div className={`daily-card result ${good ? 'good' : 'over'}`} onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Today's result">
         {good && <div className="confetti" aria-hidden="true">{Array.from({ length: 18 }, (_, i) => <i key={i} style={{ '--i': i }} />)}</div>}
-        <Character kind={profile.character} mood={good ? 'happy' : 'worried'} size={110} className="bob" acc={profile.accessory} />
-        <h2>{good ? 'Good job!' : 'Not today, and that’s okay'}</h2>
-        <p className="big-net">{good ? `+${fmt(net)}` : `−${fmt(-net)}`} <span>kcal {good ? 'saved' : 'over'}</span></p>
+        <Character kind={profile.character} mood={good ? 'happy' : 'calm'} size={110} className="bob" acc={profile.accessory} />
+        <h2>{good ? 'Good job!' : 'Day closed. A bigger one, and that’s okay'}</h2>
+        {good
+          ? <p className="big-net">+{fmt(net)} <span>kcal saved</span></p>
+          : <p className="muted over-line">{fmt(-net)} kcal above today’s budget</p>}
         {good ? (
           <>
             <p className="muted">You stayed within your budget{earn.total > 0 ? ` and earned ${fmt(earn.total)} kcal from activity` : ''}.</p>
@@ -192,12 +192,15 @@ export function DayResult({ profile, budget, spent, earn, streakDays, today, onC
           </>
         ) : (
           <div className="tips">
-            <p className="muted">One day doesn’t undo your progress. Some ways to bounce back:</p>
+            <p className="muted">One day changes very little. Here’s what went right:</p>
             <ul>
-              <li>A 30-minute brisk walk earns back about {fmt(walkKcal)} kcal{walkKcal >= -net ? ', enough to cover today' : ''}.</li>
-              <li>Plan tomorrow’s first meal tonight, and keep it high in protein.</li>
-              <li>Log before you eat tomorrow, not after.</li>
+              <li>You logged {logged > 1 ? `all ${logged} things you ate` : 'your day'}. Being honest with the numbers is the habit that matters most.</li>
+              {earn.total > 0 && <li>You moved: {fmt(earn.total)} kcal from steps and workouts.</li>}
+              {week?.days > 1 && week.net >= 0
+                ? <li>Your last 7 days are still {fmt(week.net)} kcal under budget overall.</li>
+                : <li>Your budget is back in full tomorrow.</li>}
             </ul>
+            <p className="muted">There’s nothing to make up for. Eat normally tomorrow.</p>
           </div>
         )}
         {quote && (

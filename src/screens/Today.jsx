@@ -19,10 +19,13 @@ import { weekTicks } from '../habits'
 import Activity from './Activity'
 import { WordsCard } from './DailyCards'
 
-function message(name, budget, spent) {
+function message(name, budget, spent, week) {
   if (budget == null) return `${name} is asleep until you set a daily budget.`
   const left = budget - spent
-  if (left < 0) return `${name} went ${fmt(-left)} kcal over. Tomorrow is a fresh start.`
+  // a bigger day is put in its real context: the week
+  if (left < 0) return week?.days > 1 && week.net >= 0
+    ? `A bigger day, and your week is still ${fmt(week.net)} kcal under. Nothing to make up for.`
+    : 'A bigger day. It happens, and one day changes very little. Nothing to make up for.'
   if (spent === 0) return `Full tank. ${name} is ready for the day.`
   if (left / budget < 0.15) return `Nearly empty. Pick something light next.`
   return `${name} is feeling light. Keep it going.`
@@ -153,9 +156,9 @@ export default function Today(props) {
           <>
             <div className="hero-num" key={left} data-bump="1">
               <b>{fmt(shownLeft ?? 0)}</b>
-              <span>{party ? 'kcal enjoyed' : over ? 'kcal over' : 'kcal left'}</span>
+              <span>{party ? 'kcal enjoyed' : over ? 'kcal above today' : 'kcal left'}</span>
             </div>
-            <p className="hero-msg">{party ? `${profile.name} is celebrating with you. Enjoy every bite.` : message(profile.name, budget, spent)}</p>
+            <p className="hero-msg">{party ? `${profile.name} is celebrating with you. Enjoy every bite.` : message(profile.name, budget, spent, props.week)}</p>
             {props.focus && <button className="focus-chip" onClick={() => props.focus.go === 'train' ? props.goTab('train') : props.focus.go === 'habits' ? goSetup('habits') : null}><span>One thing today</span>{props.focus.emoji} {props.focus.text}</button>}
             {todays.length > 0 && (props.closed
               ? <p className="day-closed">🌙 Day closed <button className="link-btn" onClick={props.reopenDay}>Reopen</button></p>
