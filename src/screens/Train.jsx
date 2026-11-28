@@ -51,6 +51,8 @@ export default function Train(props) {
   const customs = profile.customEx ?? []
   const routine = profile.routine ?? []
   const [q, setQ] = useState('')
+  const [allEx, setAllEx] = useState(false)
+  const [allPlans, setAllPlans] = useState(false)
   const [custom, setCustom] = useState(null) // 'new' or an exercise being edited
   const saveCustom = (c) => updateProfile({
     customEx: customs.some((x) => x.id === c.id) ? customs.map((x) => (x.id === c.id ? c : x)) : [...customs, c],
@@ -67,6 +69,8 @@ export default function Train(props) {
   const t = q.trim().toLowerCase()
   const match = (e) => !t || e.name.toLowerCase().includes(t) || (e.muscles ?? '').toLowerCase().includes(t)
   const list = EXERCISES.filter((e) => (group === 'all' || e.group === group) && match(e))
+  // the full list is long: show the first few until asked, or until a search or filter narrows it
+  const short = !allEx && !q.trim() && group === 'all' && list.length > 8
   const mine = group === 'all' || group === 'mine' ? customs.filter(match) : []
 
   const sideRef = useRef(null)
@@ -173,12 +177,13 @@ export default function Train(props) {
             <button className="btn-primary" onClick={() => startPlan(rec.plan, rec.days)}>{active?.id === rec.plan.id ? 'Keep this plan' : 'Start this plan'}</button>
           </div>
           <p className="recs-title plans-all">Or pick any plan</p>
-          {PLANS.map((p) => (
+          {(allPlans ? PLANS : PLANS.filter((p) => p.id === active?.id || p.id === rec.plan.id).concat(PLANS.filter((p) => p.id !== active?.id && p.id !== rec.plan.id)).slice(0, 2)).map((p) => (
             <button key={p.id} className={`card plan-pick ${active?.id === p.id ? 'on' : ''}`} onClick={() => startPlan(p, p.days)}>
               <span className="pc-emoji">{p.emoji}</span>
               <span><b>{p.name}</b><small>{p.days}×/week · about {toSession(p, p.sessions[0], level).min} min · {p.level}</small><em>{p.blurb}</em></span>
             </button>
           ))}
+          {!allPlans && PLANS.length > 2 && <button className="btn-soft show-more" onClick={() => setAllPlans(true)}>Show {PLANS.length - 2} more plans <span aria-hidden="true">⌄</span></button>}
           {browse && <button className="link-btn center" onClick={() => setBrowse(false)}>Keep my current plan</button>}
         </div>
       )}
@@ -209,9 +214,10 @@ export default function Train(props) {
             <span className="ex-dose">Edit</span>
           </button>
         ))}
-        {list.map((ex) => <ExRow key={ex.id} ex={ex} level={level} profile={profile} kg={kgFor(ex)} onOpen={() => setOpen(ex)} fav={favs.includes(ex.id)} />)}
+        {(short ? list.slice(0, 6) : list).map((ex) => <ExRow key={ex.id} ex={ex} level={level} profile={profile} kg={kgFor(ex)} onOpen={() => setOpen(ex)} fav={favs.includes(ex.id)} />)}
         {list.length + mine.length === 0 && <p className="ex-none">Nothing matches “{q}”. You can add it as your own exercise.</p>}
       </div>
+      {short && <button className="btn-soft show-more" onClick={() => setAllEx(true)}>Show all {list.length} exercises <span aria-hidden="true">⌄</span></button>}
       <button className="btn-soft create-ex" onClick={() => setCustom(q.trim() && list.length + mine.length === 0 ? { name: q.trim(), emoji: '✅', kind: 'reps', weighted: false, met: 3.8 } : 'new')}>＋ Create my own exercise</button>
       <p className="fine">These are general guides for healthy adults. Stop if anything hurts (beyond normal muscle effort), and check with a doctor first if you’re pregnant, injured or managing a health condition.</p>
 

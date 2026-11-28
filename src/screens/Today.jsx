@@ -31,7 +31,7 @@ function message(name, budget, spent, week) {
   return `${name} is feeling light. Keep it going.`
 }
 
-export function Ring({ value, size = 220, stroke = 20, children }) {
+export function Ring({ value, size = 190, stroke = 18, children }) {
   const r = (size - stroke) / 2
   const c = 2 * Math.PI * r
   return (
@@ -139,7 +139,7 @@ export default function Today(props) {
       )}
       <section ref={heroRef} className={`card hero ${over ? 'is-over' : ''}`}>
         <Ring value={party ? 1 : budget ? (over ? 1 : left / budget) : 0}>
-          <span className="munch" key={todays.length}><Character kind={profile.character} mood={mood} size={112} className="bob" acc={profile.accessory} /></span>
+          <span className="munch" key={todays.length}><Character kind={profile.character} mood={mood} size={98} className="bob" acc={profile.accessory} /></span>
         </Ring>
 
         {budget == null ? (
@@ -233,10 +233,7 @@ export default function Today(props) {
             <h2 className="group-title">Meals{todays.length > 1 && <MealView value={mealView} onChange={setMealView} />}</h2>
             <MealShortcut {...props} />
             {todays.length === 0 ? (
-              <div className="card empty">
-                <p>No meals yet today.</p>
-                <p className="muted">Tap the + button before you eat.</p>
-              </div>
+              <p className="empty-line">No meals yet today. Tap + before you eat.</p>
             ) : (
               (() => {
                 const row = (e) => <Row key={e.id} e={e} cats={profile?.foodCats} fresh={props.fresh === e.id} onEdit={() => props.editEntry?.(e)} onAgain={props.logFood ? () => { again(e); usedRowTip() } : undefined} onHold={() => { setMenu(e); usedRowTip() }} onDelete={() => { removeEntry(e.id); notify(`Removed ${e.name}`, () => addEntry({ name: e.name, kcal: e.kcal, meal: e.meal, photo: e.photo, cat: e.cat })) }} />

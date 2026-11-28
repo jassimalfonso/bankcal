@@ -66,8 +66,30 @@ function DeleteAccount({ profile, deleteAccount }) {
   )
 }
 
+// One Settings section: a row with a one-line summary that opens in place
+function Sec({ id, emoji, title, summary, open, set, children }) {
+  const on = open === id
+  return (
+    <section className={`sec ${on ? 'open' : ''}`} id={`sec-${id}`}>
+      <button className="card sec-head" onClick={() => set(on ? null : id)} aria-expanded={on}>
+        <span className="sec-emoji" aria-hidden="true">{emoji}</span>
+        <span className="sec-text"><b>{title}</b>{!on && summary && <small>{summary}</small>}</span>
+        <i aria-hidden="true">›</i>
+      </button>
+      {on && <div className="sec-body">{children}</div>}
+    </section>
+  )
+}
+
 export default function Me({ user, profile: p, updateProfile, resetProgress, partner, openWords, today, celebrate, notify, party, setParty, deleteAccount, startTour }) {
   const [confirmReset, setConfirmReset] = useState(false)
+  // sections open one at a time, so Settings reads as a short list of rows
+  const [sec, setSec] = useState(null)
+  useEffect(() => {
+    const open = (e) => { setSec(e.detail); setTimeout(() => document.getElementById(`sec-${e.detail}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80) }
+    window.addEventListener('bankcal:open-sec', open)
+    return () => window.removeEventListener('bankcal:open-sec', open)
+  }, [])
   const sideRef = useRef(null)
   useSideFit(sideRef)
   const set = updateProfile
@@ -114,12 +136,6 @@ export default function Me({ user, profile: p, updateProfile, resetProgress, par
         </div>
       </header>
 
-      <nav className="jump-row" aria-label="Jump to a section">
-        <button onClick={startTour}>🧭 Tour</button>
-        {[['goal', '🎯 Goal'], ['breaks', '🏖️ Breaks'], ['about', '👤 About you'], ['day', '🌙 Your day'], ['habits', '✅ Habits'], ...(partner ? [['partner', '🤝 Partner']] : []), ['buddy', '🥚 Buddy'], ['look', '🎨 Look']].map(([id, l]) => (
-          <button key={id} onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>{l}</button>
-        ))}
-      </nav>
 
       <section className="card account">
         <Character kind={p.character} mood="happy" size={58} acc={p.accessory} />
@@ -140,7 +156,7 @@ export default function Me({ user, profile: p, updateProfile, resetProgress, par
       </section>
       </div>
 
-      <h2 className="group-title" id="goal">Your goal</h2>
+      <Sec id="goal" emoji="🎯" title="Your goal" open={sec} set={setSec} summary={`${maintaining ? 'Maintain' : 'Lose weight'}${p.targetWeight && !maintaining ? ` · target ${p.targetWeight} kg` : ''}`}>
       <div className="seg goal-seg">
         <button className={!maintaining ? 'on' : ''} onClick={() => maintaining && set({ goal: 'lose05', ...(p.losePlan ?? {}), maintainWeight: null })}>Lose weight</button>
         <button className={maintaining ? 'on' : ''} onClick={() => { if (maintaining) return; goMaintain(); notify?.('Switched to Maintain. Your lose-weight plan is kept, tap Lose weight to bring it back.') }}>Maintain</button>
@@ -213,9 +229,14 @@ export default function Me({ user, profile: p, updateProfile, resetProgress, par
       )}
 
 
+      </Sec>
+
+      <Sec id="breaks" emoji="🏖️" title="Breaks" open={sec} set={setSec} summary={party ? 'Celebration day is on' : p.vacationOn ? 'On vacation' : 'Celebration, weekend and vacation days'}>
       <BreaksSettings profile={p} updateProfile={updateProfile} today={today} partner={partner} celebrate={celebrate} notify={notify} party={party} setParty={setParty} />
 
-      <h2 className="group-title" id="about">About you</h2>
+      </Sec>
+
+      <Sec id="about" emoji="👤" title="About you" open={sec} set={setSec} summary={[p.sex === 'f' ? 'Female' : p.sex === 'm' ? 'Male' : null, p.height ? `${p.height} cm` : null, p.weight ? `${p.weight} kg` : null].filter(Boolean).join(' · ')}>
       <div className="card form-list">
         <Line label="Sex">
           <div className="seg">
@@ -238,7 +259,9 @@ export default function Me({ user, profile: p, updateProfile, resetProgress, par
         <Line label="Weight"><SaveNum value={p.weight ?? ''} unit="kg" ph="80" decimal onSave={(v) => { set({ weight: v }); notify?.(`Weight saved: ${v} kg. Your budget is updated.`) }} /></Line>
       </div>
 
-      <h2 className="group-title" id="day">Your day</h2>
+      </Sec>
+
+      <Sec id="day" emoji="🌙" title="Your day" open={sec} set={setSec} summary={`Wake ${p.wakeTime ?? DEFAULT_WAKE} · bed ${p.bedTime ?? DEFAULT_BED}${p.macros ? ' · macros on' : ''}`}>
       <div className="card form-list">
         <Line label="Wake up"><input className="date-in" type="time" value={p.wakeTime ?? DEFAULT_WAKE} onChange={(e) => set({ wakeTime: e.target.value })} /></Line>
         <Line label="Bedtime"><input className="date-in" type="time" value={p.bedTime ?? DEFAULT_BED} onChange={(e) => set({ bedTime: e.target.value })} /></Line>
@@ -269,11 +292,16 @@ export default function Me({ user, profile: p, updateProfile, resetProgress, par
       </div>
       <p className="fine">A new day starts at midnight. If the morning welcome is on, it greets you the first time you open the app that day. An hour before bed, “Close my day” appears, and at bedtime BankCal offers to close it for you. Anything eaten after midnight counts toward the new day.</p>
 
+      </Sec>
+
+      <Sec id="habits" emoji="✅" title="Tiny habits" open={sec} set={setSec} summary={`${(p.habits ?? []).length || 'No'} habit${(p.habits ?? []).length === 1 ? '' : 's'} on`}>
       <HabitPicker profile={p} updateProfile={set} />
+      </Sec>
 
-      {partner && <PartnerSettings partner={partner} profile={p} updateProfile={set} />}
 
-      <h2 className="group-title" id="buddy">Buddy</h2>
+      {partner && <Sec id="partner" emoji="🤝" title="Partner" open={sec} set={setSec} summary="Linking, what you share, and reminders"><PartnerSettings partner={partner} profile={p} updateProfile={set} /></Sec>}
+
+      <Sec id="buddy" emoji="🥚" title="Buddy" open={sec} set={setSec} summary="Your buddy and what it wears">
       <div className="card buddy-card"><BuddyGrid value={p.character} onChange={(id) => set({ character: id })} /></div>
       <div className="card acc-card">
         <div className="acc-head">
@@ -288,7 +316,9 @@ export default function Me({ user, profile: p, updateProfile, resetProgress, par
         </div>
       </div>
 
-      <h2 className="group-title" id="look">Look and feel</h2>
+      </Sec>
+
+      <Sec id="look" emoji="🎨" title="Look and feel" open={sec} set={setSec} summary={`Colour, background, ${p.appearance === 'dark' ? 'dark' : p.appearance === 'light' ? 'light' : 'auto'} mode`}>
       <div className="card form-list">
         <div className="line colour-line">
           <span className="line-label">Colour</span>
@@ -317,6 +347,8 @@ export default function Me({ user, profile: p, updateProfile, resetProgress, par
           </div>
         </Line>
       </div>
+
+      </Sec>
 
       <button className="card tour-line" onClick={startTour}>
         <span aria-hidden="true">🧭</span>

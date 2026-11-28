@@ -8,6 +8,7 @@ import BodyCard from './BodyCard'
 import Progress from './Progress'
 import ShareSheet from './ShareSheet'
 import ReplaySheet from './ReplaySheet'
+import Fold from '../Fold'
 import Activity from './Activity'
 import { WeeklyCard } from './DailyCards'
 
@@ -32,7 +33,7 @@ export default function Statement(props) {
   useSideFit(sideRef, recapRef, view)
   const sel = days.find((d) => d.key === pick)
   const logged = days.filter((d) => d.net != null)
-  const top = Math.max(budget ?? 0, ...days.map((d) => d.spent), 1) * 1.1
+  const top = Math.max(budget ?? 0, ...days.map((d) => d.spent), 1) * 1.08
 
   return (
     <>
@@ -53,15 +54,27 @@ export default function Statement(props) {
 
       <section className="card chart">
         <div className="bars">
-          {budget != null && <div className="budget-line" style={{ bottom: `calc(26px + 174px * ${budget / top})` }}><span>Budget {fmt(budget)}</span></div>}
-          {days.map((d) => (
-            <button key={d.key} className={`bar ${pick === d.key ? 'on' : ''}`} onClick={() => { setOpen(pick === d.key ? !open : true); setPick(d.key) }} aria-expanded={pick === d.key && open} aria-label={`${d.d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' })}: ${d.items.length ? `${fmt(d.spent)} kcal` : 'nothing logged'}. Tap for details.`}>
-              <span className="bar-track">
-                <span className={`bar-fill ${d.net != null && d.net < 0 ? 'over' : ''}`} style={{ height: `${(d.spent / top) * 100}%` }} />
-              </span>
-              <span className="bar-day">{d.d.toLocaleDateString('en-GB', { weekday: 'short' }).slice(0, 2)}</span>
-            </button>
-          ))}
+          {budget != null && <div className="budget-line" style={{ bottom: `calc(26px + (100% - 48px) * ${budget / top})` }}><span>Budget {fmt(budget)}</span></div>}
+          {days.map((d) => {
+            const b = budgetFor(d.key)
+            const within = b != null ? Math.min(d.spent, b) : d.spent // the part inside that day's budget
+            const extra = b != null ? Math.max(0, d.spent - b) : 0   // anything above it, drawn in the sunny colour
+            const isToday = d.key === dayKey()
+            return (
+              <button key={d.key} className={`bar ${pick === d.key ? 'on' : ''} ${isToday ? 'today' : ''}`} onClick={() => { setOpen(pick === d.key ? !open : true); setPick(d.key) }} aria-expanded={pick === d.key && open} aria-label={`${d.d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' })}: ${d.items.length ? `${fmt(d.spent)} kcal` : 'nothing logged'}. Tap for details.`}>
+                <span className="bar-col">
+                  {d.items.length > 0 && <span className="bar-val" style={{ bottom: `${(d.spent / top) * 100}%` }}>{fmt(d.spent)}</span>}
+                  {d.items.length > 0
+                    ? <span className="bar-stack" style={{ height: `${Math.max(3, (d.spent / top) * 100)}%` }}>
+                        {extra > 0 && <span className="bar-extra" style={{ flex: extra }} />}
+                        <span className="bar-in" style={{ flex: Math.max(within, 1) }} />
+                      </span>
+                    : <span className="bar-none" />}
+                </span>
+                <span className="bar-day">{d.d.toLocaleDateString('en-GB', { weekday: 'short' }).slice(0, 2)}</span>
+              </button>
+            )
+          })}
         </div>
         <p className="chart-detail">
           <b>{sel.d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}</b>
@@ -81,7 +94,7 @@ export default function Statement(props) {
       {replay && <ReplaySheet mine={mine} profile={props.profile} budgetFor={budgetFor} notify={props.notify} onClose={() => setReplay(false)} />}
 
       <SleepWeek days={days} log={props.profile?.days ?? {}} profile={props.profile} mine={mine} />
-      <SleepCoach profile={props.profile} mine={mine} />
+      <Fold height={250} more="Show tonight’s plan"><SleepCoach profile={props.profile} mine={mine} /></Fold>
       </>}
 
       <h2 className="group-title">Progress</h2>
@@ -90,7 +103,7 @@ export default function Statement(props) {
       <Milestones badges={props.profile?.badges ?? {}} character={props.profile?.character} notify={props.notify} />
 
       <h2 className="group-title">Your body</h2>
-      <BodyCard {...props} />
+      <Fold height={240} more="Show the plan"><BodyCard {...props} /></Fold>
 
       <h2 className="group-title" id="day-list">
         {sel.key === dayKey() ? 'Today' : sel.d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' })}
@@ -99,7 +112,7 @@ export default function Statement(props) {
       {sel.items.length ? (
         <ul className="card list">{sel.items.map((e) => <Row key={e.id} e={e} cats={props.profile?.foodCats} onEdit={() => props.editEntry?.(e)} />)}</ul>
       ) : (
-        <div className="card empty"><p className="muted">Nothing logged on this day.</p></div>
+        <p className="empty-line">Nothing logged on this day.</p>
       )}
       {sel.key < props.today && (
         <>
@@ -248,9 +261,10 @@ function SleepWeek({ days, log, profile, mine }) {
 function Milestones({ badges, character, notify }) {
   const [all, setAll] = useState(false)
   const [pic, setPic] = useState(null)
+  const [allGot, setAllGot] = useState(false)
   const got = MILESTONES.filter((m) => badges[m.id])
   const next = MILESTONES.filter((m) => !badges[m.id])
-  const shown = all ? next : next.slice(0, 3)
+  const shown = all ? next : next.slice(0, 2)
   return (
     <>
       <h2 className="group-title">Milestones <span className="ms-count">{got.length} of {MILESTONES.length}</span></h2>
@@ -258,16 +272,17 @@ function Milestones({ badges, character, notify }) {
         {got.length === 0 && <p className="ms-empty">Your first milestone is one logged meal away.</p>}
         {got.length > 0 && (
           <div className="ms-grid">
-            {got.map((m) => <button className="ms on" key={m.id} onClick={() => setPic(m)} aria-label={`Share milestone: ${m.label}`}><span>{m.emoji}</span><b>{m.label}</b></button>)}
+            {(allGot ? got : got.slice(-3)).map((m) => <button className="ms on" key={m.id} onClick={() => setPic(m)} aria-label={`Share milestone: ${m.label}`}><span>{m.emoji}</span><b>{m.label}</b></button>)}
           </div>
         )}
+        {got.length > 3 && <button className="link-btn" onClick={() => setAllGot((x) => !x)}>{allGot ? 'Show the latest 3' : `Show all ${got.length} earned`}</button>}
         {got.length > 0 && <p className="ms-tip">Tap a milestone to share it</p>}
         {pic && <ShareSheet kind="milestone" title="Share this milestone" file="milestone.png" buddies={[character]} notify={notify} data={{ emoji: pic.emoji, label: pic.label }} onClose={() => setPic(null)} />}
         {next.length > 0 && <p className="ms-next">Coming up</p>}
         <ul className="ms-list">
           {shown.map((m) => <li key={m.id}><span>{m.emoji}</span>{m.hint}</li>)}
         </ul>
-        {next.length > 3 && <button className="link-btn" onClick={() => setAll((x) => !x)}>{all ? 'Show fewer' : `Show all ${next.length}`}</button>}
+        {next.length > 2 && <button className="link-btn" onClick={() => setAll((x) => !x)}>{all ? 'Show fewer' : `Show all ${next.length} coming up`}</button>}
       </div>
     </>
   )

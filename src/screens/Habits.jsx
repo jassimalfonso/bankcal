@@ -101,8 +101,7 @@ export function JournalCard({ dayLog, setDay, today, profile, updateProfile, not
         ) : (
           <>
             <span className="jc-prompt">{prompt}</span>
-            <span className="jc-cta">✍️ Write today’s note</span>
-            <span className="jc-fine">Optional, takes a minute, and only you can see it.</span>
+            <span className="jc-row"><span className="jc-cta">✍️ Write today’s note</span><span className="jc-fine">Optional, private</span></span>
           </>
         )}
       </button>

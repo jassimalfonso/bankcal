@@ -42,3 +42,10 @@ Portal to `document.body`. Grabber, `.sheet-head` (small line + 26px title, ✕ 
 ## Feedback
 Every add, save, move or remove confirms with a receipt or toast, with Undo where it can be undone.
 Hold and swipe shortcuts are extras: the tap route always stays.
+
+## Keeping pages short
+- A card taller than about 330 px that isn't needed every visit goes inside `<Fold>` (`src/Fold.jsx`): the top part, a fade and a "Show …" button. It opens in place.
+- Long lists show the first few rows and a `.btn-soft.show-more` button ("Show all 31 exercises"). A search or filter always shows every match.
+- Settings sections are `Sec` rows (emoji, title, one-line summary) that open one at a time. Open one from elsewhere with the `bankcal:open-sec` event.
+- An empty state is one `.empty-line`, not a card.
+- A day above budget is never red: the sunny `--big` colour, a playful line, and the buddy's `full` or `coma` face.

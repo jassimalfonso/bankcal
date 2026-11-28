@@ -356,7 +356,7 @@ function Bank({ user }) {
   const week = weekBalance(entries, budgetFor, today)
   const ctx = { ...store, week, startTour: () => setTour(true), party, setParty, sInfo, logFood, partner, notify, celebrate, receipt, fresh, focus, goTab: setTab, editEntry: (e) => setAdding(e), addFoodOn: (day) => setAdding({ newOn: day }), doWorkout: (m) => setWorking({ start: m }), addEntry: (e) => store.addEntry({ ...e, day: today }), windDown: isWindDown(profile), user, profile, mine: entries, todays, base, budget, earn, dayLog, today, budgetFor, words, streakDays, closeDay, reopenDay, closed, openWords: () => setReplay(true), goSetup: (section) => {
     setTab('me')
-    if (section) setTimeout(() => document.getElementById(section)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350)
+    if (section) setTimeout(() => window.dispatchEvent(new CustomEvent('bankcal:open-sec', { detail: section })), 350)
   } }
 
   return (
