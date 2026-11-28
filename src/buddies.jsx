@@ -1,6 +1,6 @@
 // Extra buddies in the same soft, expressive style as the cloud monster.
 // Food friends suit a calorie app; a few creatures for variety.
-// Faces: mood = 'happy' | 'ok' | 'calm' (open eyes, soft smile) | 'full' (happy eyes, tongue out: a bigger day) | 'worried' | 'sleepy'
+// Faces: mood = 'happy' | 'ok' (budget nearly used: a sheepish grin with a sweat drop, 😅) | 'calm' (open eyes, soft smile) | 'full' (happy eyes, tongue out: a bigger day) | 'worried' | 'sleepy'
 
 const INK = '#2b2b30'
 
@@ -13,7 +13,7 @@ export function Face({ mood, y = 60, gap = 15, my, cx = 60, cheeks = '#ff8fa3', 
       {[cx - gap, cx + gap].map((x) =>
         mood === 'sleepy' ? (
           <path key={x} d={`M${x - 6} ${y} q6 5 12 0`} stroke={eyeInk} strokeWidth="3" strokeLinecap="round" fill="none" />
-        ) : mood === 'happy' || mood === 'full' ? (
+        ) : mood === 'happy' || mood === 'full' || mood === 'ok' ? (
           <path key={x} d={`M${x - 6} ${y + 2} q6 -8 12 0`} stroke={eyeInk} strokeWidth="3.2" strokeLinecap="round" fill="none" />
         ) : dotEyes ? (
           <g key={x}>
@@ -36,7 +36,8 @@ export function Face({ mood, y = 60, gap = 15, my, cx = 60, cheeks = '#ff8fa3', 
         </g>
       )}
       {!noMouth && mood === 'happy' && <g><path d={`M${cx - 9} ${m - 2} q9 12 18 0 z`} fill={INK} /><ellipse cx={cx} cy={m + 4} rx="4" ry="2.4" fill="#ff7d93" /></g>}
-      {!noMouth && mood === 'ok' && <path d={`M${cx - 7} ${m} q3.5 -3 7 0 t7 0`} stroke={INK} strokeWidth="3" strokeLinecap="round" fill="none" />}
+      {/* 'ok' is the sheepish anime grin (😅): smiling eyes, a wide grin with teeth, one sweat drop */}
+      {!noMouth && mood === 'ok' && <g><path d={`M${cx - 10} ${m - 2} q10 13 20 0 z`} fill={INK} /><path d={`M${cx - 8} ${m - 2} h16 q-1.5 3.6 -3 3.6 h-10 q-1.5 0 -3 -3.6 z`} fill="#fff" /></g>}
       {!noMouth && mood === 'worried' && <ellipse cx={cx} cy={m + 1} rx="5" ry="6.5" fill={INK} />}
       {!noMouth && mood === 'calm' && <path d={`M${cx - 6} ${m} q6 5 12 0`} stroke={INK} strokeWidth="3" strokeLinecap="round" fill="none" />}
       {!noMouth && mood === 'full' && <g><path d={`M${cx - 8} ${m - 1} q8 7 16 0`} stroke={INK} strokeWidth="3" strokeLinecap="round" fill="none" /><ellipse cx={cx + 4} cy={m + 5} rx="3.6" ry="4.2" fill="#ff7d93" /></g>}

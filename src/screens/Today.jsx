@@ -26,7 +26,7 @@ function message(name, budget, spent, week) {
   // above budget is no big deal: a light line, plus the week for perspective
   if (left < 0) return `${pickBy(BIG_DAY, dayKey()).replaceAll('{name}', name)}${week?.days > 1 && week.net >= 0 ? ` Your week is still ${fmt(week.net)} kcal under.` : ''}`
   if (spent === 0) return `Full tank. ${name} is ready for the day.`
-  if (left / budget < 0.15) return `Nearly empty. Pick something light next.`
+  if (left / budget < 0.15) return `Running on fumes 😅 ${name} votes for something light next.`
   return `${name} is feeling light. Keep it going.`
 }
 
