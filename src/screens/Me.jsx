@@ -391,7 +391,7 @@ export default function Me({ user, profile: p, updateProfile, resetProgress, par
       <button className="btn-plain" onClick={logOut}>Sign out</button>
       <DeleteAccount profile={p} deleteAccount={deleteAccount} />
       <p className="fine disclaimer">BankCal gives estimates from standard methods: the Mifflin-St Jeor equation for calories burned at rest, the Compendium of Physical Activities for exercise, about 7,700 kcal per kg of body fat, and WHO BMI categories. Real results vary from person to person. It isn’t medical advice, so check with a doctor before big changes, especially if you’re pregnant, under 18, or managing a health condition.</p>
-      <p className="foot">BankCal version {VERSION} ({BUILD}). Updates itself. Synced to your Google account and works offline.</p>
+      <p className="foot" title={`Build ${BUILD}`}>BankCal {VERSION} · {BUILD.split(',')[0]}. Updates itself. Synced to your Google account and works offline.</p>
       {(() => {
         const l = lastLookup()
         return l && <p className="foot">Last online {l.kind === 'photo' ? 'photo' : 'food'} lookup: {(l.total / 1000).toFixed(1)} s, of which the AI took {(l.ai / 1000).toFixed(1)} s ({l.model.replace('gemini-', '')}).</p>

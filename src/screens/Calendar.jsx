@@ -11,6 +11,7 @@ export default function Calendar(props) {
   const [y0, m0] = today.split('-').map(Number)
   const [ym, setYm] = useState({ y: y0, m: m0 - 1 })
   const [pick, setPick] = useState(today)
+  const [open, setOpen] = useState(true) // tap the same day again to close its details
 
   const byDay = useMemo(() => {
     const map = {}
@@ -40,44 +41,19 @@ export default function Calendar(props) {
   const sel = info(pick)
   const sl = sleepHours(sel.log.sleep)
 
-  return (
-    <>
-      <section className="card cal">
-        <div className="cal-head">
-          <button onClick={() => go(-1)} aria-label="Previous month">‹</button>
-          <b>{first.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}</b>
-          <button onClick={() => go(1)} disabled={!canNext} aria-label="Next month">›</button>
-        </div>
-        <div className="cal-grid">
-          {WD.map((w) => <span key={w} className="cal-wd">{w}</span>)}
-          {cells.map((c, i) => c == null ? <span key={'x' + i} /> : (
-            <button
-              key={c.key}
-              className={`cal-day ${c.net == null ? '' : c.net >= 0 ? 'good' : 'over'} ${c.key === today ? 'today' : ''} ${c.key === pick ? 'on' : ''}`}
-              disabled={isFuture(c.key)}
-              onClick={() => setPick(c.key)}
-              aria-label={`${c.key}${c.net == null ? ', nothing logged' : c.net >= 0 ? `, saved ${c.net} kcal` : `, ${-c.net} kcal over`}`}
-            >
-              {+c.key.slice(8)}
-            </button>
-          ))}
-        </div>
-        <div className="cal-legend"><span><i className="good" />Within budget</span><span><i className="over" />Bigger day</span><span><i />Not logged</span></div>
-      </section>
-
-      <div className="tiles two">
-        <div className="card tile-stat"><span>{saved >= 0 ? 'Saved this month' : 'Over this month'}</span><b className={saved < 0 ? 'neg' : 'pos'}>{fmt(Math.abs(saved))}<small> kcal</small></b></div>
-        <div className="card tile-stat"><span>Days within budget</span><b>{within}<small> of {monthDays.length}</small></b></div>
-      </div>
-
-      <section className="card cal-detail">
-        <b>{new Date(pick + 'T12:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</b>
+  // The picked day's details open right inside the calendar, under that day's week
+  const idx = cells.findIndex((c) => c && c.key === pick)
+  const col = idx % 7
+  const rowEnd = idx < 0 ? -1 : Math.min(cells.length - 1, Math.floor(idx / 7) * 7 + 6)
+  const detail = (
+    <section className="cal-detail cal-pop" style={{ '--col': col }} role="region" aria-label="Details for the selected day">
+        <div className="cp-head"><b>{new Date(pick + 'T12:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</b><button className="icon-btn" onClick={() => setOpen(false)} aria-label="Close day details">✕</button></div>
         {sel.items.length === 0 ? <p className="muted">Nothing logged this day.</p> : (
           <>
-            <p className={sel.net >= 0 ? 'pos' : 'neg'}>{sel.net >= 0 ? `Saved ${fmt(sel.net)} kcal` : `${fmt(-sel.net)} kcal over`}</p>
+            {sel.log.party ? <p className="calm">🎉 Celebration day, no budget</p> : sel.net != null && <p className={sel.net >= 0 ? 'pos' : 'calm'}>{sel.net >= 0 ? `Saved ${fmt(sel.net)} kcal` : `${fmt(-sel.net)} kcal extra. No big deal.`}</p>}
             <ul>
               {sel.items.map((e) => <li key={e.id}><button className="cal-item" onClick={() => props.editEntry?.(e)} aria-label={`Edit ${e.name}`}><span>{e.name}</span><span>{fmt(e.kcal)}</span></button></li>)}
-              <li className="sum"><span>Eaten of {fmt(sel.budget ?? 0)} budget</span><span>{fmt(sel.spent)}</span></li>
+              <li className="sum"><span>{sel.budget != null ? `Eaten of ${fmt(sel.budget)} budget` : 'Eaten'}</span><span>{fmt(sel.spent)}</span></li>
             </ul>
           </>
         )}
@@ -96,7 +72,40 @@ export default function Calendar(props) {
           </div>
         )}
         {pick < today && <button className="add-workout past-add" onClick={() => props.addFoodOn?.(pick)}>+ Add food to this day <small>forgot to log something? It goes on this day</small></button>}
+    </section>
+  )
+
+  return (
+    <>
+      <section className="card cal">
+        <div className="cal-head">
+          <button onClick={() => go(-1)} aria-label="Previous month">‹</button>
+          <b>{first.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}</b>
+          <button onClick={() => go(1)} disabled={!canNext} aria-label="Next month">›</button>
+        </div>
+        <div className="cal-grid">
+          {WD.map((w) => <span key={w} className="cal-wd">{w}</span>)}
+          {cells.flatMap((c, i) => [c == null ? <span key={'x' + i} /> : (
+            <button
+              key={c.key}
+              className={`cal-day ${c.net == null ? '' : c.net >= 0 ? 'good' : 'over'} ${c.key === today ? 'today' : ''} ${c.key === pick ? 'on' : ''}`}
+              disabled={isFuture(c.key)}
+              onClick={() => { setOpen(c.key === pick ? !open : true); setPick(c.key) }}
+              aria-expanded={c.key === pick && open}
+              aria-label={`${c.key}${c.net == null ? ', nothing logged' : c.net >= 0 ? `, saved ${c.net} kcal` : `, ${-c.net} kcal extra`}. Tap for details.`}
+            >
+              {+c.key.slice(8)}
+            </button>
+          ), open && i === rowEnd ? <div key="pop" className="cal-pop-wrap">{detail}</div> : null])}
+        </div>
+        <div className="cal-legend"><span><i className="good" />Within budget</span><span><i className="over" />Bigger day</span><span><i />Not logged</span></div>
       </section>
+
+      <div className="tiles two">
+        <div className="card tile-stat"><span>{saved >= 0 ? 'Saved this month' : 'Extra this month'}</span><b className={saved < 0 ? '' : 'pos'}>{fmt(Math.abs(saved))}<small> kcal</small></b></div>
+        <div className="card tile-stat"><span>Days within budget</span><b>{within}<small> of {monthDays.length}</small></b></div>
+      </div>
+
       {pick < today && (
         <Activity {...props} key={pick} today={pick} dayLog={profile.days?.[pick] ?? {}} earn={earned(profile.days?.[pick], profile.weight)}
           receipt={null} celebrate={(t) => props.notify?.(t)} fresh={null} pastDay />

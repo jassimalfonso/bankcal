@@ -59,12 +59,23 @@ export default function Progress({ profile, goSetup, updateProfile }) {
 
   // chart scales
   const W = 320, H = 170, pad = 10
-  const ws = pts.map((p) => p.w).concat(target ? [target] : [])
-  const lo = Math.floor((Math.min(...ws) - 0.3) * 2) / 2, hi = Math.ceil((Math.max(...ws) + 0.3) * 2) / 2 // round the scale to half kilos so the labels read cleanly
-  const t0 = pts[0].t, t1 = Math.max(pts[pts.length - 1].t, t0 + DAY)
+  const weekly = profile.weighFreq === 'weekly'
+  const lineW = (p) => (weekly ? p.w : p.trend)
+  // Where the current pace leads over the next two weeks, drawn as a dashed continuation
+  const proj = slope != null && Math.abs(slope) > 0.005 && pts.length > 2 ? { t: last.t + 14 * DAY, w: lineW(last) + slope * 14 } : null
+  // The scale follows your own weigh-ins so the trend is easy to read. The goal joins the scale
+  // only when it is close; otherwise it is named in a tag at the edge it lies beyond.
+  const vals = pts.flatMap((p) => [p.w, lineW(p)]).concat(proj ? [proj.w] : [])
+  let min = Math.min(...vals), max = Math.max(...vals)
+  const goalNear = target != null && target >= min - 1.5 && target <= max + 1.5
+  if (goalNear) { min = Math.min(min, target); max = Math.max(max, target) }
+  const step = max - min > 6 ? 2 : max - min > 2.5 ? 1 : 0.5
+  const lo = Math.floor((min - step * 0.35) / step) * step, hi = Math.ceil((max + step * 0.35) / step) * step
+  const ticks = []
+  for (let v = lo + step; v < hi - 1e-6; v += step) ticks.push(Math.round(v * 10) / 10)
+  const t0 = pts[0].t, t1 = proj ? proj.t : Math.max(last.t, t0 + DAY)
   const x = (t) => pad + ((t - t0) / (t1 - t0)) * (W - 2 * pad)
   const y = (w) => pad + ((hi - w) / (hi - lo)) * (H - 2 * pad)
-  const weekly = profile.weighFreq === 'weekly'
   // weekly weigh-ins: each point is already a "week", so the line joins the weigh-ins themselves
   const xy = pts.map((p) => [x(p.t), y(weekly ? p.w : p.trend)])
   // a gently rounded line through the trend: curves pass through the midpoints between weigh-ins
@@ -126,21 +137,25 @@ export default function Progress({ profile, goSetup, updateProfile }) {
         <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={`Weight trend from ${short(first.k)} to ${short(last.k)}. Tap or drag to see each weigh-in.`} className="tap-chart"
           onPointerDown={(e) => { e.currentTarget.setPointerCapture?.(e.pointerId); pickAt(e) }} onPointerMove={(e) => { if (e.buttons) pickAt(e) }}>
           <defs><linearGradient id="wfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="var(--accent)" stopOpacity="0.26" /><stop offset="1" stopColor="var(--accent)" stopOpacity="0" /></linearGradient></defs>
-          {[0.25, 0.5, 0.75].map((f) => <line key={f} x1={0} x2={W} y1={H * f} y2={H * f} stroke="var(--line)" strokeWidth="1" vectorEffect="non-scaling-stroke" />)}
+          {ticks.map((v) => <line key={v} x1={0} x2={W} y1={y(v)} y2={y(v)} stroke="var(--line)" strokeWidth="1" vectorEffect="non-scaling-stroke" />)}
           {area && <path d={area} fill="url(#wfill)" />}
-          {target && <line x1={0} x2={W} y1={y(target)} y2={y(target)} stroke="var(--pos)" strokeDasharray="5 5" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />}
+          {proj && <line x1={x(last.t)} x2={x(proj.t)} y1={y(lineW(last))} y2={y(proj.w)} stroke="var(--accent)" strokeOpacity="0.55" strokeWidth="3" strokeDasharray="2 7" strokeLinecap="round" vectorEffect="non-scaling-stroke" />}
+          {goalNear && <line x1={0} x2={W} y1={y(target)} y2={y(target)} stroke="var(--pos)" strokeDasharray="5 5" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />}
           {at != null && <line x1={x(cur.t)} x2={x(cur.t)} y1={0} y2={H} stroke="var(--muted)" strokeWidth="1" strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />}
           {pts.length > 1 && <path d={line} fill="none" stroke="var(--accent)" strokeWidth="3.5" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />}
         </svg>
-        <span className="wy hi" aria-hidden="true">{hi} kg</span>
-        <span className="wy lo" aria-hidden="true">{lo} kg</span>
-        {target && <span className="wgoal" style={{ top: pct(y(target), H) }} aria-hidden="true">Goal {target}</span>}
+        {ticks.map((v) => <span key={v} className="wtick" style={{ top: pct(y(v), H) }} aria-hidden="true">{v}</span>)}
+        {goalNear && <span className="wgoal" style={{ top: pct(y(target), H) }} aria-hidden="true">Goal {target}</span>}
+        {target != null && !goalNear && <span className={`wgoal far ${target < min ? 'down' : 'up'}`}>{target < min ? '↓' : '↑'} Goal {target} kg · {Math.abs(last.w - target).toFixed(1)} to go</span>}
+        {proj && <i className="wdot proj" style={{ left: pct(x(proj.t), W), top: pct(y(proj.w), H) }} />}
+        {proj && at == null && <span className={`wproj ${y(proj.w) < 40 ? 'below' : ''}`} style={{ left: pct(x(proj.t), W), top: pct(y(proj.w), H) }}>≈ {proj.w.toFixed(1)} kg</span>}
         {pts.map((p, i) => <i key={p.k} className={`wdot ${i === at || (at == null && i === pts.length - 1) ? 'on' : ''} ${weekly ? 'solid' : ''}`} style={{ left: pct(x(p.t), W), top: pct(y(p.w), H) }} />)}
         {at != null && <span className={`wtip ${x(cur.t) < W * 0.2 ? 'left' : x(cur.t) > W * 0.8 ? 'right' : ''} ${y(cur.w) < 44 ? 'below' : ''}`} style={{ left: pct(x(cur.t), W), top: pct(y(cur.w), H) }}>{cur.w} kg · {short(cur.k)}</span>}
         <span className="wx a" aria-hidden="true">{short(first.k)}</span>
-        {pts.length > 1 && <span className="wx b" aria-hidden="true">{short(last.k)}</span>}
+        {pts.length > 1 && <span className="wx now" style={{ left: pct(x(last.t), W) }} aria-hidden="true">{short(last.k)}</span>}
+        {proj && <span className="wx b" aria-hidden="true">{new Date(proj.t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span>}
       </div>
-      <p className="fine trend-note">{weekly ? 'Each dot is a weekly weigh-in. ' : pts.length > 2 ? 'The line is your 7-day average; dots are daily weigh-ins. ' : ''}Tap or drag the chart to see any day.{weekly ? ' Weigh in on the same day and time each week for a fair comparison.' : ' Daily ups and downs of 1–2 kg are just water and salt.'}</p>
+      <p className="fine trend-note">{weekly ? 'Each dot is a weekly weigh-in. ' : pts.length > 2 ? 'The line is your 7-day average; dots are daily weigh-ins. ' : ''}{proj ? 'The dotted part shows where this pace leads in two weeks. ' : ''}Tap or drag the chart to see any day.{weekly ? ' Weigh in on the same day and time each week for a fair comparison.' : ' Daily ups and downs of 1–2 kg are just water and salt.'}</p>
       {etaText && <p className="eta">{etaText}</p>}
       {(() => {
         const wins = recentWins(profile, dayKey(), 30)

@@ -3,6 +3,7 @@
 import { createPortal } from 'react-dom'
 import { useEffect, useLayoutEffect, useState } from 'react'
 import { IconClose } from '../icons'
+import Character from '../Character'
 import { useEscape, useSheetDrag } from '../motion'
 
 // ───────── Install ─────────
@@ -122,21 +123,26 @@ export function InstallBanner() {
 // ───────── Tour ─────────
 // Each step moves to the right tab and puts a spotlight on the real thing it talks about.
 const TOUR = [
-  { tab: 'today', at: '.hero', title: 'Your day at a glance', text: 'The ring shows the calories you have left today. It fills back up every morning, and your buddy’s mood follows along.' },
-  { tab: 'today', at: '.fab', title: 'Log with the + button', text: 'Tap + to log food or a workout. For food you can search, snap a photo of your plate or scan a barcode. Hold + to jump straight to food.' },
-  { tab: 'today', at: '.hero-stats', title: 'Moving adds to your budget', text: 'Steps and workouts you log show up as Burned and give you more calories to spend that day.' },
-  { tab: 'today', title: 'Quick moves on your list', text: 'On a logged food: swipe right to log it again, swipe left to remove it, or press and hold for more options.' },
-  { tab: 'week', at: '[data-tour="week"]', title: 'Progress', text: 'Your week, weight and sleep. Tap any bar for that day’s details, and make a short replay video of your progress to share.' },
-  { tab: 'train', at: '[data-tour="train"]', title: 'Train', text: 'Simple routines and plans with moves shown step by step. Pick your level and what kit you have.' },
-  { tab: 'me', at: '[data-tour="me"]', title: 'Settings', text: 'Change your goal, buddy and colours, set reminders, and take a break or a celebration day. You can also switch on macro tracking (protein, carbs, fat) under Your day, and link a partner to cheer each other on.' },
+  { tab: 'today', at: '.hero', title: 'This ring is your day', text: 'It shows the calories you have left and refills every morning. Steps and workouts you log give you a little more to spend.' },
+  { tab: 'today', at: '.fab', title: 'Everything starts with +', text: 'Tap + to log food or a workout. For food you can search, snap your plate or scan a barcode. Hold + to jump straight to food.' },
+  { tab: 'today', title: 'Three quick moves', text: 'They work on any food you’ve logged:', moves: [['👉', 'Swipe right', 'log it again'], ['👈', 'Swipe left', 'remove it'], ['✋', 'Press and hold', 'more options']] },
+  { tab: 'week', at: '.card.chart', title: 'Tap a bar, see the day', text: 'Progress shows your week, weight and sleep. Tap any bar for that day’s details. Further down you can make a short replay video to share.' },
+  { tab: 'train', at: '.plans, [data-tour="train"]', title: 'A plan that fits you', text: 'Tell Train what kit you have and how many days you’ve got. It suggests a plan and shows every move step by step.' },
+  { tab: 'me', at: '#sec-goal', title: 'Settings, one row each', text: 'Tap a row to open it: your goal, breaks, buddy, colours and more. Macro tracking lives under Your day, and you can link a partner to cheer each other on.' },
+  { tab: 'today', mood: 'full', title: 'Big day? No big deal', text: 'Going over your budget just earns a happily stuffed buddy and a fresh start tomorrow. For birthdays and feasts, switch on a Celebration day and the budget takes the day off.' },
 ]
-export function Tour({ setTab, onDone }) {
+export function Tour({ setTab, onDone, profile }) {
   const installStep = !isInstalled() && installKind() !== 'desktop'
-  const steps = installStep ? [...TOUR, { tab: 'today', install: true, title: 'Last thing: add it to your home screen' }] : TOUR
+  const steps = installStep ? [...TOUR, { tab: 'today', install: true, title: 'Last thing: put it on your home screen' }] : TOUR
   const [i, setI] = useState(0)
   const [box, setBox] = useState(null)
   const s = steps[i]
   useEscape(onDone)
+  useEffect(() => { // arrow keys step through, for anyone on a keyboard
+    const key = (e) => { if (e.key === 'ArrowRight') setI((n) => Math.min(steps.length - 1, n + 1)); if (e.key === 'ArrowLeft') setI((n) => Math.max(0, n - 1)) }
+    window.addEventListener('keydown', key)
+    return () => window.removeEventListener('keydown', key)
+  }, [steps.length])
   useLayoutEffect(() => { setTab(s.tab); window.scrollTo(0, 0) }, [i]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     let t = 0, raf = 0, tries = 0
@@ -168,11 +174,19 @@ export function Tour({ setTab, onDone }) {
       <div className="tour-light" style={box ? { left: box.x, top: box.y, width: box.w, height: box.h } : { left: '50%', top: '30%', width: 0, height: 0 }} />
       <div className={`tour-card ${low ? 'up' : ''}`} key={i}>
         <div className="tour-top">
-          <span className="tour-count">{i + 1} of {steps.length}</span>
+          <span className="tour-dots" role="img" aria-label={`Step ${i + 1} of ${steps.length}`}>{steps.map((_, n) => <i key={n} className={n === i ? 'on' : n < i ? 'done' : ''} />)}</span>
           {!last && <button className="link-btn" onClick={onDone}>Skip tour</button>}
         </div>
-        <h2>{s.title}</h2>
+        <div className="tour-say">
+          <span className="tour-bud" aria-hidden="true"><Character kind={profile?.character} mood={s.mood ?? 'happy'} size={56} acc={profile?.accessory} /></span>
+          <h2>{s.title}</h2>
+        </div>
         {s.install ? <InstallSteps /> : <p>{s.text}</p>}
+        {s.moves && (
+          <ul className="tour-moves">
+            {s.moves.map(([e, what, does]) => <li key={what}><span aria-hidden="true">{e}</span><b>{what}</b><small>{does}</small></li>)}
+          </ul>
+        )}
         <div className="tour-btns">
           {i > 0 && <button className="btn-soft" onClick={() => setI(i - 1)}>Back</button>}
           <button className="btn-primary" onClick={() => (last ? onDone() : setI(i + 1))}>{last ? 'Start using BankCal' : 'Next'}</button>

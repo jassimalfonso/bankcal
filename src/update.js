@@ -7,7 +7,7 @@
 // being typed is ever interrupted.
 import { registerSW } from 'virtual:pwa-register'
 
-export const VERSION = __APP_VERSION__
+export const VERSION = __APP_VERSION__.replace(/\.0$/, '') // shown short: 1.1, 1.2 … (1.2.1 only for a quick fix)
 export const BUILD = __APP_BUILD__ // date and id of this exact build, shown only in Settings
 
 let waiting = false

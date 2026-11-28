@@ -2452,3 +2452,37 @@ input, textarea, [contenteditable] { -webkit-user-select: text; user-select: tex
 .sec-body > :first-child { margin-top: 0; }
 .sec + .tour-line { margin-top: 12px; }
 @media (prefers-reduced-motion: reduce) { .sec-body { animation: none; } .sec-head i { transition: none; } }
+
+/* weight chart v2: kg ticks on the left, pace projection, goal tag when the goal is off the scale */
+.wchart .wtick { position: absolute; left: 0; transform: translateY(-50%); padding: 0 4px 0 0; font-size: 12px; font-weight: 750; color: var(--muted); font-variant-numeric: tabular-nums; background: var(--card); pointer-events: none; line-height: 14px; }
+.wchart .wgoal { left: auto; right: 0; }
+.wchart .wgoal.far { top: auto; bottom: 4px; left: 50%; right: auto; transform: translateX(-50%); white-space: nowrap; }
+.wchart .wgoal.far.up { bottom: auto; top: 4px; }
+.wchart .wdot.proj { opacity: 1; background: var(--card); box-shadow: 0 0 0 2.5px color-mix(in srgb, var(--accent) 60%, var(--card)); }
+.wchart .wproj { position: absolute; transform: translate(-100%, calc(-100% - 8px)); font-size: 12px; font-weight: 850; color: var(--accent); white-space: nowrap; pointer-events: none; font-variant-numeric: tabular-nums; background: color-mix(in srgb, var(--card) 85%, transparent); padding: 0 4px; border-radius: 6px; }
+.wchart .wproj.below { transform: translate(-100%, 8px); }
+.wchart .wx.now { transform: translateX(-50%); color: var(--ink); font-weight: 850; }
+
+/* Calendar: the picked day's details open inside the grid, under that day's week, with a pointer to the day */
+.cal-pop-wrap { grid-column: 1 / -1; min-width: 0; }
+.cal-pop { position: relative; margin: 6px 0 4px; padding: 14px; border-radius: 16px; background: var(--bg); animation: rise 0.25s var(--ease) backwards; }
+.cal-pop::before { content: ''; position: absolute; top: -7px; left: calc((100% + 6px) / 7 * (var(--col) + 0.5) - 3px - 8px); width: 16px; height: 16px; background: var(--bg); transform: rotate(45deg); border-radius: 3px; }
+.cp-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.cp-head b { font-size: 16px; font-weight: 850; }
+.cp-head .icon-btn { width: 32px; height: 32px; font-size: 14px; color: var(--muted); background: var(--card); }
+.cal-pop li { border-top-color: color-mix(in srgb, var(--muted) 18%, transparent); }
+@media (prefers-reduced-motion: reduce) { .cal-pop { animation: none; } }
+
+/* tour v2: the buddy guides, dots show progress */
+.tour-dots { display: inline-flex; gap: 6px; align-items: center; }
+.tour-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--line); transition: width 0.25s var(--ease), background 0.25s; }
+.tour-dots i.done { background: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.tour-dots i.on { width: 22px; border-radius: 99px; background: var(--accent); }
+.tour-say { display: grid; grid-template-columns: 56px 1fr; align-items: center; gap: 12px; }
+.tour-bud { display: grid; place-items: center; width: 56px; height: 56px; }
+.tour-moves { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.tour-moves li { display: grid; grid-template-columns: 32px auto 1fr; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: var(--card); font-size: 16px; }
+.tour-moves li span { font-size: 22px; text-align: center; }
+.tour-moves b { font-weight: 850; }
+.tour-moves small { font-size: 14px; font-weight: 650; color: var(--muted); text-align: right; }
+@media (prefers-reduced-motion: reduce) { .tour-dots i { transition: none; } }

@@ -453,7 +453,7 @@ function Bank({ user }) {
       {!showM && helloOn && profile.onboarded && <WelcomeBack leaving={leaving} profile={profile} left={budget != null ? budget - spent : null} onDone={doneHello}
         onSkipNext={() => { store.updateProfile({ helloMode: 'never' }); notify('Got it, you’ll go straight in next time. Change it in Settings → Your day.') ; doneHello() }} />}
       {showM && <MorningCard notify={notify} isNew={shareNew} focus={focus} leaving={leaving} profile={profile} budget={budget} sleep={dayLog.sleep} onSleep={(sl) => store.setDay(today, { sleep: sl })} words={words} yesterday={yesterday} streakDays={streakDays} birthday={isBirthday(profile, today)} onClose={closeMorning} />}
-      {tour && !showM && !helloOn && <Tour setTab={setTab} onDone={endTour} />}
+      {tour && !showM && !helloOn && <Tour setTab={setTab} onDone={endTour} profile={profile} />}
       {result && <DayResult profile={profile} budget={budget} spent={spent} earn={earn} week={weekBalance(entries, budgetFor, today)} logged={todays.length} streakDays={streak(entries, budgetFor, today, true, isBreak)} today={today} onClose={() => setResult(false)} />}
 
       {adding && (
