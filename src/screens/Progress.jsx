@@ -30,14 +30,16 @@ export default function Progress({ profile, goSetup, updateProfile }) {
   // simple linear trend over the last 28 days
   const recent = pts.filter((p) => p.t >= pts[pts.length - 1].t - 28 * DAY)
   let slope = null // kg per day
+  let fit = null   // the straight line through those weigh-ins: your direction, ignoring day-to-day noise
   if (recent.length >= 2 && recent[recent.length - 1].t - recent[0].t >= 6 * DAY) {
     const n = recent.length, mt = recent.reduce((a, p) => a + p.t, 0) / n, mw = recent.reduce((a, p) => a + p.w, 0) / n
     const num = recent.reduce((a, p) => a + (p.t - mt) * (p.w - mw), 0), den = recent.reduce((a, p) => a + (p.t - mt) ** 2, 0)
     slope = den ? (num / den) * DAY : null
+    if (den) fit = { from: recent[0].t, at: (t) => mw + (num / den) * (t - mt), days: (recent[recent.length - 1].t - recent[0].t) / DAY }
   }
   const last = pts[pts.length - 1]
   const first = pts[0]
-  const change = last.trend - first.trend
+  const change = last.w - first.w
   let etaText = null
   if (target && last.w > target) {
     if (slope != null && slope < -0.005) {
@@ -58,14 +60,14 @@ export default function Progress({ profile, goSetup, updateProfile }) {
     : <>You’re <b>{Math.abs(ms.diff)} kg {ms.diff > 0 ? 'above' : 'below'}</b> the {ms.keep} kg you’re keeping. See Settings for a gentle reset.</>
 
   // chart scales
-  const W = 320, H = 170, pad = 10
+  const W = 320, H = 170, pad = 10, padL = 30 // room on the left so the kg labels never sit on the line
   const weekly = profile.weighFreq === 'weekly'
-  const lineW = (p) => (weekly ? p.w : p.trend)
   // Where the current pace leads over the next two weeks, drawn as a dashed continuation
-  const proj = slope != null && Math.abs(slope) > 0.005 && pts.length > 2 ? { t: last.t + 14 * DAY, w: lineW(last) + slope * 14 } : null
+  // The trend line carries on two weeks past today: where this direction leads
+  const proj = fit && pts.length > 2 ? { t: last.t + 14 * DAY, w: fit.at(last.t + 14 * DAY) } : null
   // The scale follows your own weigh-ins so the trend is easy to read. The goal joins the scale
   // only when it is close; otherwise it is named in a tag at the edge it lies beyond.
-  const vals = pts.flatMap((p) => [p.w, lineW(p)]).concat(proj ? [proj.w] : [])
+  const vals = pts.map((p) => p.w).concat(proj ? [proj.w, fit.at(Math.max(fit.from, pts[0].t))] : [])
   let min = Math.min(...vals), max = Math.max(...vals)
   const goalNear = target != null && target >= min - 1.5 && target <= max + 1.5
   if (goalNear) { min = Math.min(min, target); max = Math.max(max, target) }
@@ -74,17 +76,13 @@ export default function Progress({ profile, goSetup, updateProfile }) {
   const ticks = []
   for (let v = lo + step; v < hi - 1e-6; v += step) ticks.push(Math.round(v * 10) / 10)
   const t0 = pts[0].t, t1 = proj ? proj.t : Math.max(last.t, t0 + DAY)
-  const x = (t) => pad + ((t - t0) / (t1 - t0)) * (W - 2 * pad)
+  const x = (t) => padL + ((t - t0) / (t1 - t0)) * (W - padL - pad)
   const y = (w) => pad + ((hi - w) / (hi - lo)) * (H - 2 * pad)
   // weekly weigh-ins: each point is already a "week", so the line joins the weigh-ins themselves
-  const xy = pts.map((p) => [x(p.t), y(weekly ? p.w : p.trend)])
-  // a gently rounded line through the trend: curves pass through the midpoints between weigh-ins
-  const line = xy.map(([px, py], i) => {
-    if (i === 0) return `M${px.toFixed(1)} ${py.toFixed(1)}`
-    if (i === xy.length - 1) return `L${px.toFixed(1)} ${py.toFixed(1)}`
-    const [nx, ny] = xy[i + 1]
-    return `Q${px.toFixed(1)} ${py.toFixed(1)} ${((px + nx) / 2).toFixed(1)} ${((py + ny) / 2).toFixed(1)}`
-  }).join(' ')
+  // the line joins your actual weigh-ins, point to point, so it always passes through the dots
+  const xy = pts.map((p) => [x(p.t), y(p.w)])
+  const line = xy.map(([px, py], i) => `${i ? 'L' : 'M'}${px.toFixed(1)} ${py.toFixed(1)}`).join(' ')
+  const tA = fit ? Math.max(fit.from, t0) : 0
   const area = xy.length > 1 ? `${line} L${xy[xy.length - 1][0].toFixed(1)} ${H} L${xy[0][0].toFixed(1)} ${H} Z` : ''
   const pct = (v, of) => `${(v / of) * 100}%`
   const short = (k) => toDate(k).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
@@ -123,10 +121,10 @@ export default function Progress({ profile, goSetup, updateProfile }) {
         </div>
       )}
       <div className="progress-top">
-        <b>{cur.w} kg{at == null && pts.length > 2 && !weekly && <small> (avg {cur.trend.toFixed(1)})</small>}</b>
+        <b>{cur.w} kg</b>
         <span>{at == null
           ? (pts.length > 1 ? `${change <= 0 ? '−' : '+'}${Math.abs(change).toFixed(1)} kg since ${toDate(first.k).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}` : 'First weigh-in')
-          : <>{toDate(cur.k).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}{!weekly && pts.length > 2 ? ` · 7-day avg ${cur.trend.toFixed(1)}` : ''}{at > 0 ? (Math.abs(cur.w - pts[at - 1].w) < 0.05 ? ' · same as before' : ` · ${cur.w - pts[at - 1].w < 0 ? '−' : '+'}${Math.abs(cur.w - pts[at - 1].w).toFixed(1)} from before`) : ''}</>}</span>
+          : <>{toDate(cur.k).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}{at > 0 ? (Math.abs(cur.w - pts[at - 1].w) < 0.05 ? ' · same as before' : ` · ${cur.w - pts[at - 1].w < 0 ? '−' : '+'}${Math.abs(cur.w - pts[at - 1].w).toFixed(1)} from before`) : ''}</>}</span>
       </div>
       {span > 35 && (
         <div className="wrange" role="radiogroup" aria-label="How far back">
@@ -139,7 +137,7 @@ export default function Progress({ profile, goSetup, updateProfile }) {
           <defs><linearGradient id="wfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="var(--accent)" stopOpacity="0.26" /><stop offset="1" stopColor="var(--accent)" stopOpacity="0" /></linearGradient></defs>
           {ticks.map((v) => <line key={v} x1={0} x2={W} y1={y(v)} y2={y(v)} stroke="var(--line)" strokeWidth="1" vectorEffect="non-scaling-stroke" />)}
           {area && <path d={area} fill="url(#wfill)" />}
-          {proj && <line x1={x(last.t)} x2={x(proj.t)} y1={y(lineW(last))} y2={y(proj.w)} stroke="var(--accent)" strokeOpacity="0.55" strokeWidth="3" strokeDasharray="2 7" strokeLinecap="round" vectorEffect="non-scaling-stroke" />}
+          {proj && <line x1={x(tA)} x2={x(proj.t)} y1={y(fit.at(tA))} y2={y(proj.w)} stroke="var(--ink)" strokeOpacity="0.45" strokeWidth="2.5" strokeDasharray="7 6" strokeLinecap="round" vectorEffect="non-scaling-stroke" />}
           {goalNear && <line x1={0} x2={W} y1={y(target)} y2={y(target)} stroke="var(--pos)" strokeDasharray="5 5" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />}
           {at != null && <line x1={x(cur.t)} x2={x(cur.t)} y1={0} y2={H} stroke="var(--muted)" strokeWidth="1" strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />}
           {pts.length > 1 && <path d={line} fill="none" stroke="var(--accent)" strokeWidth="3.5" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />}
@@ -149,13 +147,18 @@ export default function Progress({ profile, goSetup, updateProfile }) {
         {target != null && !goalNear && <span className={`wgoal far ${target < min ? 'down' : 'up'}`}>{target < min ? '↓' : '↑'} Goal {target} kg · {Math.abs(last.w - target).toFixed(1)} to go</span>}
         {proj && <i className="wdot proj" style={{ left: pct(x(proj.t), W), top: pct(y(proj.w), H) }} />}
         {proj && at == null && <span className={`wproj ${y(proj.w) < 40 ? 'below' : ''}`} style={{ left: pct(x(proj.t), W), top: pct(y(proj.w), H) }}>≈ {proj.w.toFixed(1)} kg</span>}
-        {pts.map((p, i) => <i key={p.k} className={`wdot ${i === at || (at == null && i === pts.length - 1) ? 'on' : ''} ${weekly ? 'solid' : ''}`} style={{ left: pct(x(p.t), W), top: pct(y(p.w), H) }} />)}
+        {pts.map((p, i) => <i key={p.k} className={`wdot solid ${i === at || (at == null && i === pts.length - 1) ? 'on' : ''}`} style={{ left: pct(x(p.t), W), top: pct(y(p.w), H) }} />)}
         {at != null && <span className={`wtip ${x(cur.t) < W * 0.2 ? 'left' : x(cur.t) > W * 0.8 ? 'right' : ''} ${y(cur.w) < 44 ? 'below' : ''}`} style={{ left: pct(x(cur.t), W), top: pct(y(cur.w), H) }}>{cur.w} kg · {short(cur.k)}</span>}
         <span className="wx a" aria-hidden="true">{short(first.k)}</span>
         {pts.length > 1 && <span className="wx now" style={{ left: pct(x(last.t), W) }} aria-hidden="true">{short(last.k)}</span>}
         {proj && <span className="wx b" aria-hidden="true">{new Date(proj.t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span>}
       </div>
-      <p className="fine trend-note">{weekly ? 'Each dot is a weekly weigh-in. ' : pts.length > 2 ? 'The line is your 7-day average; dots are daily weigh-ins. ' : ''}{proj ? 'The dotted part shows where this pace leads in two weeks. ' : ''}Tap or drag the chart to see any day.{weekly ? ' Weigh in on the same day and time each week for a fair comparison.' : ' Daily ups and downs of 1–2 kg are just water and salt.'}</p>
+      <ul className="wkey" aria-label="How to read the chart">
+        <li><i className="k-line" aria-hidden="true" /><span><b>Your weigh-ins.</b> Each dot is one {weekly ? 'weekly ' : ''}weigh-in. Tap or drag to read any of them.</span></li>
+        {proj && <li><i className="k-dash" aria-hidden="true" /><span><b>Your direction.</b> A straight line through your weigh-ins, so one high or low day doesn’t matter. It carries on to show about where you’d be in two weeks: <b>≈ {proj.w.toFixed(1)} kg</b>.</span></li>}
+      </ul>
+      {proj && fit.days < 14 && <p className="fine trend-note">This is an early estimate from {Math.round(fit.days) + 1} days. The first week often drops fast (mostly water), so it settles after about two weeks of weigh-ins.</p>}
+      {!proj && <p className="fine trend-note">{weekly ? 'Weigh in on the same day and time each week for a fair comparison.' : 'Keep weighing in. After about a week, a dashed line shows your direction. Daily ups and downs of 1–2 kg are just water and salt.'}</p>}
       {etaText && <p className="eta">{etaText}</p>}
       {(() => {
         const wins = recentWins(profile, dayKey(), 30)

@@ -1,7 +1,7 @@
 // Getting people started: how to put BankCal on the home screen (iPhone has no install button,
 // so we show the steps), and a short tour of the app.
 import { createPortal } from 'react-dom'
-import { useEffect, useLayoutEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { IconClose } from '../icons'
 import Character from '../Character'
 import { useEscape, useSheetDrag } from '../motion'
@@ -167,10 +167,22 @@ export function Tour({ setTab, onDone, profile }) {
     window.addEventListener('resize', again)
     return () => { clearTimeout(t); cancelAnimationFrame(raf); window.removeEventListener('resize', again) }
   }, [i]) // eslint-disable-line react-hooks/exhaustive-deps
+  // The page behind stays put while the tour is open: only the tour itself moves it to each step
+  const wrapRef = useRef(null)
+  useEffect(() => {
+    const el = wrapRef.current
+    if (!el) return
+    const stop = (e) => { if (!e.target.closest?.('.tour-card')) e.preventDefault() }
+    const keys = (e) => { if ([' ', 'PageDown', 'PageUp', 'Home', 'End', 'ArrowDown', 'ArrowUp'].includes(e.key) && !e.target.closest?.('input, textarea')) e.preventDefault() }
+    el.addEventListener('touchmove', stop, { passive: false })
+    el.addEventListener('wheel', stop, { passive: false })
+    window.addEventListener('keydown', keys)
+    return () => { el.removeEventListener('touchmove', stop); el.removeEventListener('wheel', stop); window.removeEventListener('keydown', keys) }
+  }, [])
   const last = i === steps.length - 1
   const low = box && box.y > window.innerHeight * 0.5 // the thing is at the bottom (tabs, +): the card goes above it
   return createPortal(
-    <div className="tour" role="dialog" aria-modal="true" aria-label={`App tour, step ${i + 1} of ${steps.length}`}>
+    <div ref={wrapRef} className="tour" role="dialog" aria-modal="true" aria-label={`App tour, step ${i + 1} of ${steps.length}`}>
       <div className="tour-light" style={box ? { left: box.x, top: box.y, width: box.w, height: box.h } : { left: '50%', top: '30%', width: 0, height: 0 }} />
       <div className={`tour-card ${low ? 'up' : ''}`} key={i}>
         <div className="tour-top">

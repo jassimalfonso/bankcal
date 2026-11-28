@@ -2456,8 +2456,10 @@ input, textarea, [contenteditable] { -webkit-user-select: text; user-select: tex
 /* weight chart v2: kg ticks on the left, pace projection, goal tag when the goal is off the scale */
 .wchart .wtick { position: absolute; left: 0; transform: translateY(-50%); padding: 0 4px 0 0; font-size: 12px; font-weight: 750; color: var(--muted); font-variant-numeric: tabular-nums; background: var(--card); pointer-events: none; line-height: 14px; }
 .wchart .wgoal { left: auto; right: 0; }
-.wchart .wgoal.far { top: auto; bottom: 4px; left: 50%; right: auto; transform: translateX(-50%); white-space: nowrap; }
+.wchart .wgoal.far { top: auto; bottom: 4px; left: 34px; right: auto; transform: none; white-space: nowrap; }
 .wchart .wgoal.far.up { bottom: auto; top: 4px; }
+.wchart .wdot.proj { box-shadow: 0 0 0 2.5px color-mix(in srgb, var(--ink) 45%, var(--card)) !important; }
+.wchart .wproj { color: var(--ink) !important; }
 .wchart .wdot.proj { opacity: 1; background: var(--card); box-shadow: 0 0 0 2.5px color-mix(in srgb, var(--accent) 60%, var(--card)); }
 .wchart .wproj { position: absolute; transform: translate(-100%, calc(-100% - 8px)); font-size: 12px; font-weight: 850; color: var(--accent); white-space: nowrap; pointer-events: none; font-variant-numeric: tabular-nums; background: color-mix(in srgb, var(--card) 85%, transparent); padding: 0 4px; border-radius: 6px; }
 .wchart .wproj.below { transform: translate(-100%, 8px); }
@@ -2486,3 +2488,14 @@ input, textarea, [contenteditable] { -webkit-user-select: text; user-select: tex
 .tour-moves b { font-weight: 850; }
 .tour-moves small { font-size: 14px; font-weight: 650; color: var(--muted); text-align: right; }
 @media (prefers-reduced-motion: reduce) { .tour-dots i { transition: none; } }
+
+/* the key under the weight chart: what the line and the dashes mean */
+.wkey { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 8px; }
+.wkey li { display: grid; grid-template-columns: 28px 1fr; gap: 10px; align-items: start; font-size: 14px; line-height: 1.45; color: var(--muted); font-weight: 600; }
+.wkey b { color: var(--ink); font-weight: 850; }
+.wkey i { margin-top: 9px; height: 0; border-top: 3.5px solid var(--accent); border-radius: 2px; position: relative; }
+.wkey i.k-line::after { content: ''; position: absolute; left: 50%; top: -7px; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%; background: var(--accent); }
+.wkey i.k-dash { border-top: 3px dashed color-mix(in srgb, var(--ink) 50%, transparent); }
+
+.tour { touch-action: none; overscroll-behavior: contain; }
+.tour-card { touch-action: pan-y; overscroll-behavior: contain; }
