@@ -2004,7 +2004,7 @@ body[data-bg='paper'] { background: linear-gradient(180deg, #ffffff 0%, #f5f5f3 
 }
 .rc-stats div:last-child:nth-child(odd) { grid-column: span 2; }
 .dawn-skip { display: block; margin: 10px auto 0; color: inherit; opacity: 0.75; font-size: 14px; }
-.recap-teaser { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; margin: 0 0 12px; text-align: left; animation: rc-in 0.45s var(--spring) both; }
+.recap-teaser { display: flex; align-items: center; gap: 12px; width: 100%; padding: 16px; margin: 12px 0 0; text-align: left; animation: rc-in 0.45s var(--spring) both; }
 .recap-teaser > span:first-child { font-size: 28px; }
 .recap-teaser b { display: block; font-weight: 850; } .recap-teaser small { color: var(--muted); font-weight: 700; font-size: 14px; }
 .recap-teaser > span:nth-child(2) { flex: 1; } .rt-go { font-size: 26px; color: var(--muted); }
@@ -2430,8 +2430,9 @@ input, textarea, [contenteditable] { -webkit-user-select: text; user-select: tex
 .fold { position: relative; }
 .fold.shut { border-radius: 22px; overflow: hidden; box-shadow: var(--shadow); }
 .fold-in { overflow: hidden; }
-.fold.shut .fold-in > .card { box-shadow: none; margin-top: 0; }
-.fold > .fold-in > .card:first-child { margin-top: 0; }
+.fold.shut .fold-in > .card { box-shadow: none; }
+.fold > .fold-in > .card { margin-top: 0; } /* the fold carries the gap, so it is the same open or shut */
+.fold.spaced { margin-top: 12px; }
 .fold-more { position: absolute; left: 0; right: 0; bottom: 0; min-height: 96px; padding: 52px 16px 14px; display: flex; align-items: flex-end; justify-content: center; gap: 6px; font-size: 16px; font-weight: 850; color: var(--accent); background: linear-gradient(to bottom, transparent, var(--card) 58%); border-radius: 0 0 22px 22px; }
 .fold-less { display: block; margin: 8px auto 0; min-height: 44px; font-size: 14px; color: var(--muted); }
 .show-more { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 48px; margin-top: 12px; font-size: 16px; }
@@ -2499,3 +2500,6 @@ input, textarea, [contenteditable] { -webkit-user-select: text; user-select: tex
 
 .tour { touch-action: none; overscroll-behavior: contain; }
 .tour-card { touch-action: pan-y; overscroll-behavior: contain; }
+.sleep-coach h3, .sleep-coach h4, .sleep-coach .sc-sub, .sleep-coach p { margin-top: 0; margin-bottom: 0; }
+.sleep-coach h4 { margin-top: 4px; }
+.sleep-coach .sc-tip p { margin-top: 4px; }

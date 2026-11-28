@@ -94,7 +94,7 @@ export default function Statement(props) {
       {replay && <ReplaySheet mine={mine} profile={props.profile} budgetFor={budgetFor} notify={props.notify} onClose={() => setReplay(false)} />}
 
       <SleepWeek days={days} log={props.profile?.days ?? {}} profile={props.profile} mine={mine} />
-      <Fold height={250} more="Show tonight’s plan"><SleepCoach profile={props.profile} mine={mine} /></Fold>
+      <Fold spaced height={250} more="Show tonight’s plan"><SleepCoach profile={props.profile} mine={mine} /></Fold>
       </>}
 
       <h2 className="group-title">Progress</h2>

@@ -2,7 +2,7 @@
 // If the content is not much taller than the cut, it is simply shown whole.
 import { useLayoutEffect, useRef, useState } from 'react'
 
-export default function Fold({ height = 230, more = 'Show more', less = 'Show less', children }) {
+export default function Fold({ height = 230, more = 'Show more', less = 'Show less', spaced = false, children }) {
   const [open, setOpen] = useState(false)
   const [tall, setTall] = useState(true)
   const ref = useRef(null)
@@ -17,7 +17,7 @@ export default function Fold({ height = 230, more = 'Show more', less = 'Show le
   }, [height])
   const shut = tall && !open
   return (
-    <div className={`fold ${shut ? 'shut' : ''}`}>
+    <div className={`fold ${shut ? 'shut' : ''} ${spaced ? 'spaced' : ''}`}>
       <div ref={ref} className="fold-in" style={shut ? { maxHeight: height } : undefined} inert={shut || undefined}>{children}</div>
       {shut && <button className="fold-more" onClick={() => setOpen(true)} aria-expanded="false">{more} <span aria-hidden="true">⌄</span></button>}
       {tall && open && <button className="link-btn fold-less" onClick={() => setOpen(false)} aria-expanded="true">{less}</button>}
