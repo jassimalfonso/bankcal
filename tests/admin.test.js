@@ -8,9 +8,11 @@ test('owners come from a comma or space separated list', () => {
 })
 test('listPeople joins sign-ins with app names, newest first', async () => {
   const call = async (url) => url.includes('accounts:batchGet')
-    ? { users: [{ localId: 'u1aaaaaaaaaa', email: 'Me@x.com', displayName: 'Me Real', createdAt: '100', lastLoginAt: '900' }, { localId: 'u2bbbbbbbbbb', email: 'friend@x.com', createdAt: '500', disabled: true }] }
+    ? { users: [{ localId: 'u1aaaaaaaaaa', email: 'Me@x.com', displayName: 'Me Real', createdAt: '100', lastLoginAt: '900', lastRefreshAt: '2026-11-28T10:00:00Z' }, { localId: 'u2bbbbbbbbbb', email: 'friend@x.com', createdAt: '500', disabled: true }] }
     : { documents: [{ name: 'projects/p/databases/(default)/documents/users/u1aaaaaaaaaa', fields: { name: { stringValue: 'Fart Monster' } } }] }
   const people = await listPeople(call, ['me@x.com'])
+  assert.equal(people[1].seen, Date.parse('2026-11-28T10:00:00Z')) // last active comes from the latest app use, not the first sign-in
+  assert.equal(people[0].seen, 0)
   assert.deepEqual(people.map((p) => [p.uid, p.name, p.owner, p.blocked, p.setUp]), [['u2bbbbbbbbbb', '', false, true, false], ['u1aaaaaaaaaa', 'Fart Monster', true, false, true]])
 })
 test('wipePerson deletes every entry in pages, then the profile and share', async () => {

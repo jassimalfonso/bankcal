@@ -47,7 +47,10 @@ export async function listPeople(call, owners) {
   }
   return users.map((u) => ({
     uid: u.localId, email: u.email ?? '', name: names[u.localId] || u.displayName || '',
-    joined: Number(u.createdAt) || 0, seen: Number(u.lastLoginAt) || 0,
+    // lastLoginAt only moves when someone goes through the Google sign-in screen, and the app keeps
+    // people signed in for months. lastRefreshAt moves whenever the app is actually opened and used
+    // (to within about an hour), so that is the honest "last active".
+    joined: Number(u.createdAt) || 0, seen: Math.max(Number(u.lastLoginAt) || 0, Date.parse(u.lastRefreshAt || '') || 0),
     blocked: u.disabled === true, owner: owners.includes(String(u.email || '').toLowerCase()), setUp: u.localId in names,
   })).sort((a, b) => b.joined - a.joined)
 }

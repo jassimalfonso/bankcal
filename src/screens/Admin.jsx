@@ -30,7 +30,13 @@ async function admin(body) {
   if (!r.ok) throw new Error(j.error || 'Something went wrong.')
   return j
 }
-const when = (ms) => (ms ? new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—')
+const when = (ms) => (ms ? new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', ...(new Date(ms).getFullYear() !== new Date().getFullYear() ? { year: 'numeric' } : {}) }) : '—')
+// "today", "yesterday", "3 days ago", then a date
+export const ago = (ms, now = Date.now()) => {
+  if (!ms) return 'not yet'
+  const days = Math.round((new Date(now).setHours(0, 0, 0, 0) - new Date(ms).setHours(0, 0, 0, 0)) / 86400000)
+  return days <= 0 ? 'today' : days === 1 ? 'yesterday' : days < 14 ? `${days} days ago` : when(ms)
+}
 
 // The row in Settings: only appears for owners
 export function AdminRow({ notify }) {
@@ -98,7 +104,8 @@ function AdminSheet({ notify, onClose }) {
                 <div className="al-main">
                   <b>{label(p)}{p.uid === me ? <i>You</i> : p.owner ? <i>Owner</i> : p.blocked ? <i className="off">Blocked</i> : !p.setUp ? <i className="off">Not set up</i> : null}</b>
                   {p.name && <small>{p.email}</small>}
-                  <small>Joined {when(p.joined)} · last sign-in {when(p.seen)}</small>
+                  <small>Joined {when(p.joined)}</small>
+                  <small>Last active {ago(p.seen)}</small>
                 </div>
                 {!p.owner && p.uid !== me && (p.blocked
                   ? <button className="btn-soft" disabled={busy} onClick={() => act('unblock', p)}>Unblock</button>
