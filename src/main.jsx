@@ -31,8 +31,8 @@ createRoot(document.getElementById('root')).render(iconOf ? (
     {ACCESSORIES.flatMap((a) => ['egg', 'onigiri', 'blobcat'].map((k) => <div key={a.id + k} style={{ background: '#fff', borderRadius: 16, padding: '26px 10px 6px', textAlign: 'center', font: '700 11px system-ui' }}><Character kind={k} size={90} acc={a.id} /><div>{a.id}</div></div>))}
   </div>
 ) : gallery ? (
-  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 180px)', gap: 8, padding: 12, background: '#f2f3f7' }}>
-    {Object.entries(BUDDIES).filter(([id]) => !location.search.includes('only=') || location.search.split('only=')[1].split(',').includes(id)).flatMap(([id]) => ['happy', 'ok', 'worried', 'sleepy'].map((m) => (
+  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 180px)', gap: 8, padding: 12, background: '#f2f3f7' }}>
+    {Object.entries(BUDDIES).filter(([id]) => !location.search.includes('only=') || location.search.split('only=')[1].split(',').includes(id)).flatMap(([id]) => ['happy', 'calm', 'ok', 'full', 'coma'].map((m) => (
       <div key={id + m} style={{ background: '#fff', borderRadius: 16, padding: 10, textAlign: 'center', font: '700 12px system-ui' }}><Buddy id={id} mood={m} size={150} /><div>{id} · {m}</div></div>
     )))}
   </div>

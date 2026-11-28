@@ -11,7 +11,9 @@ export function Face({ mood, y = 60, gap = 15, my, cx = 60, cheeks = '#ff8fa3', 
       <ellipse cx={cx - gap - 7} cy={y + 13} rx="6.5" ry="4" fill={cheeks} opacity={mood === 'worried' ? 0.2 : 0.5} />
       <ellipse cx={cx + gap + 7} cy={y + 13} rx="6.5" ry="4" fill={cheeks} opacity={mood === 'worried' ? 0.2 : 0.5} />
       {[cx - gap, cx + gap].map((x) =>
-        mood === 'sleepy' ? (
+        mood === 'coma' ? ( // squeezed-shut anime eyes: > <
+          <path key={x} d={x < cx ? `M${x - 5} ${y - 5} l9 5 l-9 5` : `M${x + 5} ${y - 5} l-9 5 l9 5`} stroke={eyeInk} strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+        ) : mood === 'sleepy' ? (
           <path key={x} d={`M${x - 6} ${y} q6 5 12 0`} stroke={eyeInk} strokeWidth="3" strokeLinecap="round" fill="none" />
         ) : mood === 'happy' || mood === 'full' || mood === 'ok' ? (
           <path key={x} d={`M${x - 6} ${y + 2} q6 -8 12 0`} stroke={eyeInk} strokeWidth="3.2" strokeLinecap="round" fill="none" />
@@ -41,8 +43,9 @@ export function Face({ mood, y = 60, gap = 15, my, cx = 60, cheeks = '#ff8fa3', 
       {!noMouth && mood === 'worried' && <ellipse cx={cx} cy={m + 1} rx="5" ry="6.5" fill={INK} />}
       {!noMouth && mood === 'calm' && <path d={`M${cx - 6} ${m} q6 5 12 0`} stroke={INK} strokeWidth="3" strokeLinecap="round" fill="none" />}
       {!noMouth && mood === 'full' && <g><path d={`M${cx - 8} ${m - 1} q8 7 16 0`} stroke={INK} strokeWidth="3" strokeLinecap="round" fill="none" /><ellipse cx={cx + 4} cy={m + 5} rx="3.6" ry="4.2" fill="#ff7d93" /></g>}
+      {!noMouth && mood === 'coma' && <g><path d={`M${cx - 9} ${m} q4.5 -4 9 0 t9 0`} stroke={INK} strokeWidth="3" strokeLinecap="round" fill="none" /><ellipse cx={cx + 5} cy={m + 5} rx="3.8" ry="4.6" fill="#ff7d93" /></g>}
       {!noMouth && mood === 'sleepy' && <ellipse cx={cx} cy={m} rx="3" ry="2.2" fill={INK} />}
-      {(mood === 'ok' || mood === 'worried') && <path transform={`translate(${cx + gap + 16} ${y - 12})`} d="M0 -7 C4 -1 5 2 5 4 a5 5 0 0 1 -10 0 c0 -2 1 -5 5 -11z" fill="#8fd3ff" />}
+      {(mood === 'ok' || mood === 'worried' || mood === 'coma') && <path transform={`translate(${cx + gap + 16} ${y - 12})`} d="M0 -7 C4 -1 5 2 5 4 a5 5 0 0 1 -10 0 c0 -2 1 -5 5 -11z" fill="#8fd3ff" />}
       {mood === 'sleepy' && <g fill="#9a9ab0" fontFamily="system-ui" fontWeight="900"><text x="92" y="24" fontSize="15">z</text><text x="102" y="14" fontSize="10">z</text></g>}
     </g>
   )

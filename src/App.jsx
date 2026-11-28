@@ -513,7 +513,7 @@ function BuddySheet() {
       <div />{['On track', 'Nearly out', 'Over', 'Asleep'].map((t) => <b key={t} style={{ fontSize: 13, color: '#8a8a90', textAlign: 'center' }}>{t}</b>)}
       {Object.entries(BUDDIES).map(([id, b], i) => [
         <b key={id} style={{ fontSize: 16 }}>{i + 1}. {b.label}</b>,
-        ...['happy', 'ok', 'worried', 'sleepy'].map((m) => <div key={id + m} style={{ display: 'grid', placeItems: 'center' }}><Buddy id={id} mood={m} size={84} /></div>),
+        ...['happy', 'calm', 'ok', 'full', 'coma', 'sleepy'].map((m) => <div key={id + m} style={{ display: 'grid', placeItems: 'center' }}><Buddy id={id} mood={m} size={84} /></div>),
       ])}
     </div>
   )

@@ -4,7 +4,7 @@ import { GOOD_REFS, OVER_REFS, pick, useVerse } from '../quotes'
 import { BIG_DAY_TITLES, GOOD_DAY, pickBy } from '../motivation'
 import { useEffect, useRef, useState } from 'react'
 import ShareSheet from './ShareSheet'
-import Character from '../Character'
+import Character, { moodFor } from '../Character'
 import BankCard from './BankCard'
 import VersionLine from './VersionLine'
 import { useEscape } from '../motion'
@@ -180,7 +180,7 @@ export function DayResult({ profile, budget, spent, earn, streakDays, today, wee
     <div className="sheet-wrap center" onClick={onClose}>
       <div className={`daily-card result ${good ? 'good' : 'over'}`} onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Today's result">
         {good && <div className="confetti" aria-hidden="true">{Array.from({ length: 18 }, (_, i) => <i key={i} style={{ '--i': i }} />)}</div>}
-        <Character kind={profile.character} mood={good ? 'happy' : 'full'} size={110} className="bob" acc={profile.accessory} />
+        <Character kind={profile.character} mood={good ? 'happy' : moodFor(budget, spent)} size={110} className="bob" acc={profile.accessory} />
         <h2>{good ? 'Good job!' : pickBy(BIG_DAY_TITLES, today)}</h2>
         {good
           ? <p className="big-net">+{fmt(net)} <span>kcal saved</span></p>

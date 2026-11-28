@@ -49,3 +49,11 @@ export const BIG_DAY = [
 ]
 export const BIG_DAY_TITLES = ['That was a feast day 🍝', 'Big day. No biggie 😋', 'Well fed and done for the day 🌙', 'A proper appetite today 🍽️']
 export const pickBy = (list, key) => list[[...String(key)].reduce((a, c) => a + c.charCodeAt(0), 0) % list.length]
+
+// Well over budget: the buddy is in a full anime food coma
+export const FOOD_COMA = [
+  '{name} has entered a food coma. Do not disturb 😵‍💫',
+  'Legendary appetite unlocked. {name} needs a lie-down.',
+  'That was a feast for the history books. No regrets.',
+  '{name} is so full it can’t even judge you. Not that it would.',
+]

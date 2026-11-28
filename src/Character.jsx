@@ -1,12 +1,17 @@
 // Buddies: soft, expressive mascots whose face follows the day.
-// mood: 'happy' | 'ok' | 'worried' | 'sleepy'
+// mood: 'happy' | 'calm' | 'ok' | 'full' | 'coma' | 'sleepy' ('worried' is still drawn but no longer used)
 import { BUDDIES, Buddy } from './buddies'
 
+// The buddy's face builds through the day as the budget is used, and never turns sad:
+//   happy (plenty left) → calm (past halfway) → ok (nearly out: sheepish grin, 😅)
+//   → full (over: happily stuffed, 😋) → coma (well over: anime food coma, >_<)
 export function moodFor(budget, spent) {
   if (budget == null) return 'sleepy'
-  const left = budget - spent
-  if (left < 0) return 'full' // a bigger day: the buddy is happily stuffed
-  if (left / budget < 0.15) return 'ok'
+  const part = (budget - spent) / (budget || 1)
+  if (part < -0.3) return 'coma'
+  if (part < 0) return 'full'
+  if (part < 0.15) return 'ok'
+  if (part < 0.5) return 'calm'
   return 'happy'
 }
 
