@@ -12,6 +12,7 @@ import { useSheetDrag } from '../motion'
 import { HoldButton, useRepeat } from '../Hold'
 import { FOODS } from '../foods'
 import { firstTime } from '../keyboard'
+import { mealKey } from './Today'
 
 // Online answers are kept on this phone for two months, so a food looked up once comes back instantly,
 // and every food found online also shows up in the instant suggestions from then on.
@@ -210,6 +211,9 @@ export default function AddSheet({ notify, partner, mine, todays, budget, onClos
   }, [name, recent, picked, myFoods, theirs])
 
   // when changing something already logged today, don't count the old number twice
+  // What's already logged on the day being logged to, so a repeat is easy to spot
+  const dayEntries = forDay ? mine.filter((e) => e.day === forDay) : todays
+  const loggedAs = (n) => { const k = catKey(n || ''); return k ? dayEntries.filter((e) => e.id !== editing?.id && catKey(e.name) === k) : [] }
   const spent = todays.reduce((a, e) => a + (e.id === editing?.id ? 0 : e.kcal), 0)
   const otherDay = (editing && editing.day && editing.day !== today) || (forDay && forDay !== today)
   const n = Math.max(0, parseInt(kcal, 10) || 0)
@@ -435,6 +439,7 @@ export default function AddSheet({ notify, partner, mine, todays, budget, onClos
           const row = (f, key, note) => (
             <button key={key} className="suggest-row" onClick={() => choose(f)}>
               <span><b><Hl text={f.name} q={name} /></b><small>{f.serving ? `${f.serving} · ` : ''}{note ? `${f.portion} · ${note}` : f.portion}</small></span>
+              {loggedAs(f.name).length > 0 && <span className="sg-today" title="Already logged today">✓ {loggedAs(f.name).length > 1 ? `${loggedAs(f.name).length}× ` : ''}{forDay ? 'that day' : 'today'}</span>}
               <span className="suggest-kcal">{fmt(f.kcal)}<i>kcal</i></span>
               {peek && <span role="button" tabIndex={0} className="sg-add" aria-label={`Log ${f.name}, ${fmt(f.kcal)} kcal`}
                 onClick={(ev) => { ev.stopPropagation(); logNow(f) }} onKeyDown={(ev) => { if (ev.key === 'Enter') { ev.stopPropagation(); logNow(f) } }}>+</span>}
@@ -475,6 +480,25 @@ export default function AddSheet({ notify, partner, mine, todays, budget, onClos
                   {suggestions.length ? `Not it? Search online for “${name.trim()}”` : `Search online for “${name.trim()}”`}
                 </button>
               )}
+            </div>
+          )
+        })()}
+        {!editing && !peek && (() => {
+          const dup = loggedAs(name)
+          if (!dup.length || !name.trim()) return null
+          const total = dup.reduce((a, e) => a + e.kcal, 0)
+          return (
+            <div className="already" role="status">
+              <b>Already logged {forDay ? 'that day' : 'today'}{dup.length > 1 ? ` (${dup.length}×, ${fmt(total)} kcal)` : ''}</b>
+              <ul>
+                {dup.map((e) => (
+                  <li key={e.id}>
+                    <span>{mealKey(e.meal)}{e.ts ? ` · ${new Date(e.ts).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}` : ''}</span>
+                    <span>{e.serving ? `${e.serving} · ` : ''}<b>{fmt(e.kcal)} kcal</b></span>
+                  </li>
+                ))}
+              </ul>
+              <small>Logging it again adds another one. To change the first one, tap it on your list instead.</small>
             </div>
           )
         })()}

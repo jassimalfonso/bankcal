@@ -2514,3 +2514,12 @@ input, textarea, [contenteditable] { -webkit-user-select: text; user-select: tex
 .sleep-edit .se-btns { grid-column: 1 / -1; display: flex; gap: 10px; }
 .sleep-edit .se-btns .btn-primary { flex: 1; min-height: 48px; margin: 0; }
 .sleep-edit .se-btns .btn-soft { min-height: 48px; padding: 0 18px; }
+
+/* the same food already logged on this day */
+.sg-today { flex: none; padding: 2px 8px; border-radius: 99px; background: var(--soft); color: var(--accent); font-size: 12px; font-weight: 850; white-space: nowrap; }
+.already { margin-top: 12px; padding: 12px 14px; border-radius: 16px; background: var(--soft); display: grid; gap: 6px; }
+.already > b { font-size: 14px; font-weight: 850; color: var(--accent); }
+.already ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.already li { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; font-weight: 650; }
+.already li b { font-weight: 850; font-variant-numeric: tabular-nums; }
+.already small { font-size: 12px; font-weight: 650; color: var(--muted); line-height: 1.4; }
