@@ -2503,3 +2503,14 @@ input, textarea, [contenteditable] { -webkit-user-select: text; user-select: tex
 .sleep-coach h3, .sleep-coach h4, .sleep-coach .sc-sub, .sleep-coach p { margin-top: 0; margin-bottom: 0; }
 .sleep-coach h4 { margin-top: 4px; }
 .sleep-coach .sc-tip p { margin-top: 4px; }
+
+/* entering a night on the Sleep card */
+.sleep-edit { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sleep-edit label { display: grid; gap: 4px; min-width: 0; }
+.sleep-edit label span { font-size: 12px; font-weight: 750; color: var(--muted); padding-left: 4px; }
+.sleep-edit input { width: 100%; min-width: 0; min-height: 48px; padding: 8px 12px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--card); color: var(--ink); font: inherit; font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.sleep-edit input:focus-visible { outline: none; border-color: var(--accent); }
+.sleep-edit .se-sum { grid-column: 1 / -1; margin: 0; font-size: 16px; font-weight: 850; text-align: center; font-variant-numeric: tabular-nums; }
+.sleep-edit .se-btns { grid-column: 1 / -1; display: flex; gap: 10px; }
+.sleep-edit .se-btns .btn-primary { flex: 1; min-height: 48px; margin: 0; }
+.sleep-edit .se-btns .btn-soft { min-height: 48px; padding: 0 18px; }

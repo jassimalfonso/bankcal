@@ -2,7 +2,7 @@ import Calendar from './Calendar'
 import { MILESTONES } from '../milestones'
 import { useRef, useState } from 'react'
 import { useSideFit } from '../motion'
-import { sumMacros, dayKey, deficitDays, earned, sleepInsights, sleepCoach, SLEEP_STRATEGIES, weightCheck, fmt, KCAL_PER_KG, fmtSleep, sleepHours, SLEEP_TARGET } from '../calc'
+import { DEFAULT_BED, DEFAULT_WAKE, sumMacros, dayKey, deficitDays, earned, sleepInsights, sleepCoach, SLEEP_STRATEGIES, weightCheck, fmt, KCAL_PER_KG, fmtSleep, sleepHours, SLEEP_TARGET } from '../calc'
 import { Row, mealKey } from './Today'
 import BodyCard from './BodyCard'
 import Progress from './Progress'
@@ -93,7 +93,7 @@ export default function Statement(props) {
       </button>
       {replay && <ReplaySheet mine={mine} profile={props.profile} budgetFor={budgetFor} notify={props.notify} onClose={() => setReplay(false)} />}
 
-      <SleepWeek days={days} log={props.profile?.days ?? {}} profile={props.profile} mine={mine} />
+      <SleepWeek days={days} log={props.profile?.days ?? {}} profile={props.profile} mine={mine} setDay={props.setDay} />
       <Fold spaced height={250} more="Show tonight’s plan"><SleepCoach profile={props.profile} mine={mine} /></Fold>
       </>}
 
@@ -190,12 +190,42 @@ function SleepCoach({ profile, mine }) {
   )
 }
 
-function SleepWeek({ days, log, profile, mine }) {
+// Enter or change one night, right on the Sleep card. A night belongs to the day you woke up on.
+function SleepEdit({ day, sleep, profile, setDay, onDone }) {
+  const [bed, setBed] = useState(sleep?.bed ?? profile?.bedTime ?? DEFAULT_BED)
+  const [wake, setWake] = useState(sleep?.wake ?? profile?.wakeTime ?? DEFAULT_WAKE)
+  const h = sleepHours({ bed, wake })
+  return (
+    <div className="sleep-edit">
+      <label><span>Went to bed</span><input type="time" name="sleep-bed" autoComplete="off" value={bed} onChange={(e) => setBed(e.target.value)} /></label>
+      <label><span>Woke up</span><input type="time" name="sleep-wake" autoComplete="off" value={wake} onChange={(e) => setWake(e.target.value)} /></label>
+      <p className="se-sum" aria-live="polite">{h != null ? fmtSleep(h) : 'Pick both times'}</p>
+      <div className="se-btns">
+        <button className="btn-primary" disabled={h == null} onClick={() => { setDay(day, { sleep: { bed, wake } }); onDone('Sleep saved 😴') }}>Save</button>
+        {sleep && <button className="btn-soft" onClick={() => { setDay(day, { sleep: null }); onDone('Night removed') }}>Remove</button>}
+      </div>
+    </div>
+  )
+}
+
+function SleepWeek({ days, log, profile, mine, setDay }) {
   const [pickS, setPickS] = useState(null)
+  const [edit, setEdit] = useState(false)
+  const today = dayKey()
   const ins = sleepInsights({ profile, entries: mine, keys: days.map((d) => d.key) })
   const nights = days.map((d) => ({ ...d, h: sleepHours(log[d.key]?.sleep) }))
   const logged = nights.filter((n) => n.h != null)
-  if (!logged.length) return null
+  if (!logged.length) return ( // nothing yet this week: the card is still the place to add a night
+    <>
+      <h2 className="group-title">Sleep</h2>
+      <div className="card sleep-week">
+        <p className="dd-note">No nights logged this week yet. Add last night to start your sleep chart.</p>
+        {edit
+          ? <SleepEdit day={today} sleep={null} profile={profile} setDay={setDay} onDone={() => setEdit(false)} />
+          : <button className="btn-soft show-more" onClick={() => setEdit(true)}>😴 Add last night’s sleep</button>}
+      </div>
+    </>
+  )
   const avg = logged.reduce((a, n) => a + n.h, 0) / logged.length
   const good = logged.filter((n) => n.h >= SLEEP_TARGET).length
   return (
@@ -209,7 +239,7 @@ function SleepWeek({ days, log, profile, mine }) {
         <div className="sw-bars" role="group" aria-label={`Sleep each night this week, average ${fmtSleep(avg)}. Tap a night for details.`}>
           <span className="sw-line" style={{ bottom: `${(SLEEP_TARGET / 10) * 100}%` }} />
           {nights.map((n) => (
-            <button key={n.key} className={`sw-col ${pickS === n.key ? 'on' : ''}`} onClick={() => setPickS(pickS === n.key ? null : n.key)} aria-label={`${n.key}: ${n.h == null ? 'not logged' : fmtSleep(n.h)}`}>
+            <button key={n.key} className={`sw-col ${pickS === n.key ? 'on' : ''}`} onClick={() => { setPickS(pickS === n.key ? null : n.key); setEdit(false) }} aria-label={`${n.key}: ${n.h == null ? 'not logged' : fmtSleep(n.h)}`}>
               <i className={n.h == null ? 'none' : n.h >= SLEEP_TARGET ? 'ok' : 'short'} style={{ height: n.h == null ? '4%' : `${Math.min(100, (n.h / 10) * 100)}%` }} />
               <small>{n.d.toLocaleDateString('en-GB', { weekday: 'short' }).slice(0, 2)}</small>
             </button>
@@ -219,7 +249,14 @@ function SleepWeek({ days, log, profile, mine }) {
           const n = nights.find((x) => x.key === pickS)
           const sl = log[pickS]?.sleep
           const when = n.d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })
-          if (n.h == null) return <p className="chart-detail"><b>Night before {when}</b> · not logged<small>Add it from that day, under Progress → the day → Sleep</small></p>
+          if (n.h == null) return (
+            <div className="day-detail" role="region" aria-label={`Night before ${when}`}>
+              <div className="dd-head"><b>Night before {when}</b><span className="calm">Not logged</span></div>
+              {n.key > today
+                ? <p className="dd-note muted">That night hasn’t happened yet.</p>
+                : <SleepEdit key={n.key} day={n.key} sleep={null} profile={profile} setDay={setDay} onDone={() => setPickS(null)} />}
+            </div>
+          )
           const gap = n.h - SLEEP_TARGET, vsAvg = n.h - avg
           const span = (h) => (h < 1 ? `${Math.round(h * 60)} min` : fmtSleep(h)) // "40 min", not "0 h 40 min"
           const ate = mine.filter((e) => e.day === n.key).reduce((a, e) => a + e.kcal, 0)
@@ -231,7 +268,7 @@ function SleepWeek({ days, log, profile, mine }) {
           const off = typical == null ? 0 : Math.round((mins(sl.bed) - typical) / 5) * 5
           return (
             <div className="day-detail" role="region" aria-label={`Night before ${when}`}>
-              <div className="dd-head"><b>Night before {when}</b><span className={gap > -0.25 ? 'pos' : 'neg'}>{gap >= 0 ? 'Enough sleep' : gap > -0.25 ? 'Just about enough' : `${span(-gap)} short`}</span></div>
+              <div className="dd-head"><b>Night before {when}</b><span className={gap > -0.25 ? 'pos' : 'calm'}>{gap >= 0 ? 'Enough sleep' : gap > -0.25 ? 'Just about enough' : `${span(-gap)} short`}</span></div>
               <div className="dd-grid">
                 <div><small>In bed</small><b>{sl.bed} → {sl.wake}</b></div>
                 <div><small>Slept</small><b>{fmtSleep(n.h)}</b></div>
@@ -239,7 +276,9 @@ function SleepWeek({ days, log, profile, mine }) {
                 <div><small>Bedtime</small><b>{typical == null || Math.abs(off) < 15 ? 'Your usual time' : `${span(Math.abs(off) / 60)} ${off > 0 ? 'later' : 'earlier'} than usual`}</b></div>
               </div>
               {ate > 0 && <p className="dd-note">That day you ate <b>{fmt(ate)} kcal</b>{usual ? <>, {Math.abs(ate - usual) < 100 ? 'about the same as' : <><b>{fmt(Math.abs(ate - usual))} {ate > usual ? 'more' : 'less'}</b> than</>} your other days this week</> : ''}.</p>}
-              <p className="dd-note muted">Tap the bar again to close.</p>
+              {edit
+                ? <SleepEdit key={n.key} day={n.key} sleep={sl} profile={profile} setDay={setDay} onDone={() => setEdit(false)} />
+                : <button className="link-btn" onClick={() => setEdit(true)}>Change these times</button>}
             </div>
           )
         })()}
@@ -251,7 +290,8 @@ function SleepWeek({ days, log, profile, mine }) {
             {ins.spread > 120 && <p className="sw-tip">A steady bedtime, even on weekends, usually helps more than extra hours now and then.</p>}
           </div>
         )}
-        {!pickS && <p className="fine sw-hint">Tap a night for its details.</p>}
+        {!pickS && sleepHours(log[today]?.sleep) == null && days.some((d) => d.key === today) && <button className="btn-soft show-more" onClick={() => { setPickS(today); setEdit(false) }}>😴 Add last night’s sleep</button>}
+        {!pickS && <p className="fine sw-hint">Tap a night to see it, add it or change it.</p>}
         <p className="fine">Adults need at least {SLEEP_TARGET} hours a night. Short sleep tends to raise hunger the next day, so be kind to yourself on those days.</p>
       </div>
     </>
