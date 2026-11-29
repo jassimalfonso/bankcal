@@ -552,6 +552,18 @@ export default function AddSheet({ notify, partner, mine, todays, budget, onClos
             {ai.photoErr && lastPhoto.current && <button className="link-btn ai-retry" onClick={() => readPhoto(lastPhoto.current)}>Try again</button>}
           </p>
         )}
+        {recent.length > 0 && !name && recent.some(fits) && (
+          <div className="recent-wrap">
+          <p className="recent-h">Recent <span>· tap to log another, hold to log it now</span></p>
+          <div className="recent">
+            {recent.filter(fits).map((r) => (
+              <HoldButton key={r.id} onHold={quick && !fixCats ? () => quick(r) : undefined} className="chip" onClick={() => choose(r)}>
+                <Badge f={r} />{r.name} <span>{fmt(r.kcal)}</span>
+              </HoldButton>
+            ))}
+          </div>
+          </div>
+        )}
         {!name && (myFoods.length + theirs.length + recent.length) > 0 && (
           <div className="cat-filter" role="group" aria-label="Filter by food type">
             <button aria-pressed={!filter} className={!filter ? 'on' : ''} onClick={() => setFilter(null)}>All</button>
@@ -613,15 +625,6 @@ export default function AddSheet({ notify, partner, mine, todays, budget, onClos
           </div>
         )}
 
-        {recent.length > 0 && !name && recent.some(fits) && (
-          <div className="recent">
-            {recent.filter(fits).map((r) => (
-              <HoldButton key={r.id} onHold={quick && !fixCats ? () => quick(r) : undefined} className="chip" onClick={() => choose(r)}>
-                <Badge f={r} />{r.name} <span>{fmt(r.kcal)}</span>
-              </HoldButton>
-            ))}
-          </div>
-        )}
 
 
         {(photo || !searching) && <button className={`photo ${photo ? 'has' : 'compact'}`} onClick={() => fileRef.current?.click()}>
