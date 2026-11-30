@@ -115,7 +115,7 @@ export function MorningCard({ profile, words, yesterday, streakDays, birthday, o
           <h1>{birthday ? `Happy birthday, ${profile.name}! 🎂` : `${helloFor()}, ${profile.name}`}</h1>
           <p className="dawn-line">
             {birthday ? 'Enjoy your day. Cake counts, and one day won’t undo your progress.'
-              : yesterday ? (yesterday.net >= 0 ? `Yesterday you saved ${fmt(yesterday.net)} kcal. Well done.` : 'Yesterday went over, and that’s okay. Today is a fresh start.')
+              : yesterday ? (yesterday.net >= 0 ? `Yesterday you saved ${fmt(yesterday.net)} kcal. Well done.` : 'A full balance, ready when you are.')
               : 'A new day, a full balance.'}
             {streakDays > 1 && <><br /><span className="dawn-streak">🔥 {streakDays} days in a row</span></>}
           </p>
@@ -248,7 +248,6 @@ export function WeeklyCard({ profile, mine, budgetFor, today, onClose, notify, s
     : w.within >= 3 ? 'More days on track than off. That’s real progress.'
     : 'Some weeks are harder. Showing up is what counts.'
   const d = (k) => new Date(k + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
-  const dn = (k) => new Date(k + 'T12:00').toLocaleDateString('en-GB', { weekday: 'short' })
   // the week's real deficit (what you burned minus what you ate) and what it means for your goal
   const dd = (deficitDays({ entries: mine, profile, keys: w.bars.map((b) => b.k), todayKey: today }) ?? [])
     .filter((x) => x.deficit != null && (x.key !== today || profile.days?.[today]?.closed))
@@ -261,7 +260,6 @@ export function WeeklyCard({ profile, mine, budgetFor, today, onClose, notify, s
   const pid = partner?.partners?.[0]
   const pname = pid ? partner.shares?.[pid]?.name : null
   const cheers = pid ? (partner.received?.[pid]?.log ?? []).filter((c) => c.at >= new Date(w.from + 'T00:00').getTime()).length : 0
-  const covered = (sInfo?.covered ?? []).filter((k) => k >= w.from && k <= w.to)
   const top = Math.max(1, ...w.bars.map((b) => Math.abs(b.net ?? 0)))
   return (
     <section className="block">
@@ -278,7 +276,6 @@ export function WeeklyCard({ profile, mine, budgetFor, today, onClose, notify, s
         <div className="rc-top"><span className="rc-pill">🗓️ Your week · {d(w.from)} – {d(w.to)}</span><button className="link-btn" onClick={() => setPic(true)}>Share</button></div>
         <h3>{title}, {profile.name}!</h3>
         <p className="rc-lead">{w.logged > 0 ? `${w.within} of ${w.logged} logged days on budget. ` : ''}{line}</p>
-        {covered.length > 0 && <p className="rc-shield">🌿 {covered.map(dn).join(' and ')} was a rest day, and your streak carried on</p>}
         <div className="rc-stats">
           {w.logged > 0 && <div><b className={w.saved >= 0 ? 'pos' : ''}>{fmt(Math.abs(w.saved))}</b><span>kcal {w.saved >= 0 ? 'saved' : 'over'}</span></div>}
           {w.workouts > 0 && <div><b>{w.workouts}</b><span>workout{w.workouts > 1 ? 's' : ''}</span></div>}

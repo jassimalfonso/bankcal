@@ -123,7 +123,6 @@ export default function Today(props) {
         </button>
       </header>
 
-      <ShieldNote {...props} />
       <VacationBanner {...props} spentOver={(() => { const b = breakdown(profile); return b ? Math.round(spent - b.tdee - earn.total) : 0 })()} />
       <JoinVacation {...props} />
       <InstallBanner />
@@ -370,18 +369,4 @@ function UsualCard({ mine, todays, today, logFood, profile }) {
   )
 }
 
-// An off day was let go: say so once, gently
-function ShieldNote({ sInfo, today }) {
-  const day = sInfo?.covered?.at(-1)
-  const k = `bankcal:shield-seen:${day}`
-  const [hide, setHide] = useState(() => { try { return !!localStorage.getItem(k) } catch { return false } })
-  if (!day || hide) return null
-  const close = () => { try { localStorage.setItem(k, '1') } catch { /* ignore */ } setHide(true) }
-  const when = (() => { const d = Math.round((new Date(today + 'T12:00') - new Date(day + 'T12:00')) / 864e5); return d === 1 ? 'yesterday' : new Date(day + 'T12:00').toLocaleDateString('en-GB', { weekday: 'long' }) })()
-  return (
-    <button className="card shield-note" onClick={close}>
-      <span aria-hidden="true">🌿</span>
-      <span><b>{when[0].toUpperCase() + when.slice(1)} was a rest day</b><small>No worries, your streak carries on at {sInfo.days} days. Tap to hide.</small></span>
-    </button>
-  )
-}
+// An off day is let go silently: the streak just carries on, and the app never points back at it.

@@ -50,7 +50,7 @@ export function WeighCard({ profile, dayLog, today, setDay, updateProfile }) {
         </div>
       ) : (
         <form className="card weigh" onSubmit={(e) => { e.preventDefault(); save() }}>
-          <p className="weigh-q">{editing ? 'Correct today’s weight' : sched.late ? `Missed ${sched.dayName}’s weigh-in? Today works too.` : sched.weekly ? 'It’s weigh-in day! What does the scale say?' : 'What does the scale say this morning?'}</p>
+          <p className="weigh-q">{editing ? 'Correct today’s weight' : sched.late ? 'Weigh-in time. Any day this week works.' : sched.weekly ? 'It’s weigh-in day! What does the scale say?' : 'What does the scale say this morning?'}</p>
           <div className="weigh-row">
             <label className="weigh-in">
               <input inputMode="decimal" value={v} onChange={(e) => setV(e.target.value.replace(/[^\d.]/g, '').slice(0, 5))} placeholder={profile.weight ? String(profile.weight) : '70.0'} aria-label="Today’s weight in kg" />

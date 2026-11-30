@@ -47,7 +47,7 @@ export const MOODS = [{ id: 1, e: '😔', label: 'Low' }, { id: 2, e: '😐', la
 export function journalStarters({ dayLog = {}, left, mealsLogged, habitsDone = 0, sleepH }) {
   const out = []
   if (mealsLogged > 0 && left != null && left >= 0) out.push('I stayed within my budget today. What helped was ')
-  if (mealsLogged > 0 && left != null && left < 0) out.push('Today went over, and that’s okay. Next time I could ')
+  if (mealsLogged > 0 && left != null && left < 0) out.push('Today was a bigger day. Something I enjoyed was ')
   if (habitsDone > 0) out.push(`I kept ${habitsDone === 1 ? 'my habit' : `${habitsDone} habits`} today. It felt `)
   if ((dayLog.workouts ?? []).length > 0 || +dayLog.steps >= 8000) out.push('I moved my body today, and afterwards I felt ')
   if (sleepH != null && sleepH < 7) out.push('I was short on sleep, so today I noticed ')
@@ -67,7 +67,7 @@ export function dayMoments({ dayLog = {}, entries = [], left, habitsDone = [], s
     day.push({ e: '📝', t: ['breakfast', 'lunch', 'dinner'].every((m) => meals.includes(m)) ? 'I logged all my meals today.' : `I logged my ${list(meals.length ? meals : ['food'])} today.` })
     if (best) day.push({ e: '🍽️', t: `I had ${best.name.replace(/\s×.*$/, '')}${best.meal ? ` for ${mealOf(best.meal).replace(/s$/, '')}` : ''}.` })
   }
-  if (left != null && entries.length) day.push(left >= 0 ? { e: '🎯', t: `I stayed within my budget, with ${left.toLocaleString('en')} kcal to spare.` } : { e: '🌅', t: `I went ${Math.abs(left).toLocaleString('en')} kcal over today. Tomorrow is a fresh start.` })
+  if (left != null && entries.length) day.push(left >= 0 ? { e: '🎯', t: `I stayed within my budget, with ${left.toLocaleString('en')} kcal to spare.` } : { e: '😋', t: 'Today was a bigger day, and I enjoyed it.' })
   if (workouts.length) day.push({ e: '💪', t: `I worked out: ${list(workouts)}.` })
   if (steps >= 3000) day.push({ e: '🚶', t: `I walked ${steps.toLocaleString('en')} steps.` })
   if (habitsDone.length) day.push({ e: '✅', t: `I kept my habit${habitsDone.length > 1 ? 's' : ''}: ${list(habitsDone.map((h) => h.toLowerCase()))}.` })
