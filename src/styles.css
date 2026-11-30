@@ -722,10 +722,13 @@ p { text-wrap: pretty; }
 /* ───────── Sleep ───────── */
 .dawn-sleep { margin-top: 22px; width: 100%; padding: 14px; border-radius: 20px; background: var(--card); box-shadow: var(--shadow); text-align: left; display: grid; gap: 10px; }
 .ds-title { font-weight: 850; font-size: 16px; }
-.ds-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.ds-row label { display: grid; gap: 4px; padding: 10px 12px; border-radius: 14px; background: var(--bg); }
+.ds-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } /* minmax(0,…): a time box may never push the card wider */
+.ds-row label { display: grid; gap: 4px; min-width: 0; padding: 10px 12px; border-radius: 14px; background: var(--bg); box-shadow: inset 0 0 0 2px transparent; transition: box-shadow 0.15s; }
+.ds-row label:focus-within { box-shadow: inset 0 0 0 2px var(--accent); }
 .ds-row label span { font-size: 12px; font-weight: 800; color: var(--muted); }
-.ds-row input { border: 0; background: none; color: var(--ink); font: inherit; font-size: 21px; font-weight: 850; padding: 0; font-variant-numeric: tabular-nums; }
+.ds-row input { width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; border: 0; outline: none; background: none; color: var(--ink); font: inherit; font-size: 21px; font-weight: 850; padding: 0; font-variant-numeric: tabular-nums; }
+.ds-row input::-webkit-calendar-picker-indicator { margin-left: 2px; padding: 0; opacity: 0.55; }
+@media (max-width: 370px) { .ds-row input { font-size: 18px; } .ds-row label { padding: 10px; } }
 .ds-total { font-size: 14px; font-weight: 750; color: var(--pos); }
 .ds-total.short { color: var(--muted); }
 .sleep-in input { border: 0; background: var(--bg); color: var(--ink); font: inherit; font-size: 16px; font-weight: 800; padding: 6px 8px; border-radius: 10px; width: 92px; font-variant-numeric: tabular-nums; }
@@ -2512,6 +2515,8 @@ input, textarea, [contenteditable] { -webkit-user-select: text; user-select: tex
 .sleep-edit input:focus-visible { outline: none; border-color: var(--accent); }
 .sleep-edit .se-sum { grid-column: 1 / -1; margin: 0; font-size: 16px; font-weight: 850; text-align: center; font-variant-numeric: tabular-nums; }
 .sleep-edit .se-btns { grid-column: 1 / -1; display: flex; gap: 10px; }
+.sleep-edit { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.sleep-edit input { box-sizing: border-box; max-width: 100%; }
 .sleep-edit .se-btns .btn-primary { flex: 1; min-height: 48px; margin: 0; }
 .sleep-edit .se-btns .btn-soft { min-height: 48px; padding: 0 18px; }
 
