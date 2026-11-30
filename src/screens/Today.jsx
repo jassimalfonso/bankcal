@@ -6,7 +6,7 @@ import { IconClose } from '../icons'
 import { useHold, HoldConfirm } from '../Hold'
 import { InstallBanner } from './Guide'
 import { firstTime } from '../keyboard'
-import { breakdown, dayKey, fmt, KCAL_PER_KG, macrosOf, mealFor, sumMacros, usualFor } from '../calc'
+import { breakdown, burnShare, dayKey, fmt, KCAL_PER_KG, macrosOf, mealFor, sumMacros, usualFor } from '../calc'
 import { CATS, catOf, foodEmoji } from '../foodCats'
 import Character, { moodFor } from '../Character'
 import { missingFor } from '../calc'
@@ -164,7 +164,7 @@ export default function Today(props) {
               : <HoldConfirm className={`${windDown ? 'btn-soft' : 'link-btn'} close-day`} onConfirm={closeDay} onTap={() => notify('Keep holding the button to close your day')} aria-label="Close my day. Press and hold.">🌙 Hold to close my day</HoldConfirm>)}
             <div className="hero-stats three">
               <div><b>{fmt(shownSpent)}</b><span>Eaten</span></div>
-              <div><b className="pos">+{fmt(shownEarn)}</b><span>Burned</span></div>
+              <div><b className="pos">{burnShare(profile) > 0 ? '+' : ''}{fmt(shownEarn)}</b><span>Burned</span></div>
               <div><b>{party ? 'Free' : fmt(budget)}</b><span>Budget</span></div>
             </div>
             {profile.macros && todays.length > 0 && (() => {
@@ -177,9 +177,16 @@ export default function Today(props) {
                 </p>
               )
             })()}
-            {party ? <p className="hero-break">Celebration day: no budget, and your streak is safe.</p> : <p className="hero-break">{earn.total > 0
-              ? <>Today’s budget: <b>{fmt(base)}</b> base <span className="pos">+ <b>{fmt(earn.total)}</b> burned</span>{earn.work > 0 && earn.steps + earn.tread > 0 ? ` (workouts ${fmt(earn.work)}, steps and walking ${fmt(earn.steps + earn.tread)})` : earn.work > 0 ? ' from workouts' : ' from steps and walking'}</>
-              : <>Today’s budget: <b>{fmt(base)}</b> base. Tick a workout or log steps to add burned calories.</>}</p>}
+            {party ? <p className="hero-break">Celebration day: no budget, and your streak is safe.</p> : <p className="hero-break">{(() => {
+              const share = burnShare(profile), added = Math.round(earn.total * share)
+              const from = earn.work > 0 && earn.steps + earn.tread > 0 ? ` (workouts ${fmt(earn.work)}, steps and walking ${fmt(earn.steps + earn.tread)})` : earn.work > 0 ? ' from workouts' : ' from steps and walking'
+              if (share === 0) return earn.total > 0
+                ? <>Today’s budget: <b>{fmt(base)}</b>. You burned <b className="pos">{fmt(earn.total)}</b>{from}: extra progress, on top.</>
+                : <>Today’s budget: <b>{fmt(base)}</b>. Workouts and steps are tracked as extra progress.</>
+              return earn.total > 0
+                ? <>Today’s budget: <b>{fmt(base)}</b> base <span className="pos">+ <b>{fmt(added)}</b> {share < 1 ? `(half of ${fmt(earn.total)} burned)` : 'burned'}</span>{share < 1 ? '' : from}</>
+                : <>Today’s budget: <b>{fmt(base)}</b> base. Tick a workout or log steps to add {share < 1 ? 'half of your ' : ''}burned calories.</>
+            })()}</p>}
             {!party && !props.closed && left != null && left / budget < 0.15 && <button className="link-btn party-link" onClick={() => props.setParty(true)}>🎉 Special occasion? Make today a celebration</button>}
             {!party && todays.length > 0 && (() => {
               // today's real deficit: what your body used (maintenance + deposits) minus what you ate

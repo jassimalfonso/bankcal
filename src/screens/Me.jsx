@@ -162,6 +162,14 @@ export default function Me({ user, profile: p, updateProfile, resetProgress, par
         <button className={maintaining ? 'on' : ''} onClick={() => { if (maintaining) return; goMaintain(); notify?.('Switched to Maintain. Your lose-weight plan is kept, tap Lose weight to bring it back.') }}>Maintain</button>
       </div>
 
+      <div className="card form-list burn-mode">
+        <p className="bm-q"><b>When you burn calories</b><small>From workouts, steps and walking</small></p>
+        <div className="seg" role="radiogroup" aria-label="What burned calories do">
+          {[['all', 'Add all'], ['half', 'Add half'], ['none', 'Just track']].map(([k, label]) => <button key={k} role="radio" aria-checked={(p.burnMode ?? 'all') === k} className={(p.burnMode ?? 'all') === k ? 'on' : ''} onClick={() => set({ burnMode: k })}>{label}</button>)}
+        </div>
+        <p className="fine">{p.burnMode === 'none' ? 'Your budget stays the same every day. Moving is extra progress on top, so you reach your goal sooner.' : p.burnMode === 'half' ? 'Half of what you burn is added to that day’s budget. A safe middle: burn estimates tend to run high.' : 'Everything you burn is added to that day’s budget, so you can eat a little more on active days.'}</p>
+      </div>
+
       {!maintaining && (
         <>
           <div className="card form-list goal-card">

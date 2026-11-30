@@ -17,7 +17,7 @@ import { applyUpdate, onUpdateReady } from './update'
 import { myWorkouts, partnerWorkouts, sameDose, withMoreSets } from './training'
 
 const DEMO = import.meta.env.MODE === 'demo'
-import { weekBalance, vacationOn, partnerProgress, dailyBudget, dayKey, earned, fmt, isBedtime, isBirthday, isWindDown, logicalDayKey, streak, streakInfo, describeWorkout, DEFAULT_BED, workoutKcal, WORKOUTS } from './calc'
+import { burnShare, weekBalance, vacationOn, partnerProgress, dailyBudget, dayKey, earned, fmt, isBedtime, isBirthday, isWindDown, logicalDayKey, streak, streakInfo, describeWorkout, DEFAULT_BED, workoutKcal, WORKOUTS } from './calc'
 import { useDailyWords } from './quotes'
 import { MorningCard, DayResult, WelcomeBack } from './screens/DailyCards'
 import { Tour } from './screens/Guide'
@@ -260,10 +260,11 @@ function Bank({ user }) {
   const base = profile ? dailyBudget(profile, today) : null
   const dayLog = pf.days?.[today] ?? {}
   const earn = earned(dayLog, pf.weight)
-  const budget = base != null ? base + earn.total : null // activity is a deposit into today's budget
+  const share = burnShare(pf) // how much of what you burn goes into the budget: all, half or none
+  const budget = base != null ? base + Math.round(earn.total * share) : null
   // a celebration day has no budget at all: nothing to go over, and the streak simply skips it
   const party = !!dayLog.party
-  const budgetFor = (key) => { if (pf.days?.[key]?.party) return null; const b = key === today ? base : (pf.days?.[key]?.base ?? base); return b != null ? b + earned(pf.days?.[key], pf.weight).total : null }
+  const budgetFor = (key) => { if (pf.days?.[key]?.party) return null; const b = key === today ? base : (pf.days?.[key]?.base ?? base); return b != null ? b + Math.round(earned(pf.days?.[key], pf.weight).total * share) : null }
   const spent = todays.reduce((a, e) => a + e.kcal, 0)
   budgetRef.current = budget != null && !party ? budget - spent : null
   const closed = !!dayLog.closed
@@ -450,7 +451,7 @@ function Bank({ user }) {
         <Swipeable className={`receipt ${receiptMsg.kind}`} role="status" key={receiptMsg.key} onGone={() => setReceiptMsg(null)}>
           <span className="rc-icon" aria-hidden="true">{{ spend: '🍽️', deposit: '💪', steps: '👣', edit: '✏️', add: '🗓️' }[receiptMsg.kind]}</span>
           <span className="rc-text">
-            <b>{receiptMsg.kind === 'spend' ? `Spent ${fmt(receiptMsg.kcal)} kcal` : receiptMsg.kind === 'deposit' ? `Deposited +${fmt(receiptMsg.kcal)} kcal` : receiptMsg.kind === 'steps' ? 'Steps saved' : receiptMsg.kind === 'add' ? 'Added' : 'Changes saved'}</b>
+            <b>{receiptMsg.kind === 'spend' ? `Spent ${fmt(receiptMsg.kcal)} kcal` : receiptMsg.kind === 'deposit' ? (share === 1 ? `Deposited +${fmt(receiptMsg.kcal)} kcal` : share === 0 ? `Burned ${fmt(receiptMsg.kcal)} kcal 💪` : `Burned ${fmt(receiptMsg.kcal)} · +${fmt(Math.round(receiptMsg.kcal * share))} kcal added`) : receiptMsg.kind === 'steps' ? 'Steps saved' : receiptMsg.kind === 'add' ? 'Added' : 'Changes saved'}</b>
             <small>{receiptMsg.what}{receiptMsg.left != null && receiptMsg.kind !== 'edit' && receiptMsg.kind !== 'steps' && receiptMsg.kind !== 'add' ? ` · ${fmt(receiptMsg.left)} kcal left` : ''}</small>
           </span>
           {receiptMsg.undo && <button onClick={() => { receiptMsg.undo(); setReceiptMsg(null) }}>Undo</button>}

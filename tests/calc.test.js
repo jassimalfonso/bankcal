@@ -394,3 +394,9 @@ test('weekBalance adds up the last 7 logged days and skips days with no budget',
   assert.deepEqual(weekBalance(entries, budgetFor, '2026-11-29'), { net: 400, days: 3 })
   assert.deepEqual(weekBalance([], budgetFor, '2026-11-29'), { net: 0, days: 0 })
 })
+
+import { burnShare } from '../src/calc.js'
+test('burned calories can be added in full, by half, or only tracked', () => {
+  assert.equal(burnShare({}), 1); assert.equal(burnShare(null), 1)
+  assert.equal(burnShare({ burnMode: 'half' }), 0.5); assert.equal(burnShare({ burnMode: 'none' }), 0)
+})

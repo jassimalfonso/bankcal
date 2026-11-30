@@ -2532,3 +2532,8 @@ input, textarea, [contenteditable] { -webkit-user-select: text; user-select: tex
 .recent-wrap .recent { margin-top: 6px; }
 .recent-h { margin: 0 0 0 4px; font-size: 14px; font-weight: 850; }
 .recent-h span { font-weight: 650; color: var(--muted); }
+
+.burn-mode { padding: 16px; display: grid; gap: 10px; margin-top: 12px; }
+.burn-mode .bm-q { margin: 0; } .burn-mode .bm-q b { display: block; font-size: 16px; font-weight: 850; } .burn-mode .bm-q small { font-size: 14px; font-weight: 650; color: var(--muted); }
+.burn-mode .seg { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; } .burn-mode .seg button { min-height: 44px; justify-content: center; text-align: center; padding: 0 6px; }
+.burn-mode .fine { margin: 0; }

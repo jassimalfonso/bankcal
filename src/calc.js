@@ -758,3 +758,8 @@ export function weekBalance(entries, budgetFor, todayKey) {
   }
   return { net: Math.round(net), days }
 }
+
+// ───────── What burned calories do ─────────
+// profile.burnMode: 'all' (default) adds them to the day's budget, 'half' adds half (burn estimates
+// run high), 'none' only tracks them, so the budget stays the same and moving deepens the deficit.
+export const burnShare = (profile) => (profile?.burnMode === 'none' ? 0 : profile?.burnMode === 'half' ? 0.5 : 1)
