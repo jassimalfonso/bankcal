@@ -2563,3 +2563,24 @@ input, textarea, [contenteditable] { -webkit-user-select: text; user-select: tex
 .macro-bars .mb-note { font-size: 12px; color: var(--muted); text-align: center; }
 .macro-bars { width: 100%; max-width: 340px; margin-inline: auto; align-self: stretch; }
 .macro-bars .mb i { display: block; min-width: 40px; }
+
+/* ───── Water (optional) ───── */
+.water-card { margin-top: 12px; padding: 16px; display: grid; gap: 12px; }
+.wc-top { display: grid; grid-template-columns: 32px 1fr auto; align-items: center; gap: 10px; }
+.wc-drop { font-size: 24px; text-align: center; }
+.wc-num b { font-size: 24px; font-weight: 850; font-variant-numeric: tabular-nums; }
+.wc-num small { font-size: 14px; font-weight: 650; color: var(--muted); }
+.wc-num i { margin-left: 8px; padding: 2px 8px; border-radius: 99px; background: var(--soft); color: var(--accent); font-size: 12px; font-weight: 850; font-style: normal; white-space: nowrap; }
+.wc-top .link-btn { margin: 0; width: auto; min-height: 44px; font-size: 14px; color: var(--muted); }
+.wc-bar { height: 10px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.wc-bar em { display: block; height: 100%; border-radius: 99px; background: #4aa8e8; transition: width 0.5s var(--ease); }
+.wc-btns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.wc-btns .btn-soft { min-height: 52px; padding: 6px 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 16px; font-variant-numeric: tabular-nums; }
+.wc-btns .btn-soft small { font-size: 12px; font-weight: 650; color: var(--muted); }
+.water-goal { display: grid; gap: 8px; } .water-goal .seg { display: grid; grid-template-columns: repeat(4, 1fr); width: 100%; } .water-goal .seg button { min-height: 44px; justify-content: center; text-align: center; padding: 0; }
+@media (prefers-reduced-motion: reduce) { .wc-bar em { transition: none; } }
+.line.water-goal { display: grid; grid-template-columns: 1fr; align-items: stretch; }
+.water-goal .seg { justify-self: stretch; min-width: 0; }
+.wc-num { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; min-width: 0; }
+.wc-num small { white-space: nowrap; } .wc-num i { margin-left: 0; }
+.water-card .wc-bar { display: block; }

@@ -330,6 +330,24 @@ export default function Me({ user, profile: p, updateProfile, resetProgress, par
           : 'When it’s on, macros fill in by themselves when you search, scan a barcode or snap a photo, and you can type them for your own foods.'}</p>
       </Sec>
 
+      <Sec id="water" emoji="💧" title="Water" open={sec} set={setSec} summary={p.water ? `On · goal ${((+p.waterGoal > 0 ? +p.waterGoal : 2000) / 1000).toLocaleString('en', { maximumFractionDigits: 2 })} L a day` : 'Off · tap to track how much you drink'}>
+        <div className="card form-list">
+          <label className="line toggle-line">
+            <span className="line-label">Track water<small>Adds a small water card to Today. Tap a glass or bottle to count it.</small></span>
+            <input type="checkbox" className="switch" checked={!!p.water} onChange={(e) => set({ water: e.target.checked })} />
+          </label>
+          {p.water && (
+            <div className="line water-goal">
+              <span className="line-label">Daily goal</span>
+              <div className="seg" role="radiogroup" aria-label="Daily water goal">
+                {[1500, 2000, 2500, 3000].map((n) => <button key={n} role="radio" aria-checked={(+p.waterGoal || 2000) === n} className={(+p.waterGoal || 2000) === n ? 'on' : ''} onClick={() => set({ waterGoal: n })}>{n / 1000} L</button>)}
+              </div>
+            </div>
+          )}
+        </div>
+        {p.water && <p className="fine macro-how">About 2 L a day suits most adults; you may want more in hot weather or on workout days. Drinks you log as food aren’t counted here, so add them if you’d like them to count.</p>}
+      </Sec>
+
       <Sec id="habits" emoji="✅" title="Tiny habits" open={sec} set={setSec} summary={`${(p.habits ?? []).length || 'No'} habit${(p.habits ?? []).length === 1 ? '' : 's'} on`}>
       <HabitPicker profile={p} updateProfile={set} />
       </Sec>

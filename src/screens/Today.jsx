@@ -64,6 +64,28 @@ function MealView({ value, onChange }) {
   )
 }
 
+// Water (only when switched on in Settings): tap a glass size to add it, with the day's total and goal
+export const WATER_GOAL = 2000
+function WaterCard({ profile, dayLog, setDay, today, closed }) {
+  const ml = Math.max(0, +dayLog?.water || 0)
+  const goal = +profile.waterGoal > 0 ? +profile.waterGoal : WATER_GOAL
+  const add = (n) => setDay(today, { water: Math.max(0, Math.min(15000, ml + n)) })
+  const done = ml >= goal
+  return (
+    <section className="card water-card" aria-label="Water today">
+      <div className="wc-top">
+        <span className="wc-drop" aria-hidden="true">💧</span>
+        <div className="wc-num"><b>{fmt(ml)}</b><small> / {fmt(goal)} ml</small>{done && <i>Goal reached</i>}</div>
+        {ml > 0 && <button className="link-btn" onClick={() => add(-250)} aria-label="Take off 250 millilitres">Undo</button>}
+      </div>
+      <div className="wc-bar" role="progressbar" aria-valuemin={0} aria-valuemax={goal} aria-valuenow={Math.min(ml, goal)} aria-label="Water against today’s goal"><em style={{ width: `${Math.min(100, (ml / goal) * 100)}%` }} /></div>
+      <div className="wc-btns">
+        {[[250, 'Glass'], [500, 'Bottle'], [750, 'Large']].map(([n, label]) => <button key={n} className="btn-soft" onClick={() => add(n)}>+{n} ml<small>{label}</small></button>)}
+      </div>
+    </section>
+  )
+}
+
 export default function Today(props) {
   const heroRef = useRef(null)
   const sideRef = useRef(null)
@@ -224,6 +246,7 @@ export default function Today(props) {
           <span aria-hidden="true">🗓️</span><span><b>Your week recap is ready</b><small>See how it went, in Progress</small></span><span className="rt-go" aria-hidden="true">›</span>
         </button>
       )}
+      {profile.water && <WaterCard {...props} />}
       <CardStack order={fullLayout(profile.layout2)} names={SECTION_NAMES} icons={SECTION_ICONS} arranging={arranging} setArranging={setArranging}
         onChange={(layout2) => props.updateProfile({ layout2 })} render={(id) => {
         if (id === 'words') return <WordsCard key="words" words={words} profile={profile} updateProfile={props.updateProfile} notify={props.notify} onReplay={openWords} />
