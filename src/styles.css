@@ -2545,3 +2545,5 @@ input, textarea, [contenteditable] { -webkit-user-select: text; user-select: tex
 .photo-row.has .gallery-btn { flex-direction: row; justify-content: center; min-height: 44px; padding: 0 16px; }
 .gallery-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 76px; padding: 10px 12px; border-radius: 22px; background: var(--soft); color: var(--accent); font-size: 14px; font-weight: 850; }
 .gallery-btn:active { transform: scale(0.97); }
+
+.macro-how { margin: 10px 4px 0; }

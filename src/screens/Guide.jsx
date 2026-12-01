@@ -128,7 +128,7 @@ const TOUR = [
   { tab: 'today', title: 'Three quick moves', text: 'They work on any food you’ve logged:', moves: [['👉', 'Swipe right', 'log it again'], ['👈', 'Swipe left', 'remove it'], ['✋', 'Press and hold', 'more options']] },
   { tab: 'week', at: '.card.chart', title: 'Tap a bar, see the day', text: 'Progress shows your week, weight and sleep. Tap any bar for that day’s details. Further down you can make a short replay video to share.' },
   { tab: 'train', at: '.plans, [data-tour="train"]', title: 'A plan that fits you', text: 'Tell Train what kit you have and how many days you’ve got. It suggests a plan and shows every move step by step.' },
-  { tab: 'me', at: '#sec-goal', title: 'Settings, one row each', text: 'Tap a row to open it: your goal, breaks, buddy, colours and more. Macro tracking lives under Your day, and you can link a partner to cheer each other on.' },
+  { tab: 'me', at: '#sec-goal', title: 'Settings, one row each', text: 'Tap a row to open it: your goal, breaks, buddy, colours and more. Macro tracking has its own row, and you can link a partner to cheer each other on.' },
   { tab: 'today', mood: 'full', title: 'Big day? No big deal', text: 'Going over your budget just earns a happily stuffed buddy and a fresh start tomorrow. For birthdays and feasts, switch on a Celebration day and the budget takes the day off.' },
 ]
 export function Tour({ setTab, onDone, profile }) {

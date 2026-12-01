@@ -269,7 +269,7 @@ export default function Me({ user, profile: p, updateProfile, resetProgress, par
 
       </Sec>
 
-      <Sec id="day" emoji="🌙" title="Your day" open={sec} set={setSec} summary={`Wake ${p.wakeTime ?? DEFAULT_WAKE} · bed ${p.bedTime ?? DEFAULT_BED}${p.macros ? ' · macros on' : ''}`}>
+      <Sec id="day" emoji="🌙" title="Your day" open={sec} set={setSec} summary={`Wake ${p.wakeTime ?? DEFAULT_WAKE} · bed ${p.bedTime ?? DEFAULT_BED}`}>
       <div className="card form-list">
         <Line label="Wake up"><input className="date-in" type="time" value={p.wakeTime ?? DEFAULT_WAKE} onChange={(e) => set({ wakeTime: e.target.value })} /></Line>
         <Line label="Bedtime"><input className="date-in" type="time" value={p.bedTime ?? DEFAULT_BED} onChange={(e) => set({ bedTime: e.target.value })} /></Line>
@@ -291,15 +291,23 @@ export default function Me({ user, profile: p, updateProfile, resetProgress, par
           <input type="checkbox" className="switch" checked={p.morningCard !== false} onChange={(e) => set({ morningCard: e.target.checked })} />
         </label>
         {openWords && <button className="line link-line" onClick={openWords}>Show it now</button>}
-        <label className="line toggle-line">
-          <span className="line-label">Track macros<small>Protein, carbs and fat for the foods you look up or type in. Calories stay the main number.</small></span>
-          <input type="checkbox" className="switch" checked={!!p.macros} onChange={(e) => set({ macros: e.target.checked })} />
-        </label>
         <SoundLine />
         <RemindLines p={p} set={set} push={partner?.push} notify={notify} />
       </div>
       <p className="fine">A new day starts at midnight. If the morning welcome is on, it greets you the first time you open the app that day. An hour before bed, “Close my day” appears, and at bedtime BankCal offers to close it for you. Anything eaten after midnight counts toward the new day.</p>
 
+      </Sec>
+
+      <Sec id="macros" emoji="🥩" title="Macros" open={sec} set={setSec} summary={p.macros ? 'On · protein, carbs and fat' : 'Off · tap to track protein, carbs and fat'}>
+        <div className="card form-list">
+          <label className="line toggle-line">
+            <span className="line-label">Track macros<small>Protein, carbs and fat alongside your calories. Calories stay the main number.</small></span>
+            <input type="checkbox" className="switch" checked={!!p.macros} onChange={(e) => set({ macros: e.target.checked, macroHint: false })} />
+          </label>
+        </div>
+        <p className="fine macro-how">{p.macros
+          ? 'Macros fill in by themselves when you search, scan a barcode or snap a photo, and you can type them for your own foods. Today shows the day’s totals under your budget; tap a bar in Progress to see a past day.'
+          : 'When it’s on, macros fill in by themselves when you search, scan a barcode or snap a photo, and you can type them for your own foods.'}</p>
       </Sec>
 
       <Sec id="habits" emoji="✅" title="Tiny habits" open={sec} set={setSec} summary={`${(p.habits ?? []).length || 'No'} habit${(p.habits ?? []).length === 1 ? '' : 's'} on`}>
