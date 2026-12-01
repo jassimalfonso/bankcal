@@ -318,6 +318,8 @@ function Bank({ user }) {
       } : { meal: false, close: false },
       // today's wins for your partner to react to: names only, never food or weight
       // what I trained today, by name, so my partner can see it next to my exercises
+      // what I ate today, by name, so my partner can tell today's foods from saved ones
+      ate: { d: today, n: [...new Set(todays.map((e) => String(e.name).replace(/\s*[×x]\s*\d+(\.\d+)?$/, '').slice(0, 120)))].slice(0, 40) },
       did: (dayLog.workouts ?? []).map((w) => ({ n: String(w.label || WORKOUTS.find((x) => x.id === w.type)?.label || '').slice(0, 60), d: describeWorkout(w) || '' })).filter((x) => x.n).slice(0, 20),
       wins: [
         // all of today's workouts as one win, so the list stays short

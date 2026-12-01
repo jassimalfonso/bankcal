@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { CATS, catById, catOf, keyOf as catKey } from '../foodCats'
 import { compressPhoto } from '../store'
-import { macrosOf, fmt, mealFor } from '../calc'
+import { dayKey, macrosOf, fmt, mealFor } from '../calc'
 import { searchFoods } from '../foods'
 import { askFood, cleanFoods, warmFood } from '../ai'
 import { shareLookups } from '../partner'
@@ -122,12 +122,13 @@ export default function AddSheet({ notify, partner, mine, todays, budget, onClos
     const out = []
     for (const id of partner?.partners ?? []) {
       const sh = partner.shares?.[id]
+      const ate = new Set(sh?.ate?.d === dayKey() ? (sh.ate.n ?? []).map(key) : [])
       for (const f of sh?.foods ?? []) {
         const k = key(f.name)
         if (!f.name || have.has(k) || !(f.kcal >= 0)) continue
         const listed = builtIn.get(k)
         const full = f.full > 0 ? f.full : listed?.kcal
-        have.add(k); out.push({ id: `p-${id}-${k}`, name: f.name, kcal: f.kcal, cat: f.cat, serving: f.serving, portion: `${sh.name}’s food`, from: sh.name,
+        have.add(k); out.push({ id: `p-${id}-${k}`, name: f.name, kcal: f.kcal, cat: f.cat, serving: f.serving, portion: `${sh.name}’s food`, from: sh.name, when: ate.has(k) ? 'today' : f.sv ? 'saved' : 'logged',
           ...(f.full > 0 && Math.abs(f.full - f.kcal) < 5 ? { whole: true } : {}),
           ...(full > 0 && Math.abs(full - f.kcal) >= 5 ? { full, ...(f.full > 0 ? {} : { listed: true, fullPortion: listed?.portion ?? '' }) } : {}) })
       }
@@ -611,7 +612,7 @@ export default function AddSheet({ notify, partner, mine, todays, budget, onClos
 
         {theirs.length > 0 && !name && theirs.some(fits) && (
           <div className="myfoods shared-foods">
-            <div className="mf-head"><b>🤝 {theirs[0].from}’s foods</b><small>{theirs.length} foods {theirs[0].from} saved or logged, ready for you</small></div>
+            <div className="mf-head"><b>🤝 {theirs[0].from}’s foods</b><small>{theirs.some((f) => f.when === 'today') ? `What ${theirs[0].from} ate today is on top` : `Saved and logged by ${theirs[0].from}, ready for you`}</small></div>
             <div className="mf-list">
               {(() => {
                 const row = (f) => (
@@ -620,7 +621,23 @@ export default function AddSheet({ notify, partner, mine, todays, budget, onClos
                     <span className="mf-kcal">{fmt(f.kcal)}</span>{f.full > 0 && <span className="mf-full">{f.listed ? 'listed' : 'full'} {fmt(f.full)}</span>}{f.whole && <span className="mf-full">full portion</span>}
                   </HoldButton>
                 )
-                return filter || fixCats ? theirs.filter(fits).map(row) : groups(theirs, 'theirs', row)
+                if (filter || fixCats) return theirs.filter(fits).map(row)
+                // grouped by what it is to them: eaten today, saved, or just logged before (A to Z inside each)
+                const az = (l) => [...l].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }))
+                const sets = [['today', '🍽️ Eaten today'], ['saved', '⭐ Saved'], ['logged', '🕘 Logged before']].map(([w, label]) => [w, label, az(theirs.filter((f) => f.when === w))]).filter(([, , l]) => l.length)
+                if (sets.length === 1 && sets[0][0] === 'logged') return groups(theirs, 'theirs', row) // an older app on their side: no tags yet
+                return sets.map(([w, label, l], n) => {
+                  const k = `theirs-when:${w}`
+                  const isOpen = openGroup[k] ?? n === 0
+                  return (
+                    <div key={w} className={`mf-group ${isOpen ? 'open' : ''}`}>
+                      <button className="mf-ghead" aria-expanded={isOpen} onClick={() => setOpenGroup((o) => ({ ...o, [k]: !isOpen }))}>
+                        <span>{label}</span><small>{l.length}</small><span className={`chev ${isOpen ? 'up' : ''}`}>⌄</span>
+                      </button>
+                      {isOpen && l.map(row)}
+                    </div>
+                  )
+                })
               })()}
             </div>
           </div>
