@@ -6,7 +6,7 @@ import { IconClose } from '../icons'
 import { useHold, HoldConfirm } from '../Hold'
 import { InstallBanner } from './Guide'
 import { firstTime } from '../keyboard'
-import { breakdown, burnShare, dayKey, fmt, KCAL_PER_KG, macrosOf, mealFor, sumMacros, usualFor } from '../calc'
+import { breakdown, burnShare, macroGoal, dayKey, fmt, KCAL_PER_KG, macrosOf, mealFor, sumMacros, usualFor } from '../calc'
 import { CATS, catOf, foodEmoji } from '../foodCats'
 import Character, { moodFor } from '../Character'
 import { missingFor } from '../calc'
@@ -167,8 +167,20 @@ export default function Today(props) {
               <div><b className="pos">{burnShare(profile) > 0 ? '+' : ''}{fmt(shownEarn)}</b><span>Burned</span></div>
               <div><b>{party ? 'Free' : fmt(budget)}</b><span>Budget</span></div>
             </div>
-            {profile.macros && todays.length > 0 && (() => {
-              const m = sumMacros(todays)
+            {profile.macros && (todays.length > 0 || macroGoal(profile)) && (() => {
+              const m = sumMacros(todays), g = macroGoal(profile)
+              if (g) return ( // with daily targets: a small bar for each, filling as you eat
+                <div className="macro-bars" role="group" aria-label="Macros today against your targets">
+                  {[['p', 'Protein'], ['c', 'Carbs'], ['f', 'Fat']].filter(([k]) => g[k]).map(([k, label]) => (
+                    <div key={k} className="mb">
+                      <span>{label}</span>
+                      <i><em style={{ width: `${Math.min(100, (m[k] / g[k]) * 100)}%` }} /></i>
+                      <b>{fmt(m[k])}<small> / {fmt(g[k])} g</small></b>
+                    </div>
+                  ))}
+                  {m.n < m.of && <small className="mb-note">from {m.n} of {m.of} foods</small>}
+                </div>
+              )
               if (!m.n) return <p className="hero-macros none">No macros on today’s foods yet. Look a food up, or type them when you log.</p>
               return (
                 <p className="hero-macros" aria-label={`Macros today: protein ${m.p} grams, carbs ${m.c} grams, fat ${m.f} grams`}>

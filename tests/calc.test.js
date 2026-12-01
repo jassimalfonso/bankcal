@@ -400,3 +400,12 @@ test('burned calories can be added in full, by half, or only tracked', () => {
   assert.equal(burnShare({}), 1); assert.equal(burnShare(null), 1)
   assert.equal(burnShare({ burnMode: 'half' }), 0.5); assert.equal(burnShare({ burnMode: 'none' }), 0)
 })
+
+import { suggestMacros, macroGoal } from '../src/calc.js'
+test('macro targets: a sensible suggestion, and only real numbers are kept', () => {
+  assert.deepEqual(suggestMacros(80, 1800), { p: 130, c: 210, f: 50 })
+  assert.deepEqual(suggestMacros(150, 1500), { p: 150, c: 135, f: 40 }) // protein capped at 40% of the budget
+  assert.equal(suggestMacros(0, 1800), null)
+  assert.deepEqual(macroGoal({ macroGoal: { p: '120', c: '', f: 0 } }), { p: 120 })
+  assert.equal(macroGoal({}), null)
+})

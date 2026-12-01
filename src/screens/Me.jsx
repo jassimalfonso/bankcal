@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, Children, cloneElement, isValidElement } from 'react'
 import { useSideFit } from '../motion'
-import { maintainStatus, targetCheck, KCAL_PER_KG, ageOf, DEFAULT_BED, DEFAULT_WAKE, breakdown, dailyBudget, dayKey, fmt, prettyDate, recommendDates } from '../calc'
+import { suggestMacros, macroGoal, maintainStatus, targetCheck, KCAL_PER_KG, ageOf, DEFAULT_BED, DEFAULT_WAKE, breakdown, dailyBudget, dayKey, fmt, prettyDate, recommendDates } from '../calc'
 import Character, { ACCESSORIES } from '../Character'
 import { HabitPicker } from './Habits'
 import { BUILD, VERSION } from '../update'
@@ -298,13 +298,33 @@ export default function Me({ user, profile: p, updateProfile, resetProgress, par
 
       </Sec>
 
-      <Sec id="macros" emoji="🥩" title="Macros" open={sec} set={setSec} summary={p.macros ? 'On · protein, carbs and fat' : 'Off · tap to track protein, carbs and fat'}>
+      <Sec id="macros" emoji="🥩" title="Macros" open={sec} set={setSec} summary={p.macros ? (macroGoal(p) ? `On · targets ${['p', 'c', 'f'].map((k) => macroGoal(p)[k] ?? '–').join(' / ')} g` : 'On · protein, carbs and fat') : 'Off · tap to track protein, carbs and fat'}>
         <div className="card form-list">
           <label className="line toggle-line">
             <span className="line-label">Track macros<small>Protein, carbs and fat alongside your calories. Calories stay the main number.</small></span>
             <input type="checkbox" className="switch" checked={!!p.macros} onChange={(e) => set({ macros: e.target.checked, macroHint: false })} />
           </label>
         </div>
+        {p.macros && (() => {
+          const g = p.macroGoal ?? {}
+          const sug = suggestMacros(p.weight, dailyBudget(p))
+          const put = (k, v) => set({ macroGoal: { ...g, [k]: v === '' ? null : Math.min(1000, +v) } })
+          return (
+            <div className="card form-list macro-goal">
+              <p className="bm-q"><b>Daily targets</b><small>Optional. Leave one empty to just track it.</small></p>
+              <div className="macro-row">
+                {[['p', 'Protein'], ['c', 'Carbs'], ['f', 'Fat']].map(([k, label]) => (
+                  <label key={k}><span>{label} (g)</span><input inputMode="numeric" autoComplete="off" name={`goal-${k}`} placeholder="–" value={g[k] ?? ''} onChange={(e) => put(k, e.target.value.replace(/\D/g, '').slice(0, 4))} /></label>
+                ))}
+              </div>
+              <div className="mg-btns">
+                {sug && <button className="btn-soft" onClick={() => set({ macroGoal: sug })}>Suggest for me</button>}
+                {macroGoal(p) && <button className="link-btn" onClick={() => set({ macroGoal: null })}>Clear</button>}
+              </div>
+              {sug && <p className="fine">The suggestion is a common starting point for your weight and budget ({sug.p} g protein, {sug.c} g carbs, {sug.f} g fat), not medical advice. Change it to suit you.</p>}
+            </div>
+          )
+        })()}
         <p className="fine macro-how">{p.macros
           ? 'Macros fill in by themselves when you search, scan a barcode or snap a photo, and you can type them for your own foods. Today shows the day’s totals under your budget; tap a bar in Progress to see a past day.'
           : 'When it’s on, macros fill in by themselves when you search, scan a barcode or snap a photo, and you can type them for your own foods.'}</p>

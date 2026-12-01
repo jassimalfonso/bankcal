@@ -2547,3 +2547,19 @@ input, textarea, [contenteditable] { -webkit-user-select: text; user-select: tex
 .gallery-btn:active { transform: scale(0.97); }
 
 .macro-how { margin: 10px 4px 0; }
+
+/* daily macro targets */
+.macro-goal { padding: 16px; margin-top: 12px; display: grid; gap: 10px; }
+.macro-goal .bm-q { margin: 0; } .macro-goal .bm-q b { display: block; font-size: 16px; font-weight: 850; } .macro-goal .bm-q small { font-size: 14px; font-weight: 650; color: var(--muted); }
+.macro-goal .macro-row { margin-top: 0; } .macro-goal .fine { margin: 0; }
+.mg-btns { display: flex; align-items: center; gap: 16px; } .mg-btns .btn-soft { min-height: 44px; padding: 0 18px; } .mg-btns .link-btn { margin: 0; width: auto; color: var(--muted); }
+.macro-bars { display: grid; gap: 8px; margin: 12px 0 0; text-align: left; }
+.macro-bars .mb { display: grid; grid-template-columns: 58px 1fr auto; align-items: center; gap: 10px; font-size: 14px; }
+.macro-bars .mb span { font-weight: 750; color: var(--muted); }
+.macro-bars .mb i { height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.macro-bars .mb em { display: block; height: 100%; border-radius: 99px; background: var(--accent); transition: width 0.6s var(--ease); }
+.macro-bars .mb b { font-weight: 850; font-variant-numeric: tabular-nums; min-width: 86px; text-align: right; }
+.macro-bars .mb b small { font-weight: 650; color: var(--muted); }
+.macro-bars .mb-note { font-size: 12px; color: var(--muted); text-align: center; }
+.macro-bars { width: 100%; max-width: 340px; margin-inline: auto; align-self: stretch; }
+.macro-bars .mb i { display: block; min-width: 40px; }

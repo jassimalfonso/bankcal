@@ -763,3 +763,20 @@ export function weekBalance(entries, budgetFor, todayKey) {
 // profile.burnMode: 'all' (default) adds them to the day's budget, 'half' adds half (burn estimates
 // run high), 'none' only tracks them, so the budget stays the same and moving deepens the deficit.
 export const burnShare = (profile) => (profile?.burnMode === 'none' ? 0 : profile?.burnMode === 'half' ? 0.5 : 1)
+
+// Daily macro targets (optional, in grams). `suggestMacros` is only a starting point:
+// protein 1.6 g per kg of body weight, fat a quarter of the budget, carbs the rest.
+export function suggestMacros(weightKg, budgetKcal) {
+  if (!(weightKg > 0 && budgetKcal > 0)) return null
+  const r5 = (v) => Math.round(v / 5) * 5
+  const p = Math.min(r5(weightKg * 1.6), r5((budgetKcal * 0.4) / 4)) // never more than 40% of the budget
+  const f = r5((budgetKcal * 0.25) / 9)
+  const c = Math.max(0, r5((budgetKcal - p * 4 - f * 9) / 4))
+  return { p, c, f }
+}
+export function macroGoal(profile) {
+  const g = profile?.macroGoal
+  const out = {}
+  for (const k of ['p', 'c', 'f']) { const v = Math.round(Number(g?.[k])); if (v > 0 && v <= 1000) out[k] = v }
+  return Object.keys(out).length ? out : null
+}
