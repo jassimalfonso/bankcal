@@ -153,6 +153,7 @@ export default function AddSheet({ notify, partner, mine, todays, budget, onClos
   } // hide suggestions after choosing one
   const [ai, setAi] = useState({ busy: false, err: '', results: null, items: null, confidence: '' })
   const fileRef = useRef(null)
+  const galleryRef = useRef(null)
   const drag = useSheetDrag(onClose)
   useEscape(onClose)
   const [meal, setMeal] = useState(editing?.meal ?? (forDay && forDay !== today ? 'Lunch' : mealFor()))
@@ -627,18 +628,26 @@ export default function AddSheet({ notify, partner, mine, todays, budget, onClos
 
 
 
-        {(photo || !searching) && <button className={`photo ${photo ? 'has' : 'compact'}`} onClick={() => fileRef.current?.click()}>
+        {(photo || !searching) && <div className={`photo-row ${photo ? 'has' : ''}`}>
+        <button className={`photo ${photo ? 'has' : 'compact'}`} onClick={() => fileRef.current?.click()}>
           {photo ? (
             <img src={photo} alt="Your meal" />
           ) : (
             <>
               <IconCamera size={26} />
-              <span>Snap your plate<small>Food, drinks, a packet label or a barcode</small></span>
+              <span>Snap your plate<small>Food, a label or a barcode</small></span>
             </>
           )}
           {ai.busy && photo && <span className="photo-busy">{slow ? 'Still reading… labels can take a little longer' : 'Reading your photo…'}</span>}
-        </button>}
+        </button>
+        <button className="gallery-btn" onClick={() => galleryRef.current?.click()} aria-label="Choose a photo from your gallery">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3" /><circle cx="8.5" cy="8.5" r="1.8" /><path d="M21 15l-5-5L5 21" /></svg>
+          <span>Gallery</span>
+        </button>
+        </div>}
+        {/* camera straight away, or any photo already on the phone (no capture attribute = gallery and files) */}
         <input ref={fileRef} type="file" accept="image/*" capture="environment" hidden onChange={onPhoto} />
+        <input ref={galleryRef} type="file" accept="image/*" hidden onChange={onPhoto} />
 
         {ai.items?.length > 0 && (
           <div className="ai-items">

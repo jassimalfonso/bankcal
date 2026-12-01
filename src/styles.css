@@ -2537,3 +2537,11 @@ input, textarea, [contenteditable] { -webkit-user-select: text; user-select: tex
 .burn-mode .bm-q { margin: 0; } .burn-mode .bm-q b { display: block; font-size: 16px; font-weight: 850; } .burn-mode .bm-q small { font-size: 14px; font-weight: 650; color: var(--muted); }
 .burn-mode .seg { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; } .burn-mode .seg button { min-height: 44px; justify-content: center; text-align: center; padding: 0 6px; }
 .burn-mode .fine { margin: 0; }
+
+/* snap a photo, or pick one from the gallery */
+.photo-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; margin-top: 14px; align-items: stretch; }
+.photo-row .photo.compact { margin-top: 0; }
+.photo-row.has { grid-template-columns: minmax(0, 1fr); }
+.photo-row.has .gallery-btn { flex-direction: row; justify-content: center; min-height: 44px; padding: 0 16px; }
+.gallery-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 76px; padding: 10px 12px; border-radius: 22px; background: var(--soft); color: var(--accent); font-size: 14px; font-weight: 850; }
+.gallery-btn:active { transform: scale(0.97); }
