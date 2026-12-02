@@ -72,7 +72,7 @@ export function Words({ words, compact = false, acts = null }) {
       )}
       {words.motivation && (
         <div className="w-motive-wrap">
-          <p className="w-motive">“{words.motivation.text}” <span>— {words.motivation.by}</span></p>
+          <p className="w-motive">“{words.motivation.text}”{words.motivation.by ? <span> — {words.motivation.by}</span> : null}</p>
           <Acts it={items.motivation} acts={acts} />
         </div>
       )}
@@ -175,7 +175,7 @@ export function DayResult({ profile, budget, spent, earn, streakDays, today, wee
   const net = budget - spent
   const good = net >= 0
   const verse = useVerse(pick(good ? GOOD_REFS : OVER_REFS, today), today)
-  const quote = good ? pick(GOOD_DAY, today) : null // a big day needs no pep talk
+  const quote = good ? pickBy(GOOD_DAY, today) : null // a big day needs no pep talk
   return createPortal(
     <div className="sheet-wrap center" onClick={onClose}>
       <div className={`daily-card result ${good ? 'good' : 'over'}`} onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Today's result">
@@ -205,7 +205,7 @@ export function DayResult({ profile, budget, spent, earn, streakDays, today, wee
         {quote && (
           <div className="word result-verse">
             <p className="word-text">“{quote.text}”</p>
-            <span className="word-ref">{quote.by}</span>
+            {quote.by && <span className="word-ref">{quote.by}</span>}
           </div>
         )}
         {verse.text && (

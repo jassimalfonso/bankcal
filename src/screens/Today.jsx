@@ -18,17 +18,18 @@ import { WeighCard } from './WeighIn'
 import { weekTicks } from '../habits'
 import Activity from './Activity'
 import { WordsCard } from './DailyCards'
-import { BIG_DAY, FOOD_COMA, pickBy } from '../motivation'
+import { BIG_DAY, FOOD_COMA, RING_LINES, pickBy } from '../motivation'
 
 function message(name, budget, spent, week) {
   if (budget == null) return `${name} is asleep until you set a daily budget.`
   const left = budget - spent
   // above budget is no big deal: a light line, plus the week for perspective
   if (left < 0) return `${pickBy(left < -0.3 * budget ? FOOD_COMA : BIG_DAY, dayKey()).replaceAll('{name}', name)}${week?.days > 1 && week.net >= 0 ? ` Your week is still ${fmt(week.net)} kcal under.` : ''}`
-  if (spent === 0) return `Full tank. ${name} is ready for the day.`
-  if (left / budget < 0.15) return `Running on fumes 😅 ${name} votes for something light next.`
-  if (left / budget < 0.5) return `Past halfway. ${name} is pacing nicely.`
-  return `${name} is feeling light. Keep it going.`
+  const say = (k) => pickBy(RING_LINES[k], dayKey()).replaceAll('{name}', name)
+  if (spent === 0) return say('full')
+  if (left / budget < 0.15) return say('low')
+  if (left / budget < 0.5) return say('half')
+  return say('light')
 }
 
 export function Ring({ value, size = 190, stroke = 18, children }) {

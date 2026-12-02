@@ -94,3 +94,17 @@ test('teas are drinks, even when they were filed as a meal', () => {
   assert.equal(guessCat('Chicken steak'), 'meal')
   assert.equal(catOfT({ name: 'Protein shake', cat: 'snack' }), 'snack')
 })
+
+import { MOTIVATION, GOOD_DAY, RING_LINES, pickBy, dailyMotivation } from '../src/motivation.js'
+test('motivation: a big pool with no duplicates, and no repeats until the list has gone round', () => {
+  assert.ok(MOTIVATION.length >= 120)
+  assert.equal(new Set(MOTIVATION.map((m) => m.text.toLowerCase())).size, MOTIVATION.length)
+  for (const m of [...MOTIVATION, ...GOOD_DAY]) assert.ok(!/earn|burn it off|make up for|fail|cheat|guilt/i.test(m.text), m.text)
+  const mem = {}; const store = { getItem: (k) => mem[k] ?? null, setItem: (k, v) => { mem[k] = v } }
+  const seen = []
+  for (let i = 0; i < MOTIVATION.length * 2; i++) seen.push(dailyMotivation(new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10), MOTIVATION, store).text)
+  assert.equal(new Set(seen.slice(0, MOTIVATION.length)).size, MOTIVATION.length) // a full round, every line once
+  for (let i = 1; i < seen.length; i++) assert.notEqual(seen[i], seen[i - 1])
+  assert.equal(dailyMotivation('2026-01-05', MOTIVATION, { getItem: () => JSON.stringify({ day: '2026-01-05', order: [3], at: 0, n: MOTIVATION.length }), setItem() {} }), MOTIVATION[3]) // same all day
+  assert.notEqual(pickBy(RING_LINES.full, '2026-11-30'), pickBy(RING_LINES.full, '2026-12-01')) // changes across a month end too
+})

@@ -2,7 +2,7 @@
 // official NLT API), falling back to the public-domain WEB if the NLT key isn't set.
 // Cached per day so it still shows offline. Plus one famous motivational saying.
 import { useEffect, useState } from 'react'
-import { MOTIVATION } from './motivation'
+import { dailyMotivation } from './motivation'
 import { REFLECTIONS } from './reflections'
 import { CONTEXT } from './context'
 
@@ -64,5 +64,5 @@ export function useVerse(ref, cacheTag) {
 export function useDailyWords(dayKey) {
   const ref = pick(BIBLE_REFS, dayKey, 7)
   const verse = useVerse(ref, dayKey)
-  return { verse, reflection: REFLECTIONS[ref] ?? null, context: CONTEXT[ref] ?? null, motivation: pick(MOTIVATION, dayKey, 3) }
+  return { verse, reflection: REFLECTIONS[ref] ?? null, context: CONTEXT[ref] ?? null, motivation: dailyMotivation(dayKey) }
 }
