@@ -277,7 +277,7 @@ export function WeeklyCard({ profile, mine, budgetFor, today, onClose, notify, s
         <h3>{title}, {profile.name}!</h3>
         <p className="rc-lead">{w.logged > 0 ? `${w.within} of ${w.logged} logged days on budget. ` : ''}{line}</p>
         <div className="rc-stats">
-          {w.logged > 0 && <div><b className={w.saved >= 0 ? 'pos' : ''}>{fmt(Math.abs(w.saved))}</b><span>kcal {w.saved >= 0 ? 'saved' : 'over'}</span></div>}
+          {w.logged > 0 && (w.saved >= 0 ? <div><b className="pos">{fmt(w.saved)}</b><span>kcal saved</span></div> : <div><b>{w.logged}</b><span>days logged</span></div>)}
           {w.workouts > 0 && <div><b>{w.workouts}</b><span>workout{w.workouts > 1 ? 's' : ''}</span></div>}
           {pname && cheers > 0 ? <div><b>💌 {cheers}</b><span>cheers from {pname}</span></div>
             : w.habitPossible > 0 ? <div><b>{w.habitDone}<small>/{w.habitPossible}</small></b><span>habit ticks</span></div> : null}

@@ -1606,7 +1606,7 @@ button.ms:active { transform: scale(0.96); }
 .df-down { align-items: flex-start; }
 .df-day i { display: block; width: 62%; max-width: 26px; border-radius: 8px; }
 .df-up i { background: var(--accent); border-radius: 8px 8px 3px 3px; }
-.df-down i { background: color-mix(in srgb, var(--neg) 70%, var(--card)); border-radius: 3px 3px 8px 8px; }
+.df-down i { background: var(--big); border-radius: 3px 3px 8px 8px; }
 .df-day.today i { opacity: 0.55; }
 .df-day.none .df-up::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--line); margin-bottom: 4px; }
 .df-day small { margin-top: 4px; font-size: 12px; font-weight: 750; color: var(--muted); }
@@ -1637,7 +1637,7 @@ button.ms:active { transform: scale(0.96); }
 .wc-track { height: 14px; border-radius: 7px; background: var(--soft); overflow: hidden; }
 .wc-track i { display: block; height: 100%; border-radius: 7px; background: var(--accent); }
 .wc-bar:first-child .wc-track i { background: color-mix(in srgb, var(--accent) 45%, var(--card)); }
-.wc-track i.up { background: color-mix(in srgb, var(--neg) 65%, var(--card)); }
+.wc-track i.up { background: var(--big); }
 .wc-v { min-width: 62px; text-align: right; font-size: 16px; font-weight: 900; font-variant-numeric: tabular-nums; }
 .wc-fix { margin-top: 4px; padding: 12px; border-radius: 16px; background: var(--soft); }
 .wc-fix p { margin: 0 0 10px; font-size: 14px; line-height: 1.45; }
@@ -2566,21 +2566,21 @@ input, textarea, [contenteditable] { -webkit-user-select: text; user-select: tex
 
 /* ───── Water (optional) ───── */
 .water-card { margin-top: 12px; padding: 16px; display: grid; gap: 12px; }
-.wc-top { display: grid; grid-template-columns: 32px 1fr auto; align-items: center; gap: 10px; }
-.wc-drop { font-size: 24px; text-align: center; }
-.wc-num b { font-size: 24px; font-weight: 850; font-variant-numeric: tabular-nums; }
-.wc-num small { font-size: 14px; font-weight: 650; color: var(--muted); }
-.wc-num i { margin-left: 8px; padding: 2px 8px; border-radius: 99px; background: var(--soft); color: var(--accent); font-size: 12px; font-weight: 850; font-style: normal; white-space: nowrap; }
-.wc-top .link-btn { margin: 0; width: auto; min-height: 44px; font-size: 14px; color: var(--muted); }
-.wc-bar { height: 10px; border-radius: 99px; background: var(--line); overflow: hidden; }
-.wc-bar em { display: block; height: 100%; border-radius: 99px; background: #4aa8e8; transition: width 0.5s var(--ease); }
-.wc-btns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.wc-btns .btn-soft { min-height: 52px; padding: 6px 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 16px; font-variant-numeric: tabular-nums; }
-.wc-btns .btn-soft small { font-size: 12px; font-weight: 650; color: var(--muted); }
+.wt-top { display: grid; grid-template-columns: 32px 1fr auto; align-items: center; gap: 10px; }
+.wt-drop { font-size: 24px; text-align: center; }
+.wt-num b { font-size: 24px; font-weight: 850; font-variant-numeric: tabular-nums; }
+.wt-num small { font-size: 14px; font-weight: 650; color: var(--muted); }
+.wt-num i { margin-left: 8px; padding: 2px 8px; border-radius: 99px; background: var(--soft); color: var(--accent); font-size: 12px; font-weight: 850; font-style: normal; white-space: nowrap; }
+.wt-top .link-btn { margin: 0; width: auto; min-height: 44px; font-size: 14px; color: var(--muted); }
+.wt-bar { height: 10px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.wt-bar em { display: block; height: 100%; border-radius: 99px; background: #4aa8e8; transition: width 0.5s var(--ease); }
+.wt-btns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.wt-btns .btn-soft { min-height: 52px; padding: 6px 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 16px; font-variant-numeric: tabular-nums; }
+.wt-btns .btn-soft small { font-size: 12px; font-weight: 650; color: var(--muted); }
 .water-goal { display: grid; gap: 8px; } .water-goal .seg { display: grid; grid-template-columns: repeat(4, 1fr); width: 100%; } .water-goal .seg button { min-height: 44px; justify-content: center; text-align: center; padding: 0; }
-@media (prefers-reduced-motion: reduce) { .wc-bar em { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .wt-bar em { transition: none; } }
 .line.water-goal { display: grid; grid-template-columns: 1fr; align-items: stretch; }
 .water-goal .seg { justify-self: stretch; min-width: 0; }
-.wc-num { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; min-width: 0; }
-.wc-num small { white-space: nowrap; } .wc-num i { margin-left: 0; }
-.water-card .wc-bar { display: block; }
+.wt-num { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; min-width: 0; }
+.wt-num small { white-space: nowrap; } .wt-num i { margin-left: 0; }
+.water-card .wt-bar { display: block; }

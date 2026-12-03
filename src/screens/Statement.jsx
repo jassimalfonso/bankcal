@@ -371,7 +371,7 @@ function DeficitCard({ mine, profile, keys, today }) {
           const h = r.deficit == null ? 0 : Math.max(6, (Math.abs(r.deficit) / top) * 44)
           return (
             <button key={r.key} className={`df-day ${r.deficit == null ? 'none' : r.deficit > 0 ? 'plus' : 'minus'} ${r.today ? 'today' : ''} ${pickD === r.key ? 'on' : ''}`}
-              onClick={() => setPickD(pickD === r.key ? null : r.key)} aria-label={`${r.key}: ${r.deficit == null ? 'nothing logged' : `${r.deficit > 0 ? 'deficit' : 'over'} ${fmt(Math.abs(r.deficit))} kcal`}`}>
+              onClick={() => setPickD(pickD === r.key ? null : r.key)} aria-label={`${r.key}: ${r.deficit == null ? 'nothing logged' : `${r.deficit > 0 ? 'deficit' : 'extra'} ${fmt(Math.abs(r.deficit))} kcal`}`}>
               <span className="df-up">{r.deficit > 0 && <i style={{ height: h }} />}</span>
               <span className="df-down">{r.deficit != null && r.deficit <= 0 && <i style={{ height: h }} />}</span>
               <small>{r.today ? 'Today' : d.toLocaleDateString('en-GB', { weekday: 'short' }).slice(0, 2)}</small>
@@ -382,9 +382,9 @@ function DeficitCard({ mine, profile, keys, today }) {
       {pickD && (() => {
         const r = rows.find((x) => x.key === pickD)
         const when = new Date(pickD + 'T12:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })
-        return <p className="chart-detail"><b>{when}</b>{r.deficit == null ? ' · nothing logged' : <> · used {fmt(r.used)} · ate {fmt(r.ate)} · <span className={r.deficit > 0 ? 'pos' : 'calm'}>{r.deficit > 0 ? `${fmt(r.deficit)} deficit` : `${fmt(-r.deficit)} over`}</span></>}</p>
+        return <p className="chart-detail"><b>{when}</b>{r.deficit == null ? ' · nothing logged' : <> · used {fmt(r.used)} · ate {fmt(r.ate)} · <span className={r.deficit > 0 ? 'pos' : 'calm'}>{r.deficit > 0 ? `${fmt(r.deficit)} deficit` : `${fmt(-r.deficit)} extra`}</span></>}</p>
       })()}
-      <p className="df-foot">Tap a day for details. Up = burned more than you ate. {now ? 'Today counts as you go.' : ''} Days with nothing logged are left out.</p>
+      <p className="df-foot">Tap a day for details. Up = burned more than you ate, down = a bigger day. {now ? 'Today counts as you go.' : ''} Days with nothing logged are left out.</p>
     </section>
   )
 }

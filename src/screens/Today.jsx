@@ -74,13 +74,13 @@ function WaterCard({ profile, dayLog, setDay, today, closed }) {
   const done = ml >= goal
   return (
     <section className="card water-card" aria-label="Water today">
-      <div className="wc-top">
-        <span className="wc-drop" aria-hidden="true">💧</span>
-        <div className="wc-num"><b>{fmt(ml)}</b><small> / {fmt(goal)} ml</small>{done && <i>Goal reached</i>}</div>
+      <div className="wt-top">
+        <span className="wt-drop" aria-hidden="true">💧</span>
+        <div className="wt-num"><b>{fmt(ml)}</b><small> / {fmt(goal)} ml</small>{done && <i>Goal reached</i>}</div>
         {ml > 0 && <button className="link-btn" onClick={() => add(-250)} aria-label="Take off 250 millilitres">Undo</button>}
       </div>
-      <div className="wc-bar" role="progressbar" aria-valuemin={0} aria-valuemax={goal} aria-valuenow={Math.min(ml, goal)} aria-label="Water against today’s goal"><em style={{ width: `${Math.min(100, (ml / goal) * 100)}%` }} /></div>
-      <div className="wc-btns">
+      <div className="wt-bar" role="progressbar" aria-valuemin={0} aria-valuemax={goal} aria-valuenow={Math.min(ml, goal)} aria-label="Water against today’s goal"><em style={{ width: `${Math.min(100, (ml / goal) * 100)}%` }} /></div>
+      <div className="wt-btns">
         {[[250, 'Glass'], [500, 'Bottle'], [750, 'Large']].map(([n, label]) => <button key={n} className="btn-soft" onClick={() => add(n)}>+{n} ml<small>{label}</small></button>)}
       </div>
     </section>
