@@ -2230,6 +2230,8 @@ input, textarea, [contenteditable] { -webkit-user-select: text; user-select: tex
 .mv-prop line.thin { stroke-width: 4; }
 .mv-weight { stroke: var(--accent); stroke-width: 9; stroke-linecap: round; }
 .mv-ghost { opacity: 0.22; }
+.mv-cable { stroke: var(--muted); stroke-width: 2.5; stroke-linecap: round; opacity: 0.8; }
+.mv-guide { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 5 5; stroke-linecap: round; opacity: 0.6; }
 .watch-how { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 6px; color: var(--accent); font-size: 14px; font-weight: 850; text-decoration: none; }
 .ex-move .watch-how { margin-top: -2px; }
 .ex-move.slim { margin-bottom: 10px; }

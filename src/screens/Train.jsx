@@ -159,7 +159,7 @@ export default function Train(props) {
           <div className="card rec-card">
             <p className="rec-kicker">Recommended for you</p>
             <div className="rec-q"><span>Equipment</span>
-              <div className="rec-chips" role="radiogroup" aria-label="Equipment">{[['none', 'None'], ['dumbbells', 'Dumbbells']].map(([v, l]) => <button key={v} role="radio" aria-checked={rec.kit === v} className={`chip ${rec.kit === v ? 'on' : ''}`} onClick={() => setPref({ kit: v })}>{l}</button>)}</div>
+              <div className="rec-chips" role="radiogroup" aria-label="Equipment">{[['none', 'None'], ['dumbbells', 'Dumbbells'], ['gym', 'Gym']].map(([v, l]) => <button key={v} role="radio" aria-checked={rec.kit === v} className={`chip ${rec.kit === v ? 'on' : ''}`} onClick={() => setPref({ kit: v })}>{l}</button>)}</div>
             </div>
             <div className="rec-q"><span>Days a week</span>
               <div className="rec-chips" role="radiogroup" aria-label="Days a week">{[2, 3, 4, 5].map((v) => <button key={v} role="radio" aria-checked={rec.days === v} className={`chip ${rec.days === v ? 'on' : ''}`} onClick={() => setPref({ days: v })}>{v}</button>)}</div>
