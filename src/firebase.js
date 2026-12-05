@@ -1,7 +1,7 @@
 // Firebase: Google sign-in + Firestore with an on-device cache,
 // so the app keeps working offline and syncs when back online.
 import { initializeApp } from 'firebase/app'
-import { deleteUser, getAuth, getRedirectResult, GoogleAuthProvider, reauthenticateWithPopup, signInWithPopup, signInWithRedirect, signOut } from 'firebase/auth'
+import { deleteUser, getAuth, getRedirectResult, GoogleAuthProvider, linkWithPopup, linkWithRedirect, reauthenticateWithPopup, signInAnonymously, signInWithCredential, signInWithPopup, signInWithRedirect, signOut } from 'firebase/auth'
 import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager } from 'firebase/firestore'
 
 // These values are public by design — access is protected by firestore.rules.
@@ -62,4 +62,29 @@ export async function removeSignIn() {
     await signOut(auth).catch(() => {})
     return 'signin'
   }
+}
+
+// ───────── Guests ─────────
+// A guest is a real (anonymous) account, so everything they log is kept. Signing in with Google
+// later links Google to that same account: same data, nothing to move.
+export const tryAsGuest = () => signInAnonymously(auth)
+
+export async function saveGuest() {
+  const provider = new GoogleAuthProvider()
+  provider.setCustomParameters({ prompt: 'select_account' })
+  if (preferRedirect) return linkWithRedirect(auth.currentUser, provider)
+  try {
+    const r = await linkWithPopup(auth.currentUser, provider)
+    await auth.currentUser.reload().catch(() => {})
+    return r
+  } catch (e) {
+    if (e?.code === 'auth/popup-blocked' || e?.code === 'auth/operation-not-supported-in-this-environment') return linkWithRedirect(auth.currentUser, provider)
+    throw e
+  }
+}
+// That Google account already has BankCal: switch to it (the guest trial is left behind)
+export async function switchToExisting(err) {
+  const cred = GoogleAuthProvider.credentialFromError(err)
+  if (cred) return signInWithCredential(auth, cred)
+  return signIn()
 }
