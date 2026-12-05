@@ -60,7 +60,7 @@ export default function SignIn() {
       </button>
       <button className="btn-soft si-guest" onClick={guestGo} disabled={busy}>Try it first as a guest</button>
       {err && <p className="err" role="alert">{err}</p>}
-      <p className="si-fine">Free, private to you, and works offline. As a guest, your progress stays on this phone until you sign in.</p>
+      <p className="si-fine">Free, private to you, and works offline. Guest trials last 30 days on this phone. Sign in any time to keep your progress.</p>
       {!isInstalled() && installKind() !== 'desktop' && (
         <button className="link-btn si-install" onClick={() => setHow(true)}>
           {installKind().startsWith('ios') ? '📲 On iPhone? Add it to your home screen first, then sign in there' : '📲 Add it to your home screen'}

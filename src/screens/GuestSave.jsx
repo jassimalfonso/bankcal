@@ -45,21 +45,22 @@ export function ClashNote({ clash, setClash }) {
 }
 
 // The banner on Today. "Later" hides it for the rest of the day; it never goes for good.
-export function GuestBanner({ notify, today, days = 0 }) {
+export function GuestBanner({ notify, today, days = 0, left = 30 }) {
+  const soon = left <= 7
   const key = `bankcal:guest-later:${today}`
   const [later, setLater] = useState(() => { try { return !!localStorage.getItem(key) } catch { return false } })
   const s = useSaveGuest(notify)
-  if (later && !s.clash) return null
+  if (later && !soon && !s.clash) return null
   return (
     <section className="guest-banner" aria-label="You’re trying BankCal as a guest">
       <span className="gb-icon" aria-hidden="true">👋</span>
       <div className="gb-main">
         <b>{days >= 2 ? `${days} days logged as a guest` : 'You’re trying BankCal as a guest'}</b>
-        <small>Sign in to keep your progress and use it on any phone.</small>
+        <small>{soon ? `Guest trials last 30 days. ${left <= 1 ? 'Yours ends today' : `Yours ends in ${left} days`}, so sign in to keep your progress.` : 'Sign in to keep your progress and use it on any phone.'}</small>
       </div>
       <div className="gb-btns">
         <button className="btn-primary" disabled={s.busy} onClick={s.go}>{s.busy ? 'Opening Google…' : 'Sign in to save'}</button>
-        <button className="link-btn" onClick={() => { try { localStorage.setItem(key, '1') } catch { /* ignore */ } setLater(true) }}>Later</button>
+        {!soon && <button className="link-btn" onClick={() => { try { localStorage.setItem(key, '1') } catch { /* ignore */ } setLater(true) }}>Later</button>}
       </div>
       {s.err && <p className="fine neg">{s.err}</p>}
       <ClashNote clash={s.clash} setClash={s.setClash} />
@@ -68,11 +69,11 @@ export function GuestBanner({ notify, today, days = 0 }) {
 }
 
 // The account card in Settings, for guests
-export function GuestAccount({ notify }) {
+export function GuestAccount({ notify, left = 30 }) {
   const s = useSaveGuest(notify)
   return (
     <section className="card guest-account">
-      <p><b>You’re using BankCal as a guest.</b> Everything you log is kept on this phone only. If you clear your browser or switch phones, it’s gone.</p>
+      <p><b>You’re using BankCal as a guest.</b> Guest trials last 30 days{left < 30 ? ` (${left <= 1 ? 'yours ends today' : `${left} days left`})` : ''}, and only work on this phone. Sign in any time to keep everything.</p>
       <button className="btn-primary" disabled={s.busy} onClick={s.go}>{s.busy ? 'Opening Google…' : 'Sign in with Google to save it'}</button>
       <p className="fine">You keep everything you’ve logged so far. Signing in also unlocks linking with a partner.</p>
       {s.err && <p className="fine neg">{s.err}</p>}
@@ -82,11 +83,11 @@ export function GuestAccount({ notify }) {
 }
 
 // A one-line nudge, for the close-day card
-export function GuestLine({ notify }) {
+export function GuestLine({ notify, left = 30 }) {
   const s = useSaveGuest(notify)
   return (
     <div className="guest-line">
-      <span>🔒 Sign in to keep this streak.</span>
+      <span>🔒 {left <= 7 ? `${left <= 1 ? 'Last day' : `${left} days left`} as a guest. Sign in to keep this streak.` : 'Sign in to keep this streak.'}</span>
       <button className="link-btn" disabled={s.busy} onClick={s.go}>Sign in to save</button>
       <ClashNote clash={s.clash} setClash={s.setClash} />
     </div>

@@ -149,7 +149,7 @@ export default function Today(props) {
 
       <VacationBanner {...props} spentOver={(() => { const b = breakdown(profile); return b ? Math.round(spent - b.tdee - earn.total) : 0 })()} />
       <JoinVacation {...props} />
-      {props.guest && <GuestBanner notify={props.notify} today={props.today} days={new Set((props.entries ?? []).map((e) => e.day)).size} />}
+      {props.guest && <GuestBanner notify={props.notify} today={props.today} days={new Set((props.entries ?? []).map((e) => e.day)).size} left={props.guestLeft} />}
       {!props.guest && <InstallBanner />}
       {party && (
         <section className="vac-banner party">
