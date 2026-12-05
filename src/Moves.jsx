@@ -193,6 +193,20 @@ export const MOVES = {
     front({ ...F_STAND, an: [[84, 70], [98, 73]] }),
     front({ ...F_STAND, an: [[84, 70], [66, 71]] }),
   ] },
+  // seen from the front: arms open wide at chest height, then hug together
+  chestfly: { weights: 'handles', poses: [
+    front({ ...F_STAND, an: [[70, 54], [52, 60]], af: [[130, 54], [148, 60]] }),
+    front({ ...F_STAND, an: [[80, 62], [97, 66]], af: [[120, 62], [103, 66]] }),
+  ] },
+  shoulderm: { weights: 'hands', bench: [64, 106, 113], lines: [[80, 60, 80, 114]], poses: [
+    { h: [90, 54], s: [90, 72], p: [90, 112], an: [[98.8, 90], [100, 70]], ln: [[114, 112.1], [116, 135]] },
+    { h: [90, 54], s: [90, 72], p: [90, 112], an: [[98.7, 54], [98, 34]], ln: [[114, 112.1], [116, 135]] },
+  ] },
+  // lying on your side, top arm working: elbow stays on the waist, forearm lifts toward the ceiling
+  sideext: { weights: 'near', poses: [
+    { h: [46, 114], s: [64, 118], p: [106, 122], an: [[84, 115], [88, 134]], af: [[54, 134], [40, 126]], ln: [[128, 116], [148, 132]] },
+    { h: [46, 114], s: [64, 118], p: [106, 122], an: [[84, 115], [86, 95]], af: [[54, 134], [40, 126]], ln: [[128, 116], [148, 132]] },
+  ] },
   pushdown: { weights: 'handle', cable: [124, -6], post: 150, poses: [
     { h: [104, 30.1], s: [102.8, 48.1], p: [100, 88], an: [[102.7, 68.1], [121, 60]], ln: [[100.5, 112], [100, 135]] },
     { h: [104, 30.1], s: [102.8, 48.1], p: [100, 88], an: [[102.1, 68.1], [104, 88]], ln: [[100.5, 112], [100, 135]] },
@@ -249,8 +263,8 @@ export default function Move({ id, label, frame }) {
   if (!m || !q) return null
   const isFront = !!m.poses[0].front
   const far = isFront ? 'mv-limb' : 'mv-far' // side views: the far arm and leg sit back a little
-  const hands = m.weights === 'hands' ? ['an', 'af'] : m.weights === 'near' || m.weights === 'goblet' || m.weights === 'handle' ? ['an'] : []
-  const upright = m.weights === 'goblet' || m.weights === 'handle'
+  const hands = m.weights === 'hands' || m.weights === 'handles' ? ['an', 'af'] : m.weights === 'near' || m.weights === 'goblet' || m.weights === 'handle' ? ['an'] : []
+  const upright = m.weights === 'goblet' || m.weights === 'handle' || m.weights === 'handles'
   const body = (b, ghost) => (
     <g className={ghost ? 'mv-ghost' : undefined}>
       <polyline className={far} points={pts(b.sf, ...b.af)} fill="none" />

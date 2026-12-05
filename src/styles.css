@@ -936,6 +936,14 @@ button.hello-back, .hello-back { animation: fade 0.5s var(--ease) both; }
 .ex-levels { margin-top: 18px; display: grid; gap: 8px; }
 .ex-levels p { margin: 0; font-size: 14px; }
 .ex-levels span { display: inline-block; min-width: 64px; font-weight: 850; color: var(--accent); }
+.ex-levels .use-lv { margin-left: 4px; padding: 4px 2px; color: var(--accent); font-size: 14px; font-weight: 850; }
+/* your own sets and reps in the exercise sheet */
+.dose-step { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-top: 2px; }
+.dose-step button { width: 32px; height: 32px; border-radius: 99px; background: var(--soft); color: var(--accent); font-size: 21px; font-weight: 850; line-height: 1; }
+.ex-grid > label { display: block; padding: 10px; border-radius: 12px; background: var(--card); }
+.dose-reps { width: 100%; margin-top: 2px; padding: 4px 0; border: 0; border-bottom: 2px solid var(--line); background: transparent; color: var(--ink); font: inherit; font-size: 16px; font-weight: 850; }
+.dose-reps:focus { outline: none; border-bottom-color: var(--accent); }
+.ex-dosecard .link-btn { margin-top: 8px; padding: 4px 0; font-size: 14px; }
 .ex-actions { position: sticky; bottom: 0; display: grid; grid-template-columns: auto 1fr; gap: 10px; margin: 22px -4px 0; padding: 12px 4px calc(var(--safe-b) + 4px); background: linear-gradient(to top, var(--card) 70%, transparent); }
 .btn-ghost { padding: 14px 16px; border-radius: 99px; background: var(--bg); font-weight: 850; color: var(--ink); }
 .btn-ghost.on { color: #d98a1c; }
@@ -2292,6 +2300,10 @@ input, textarea, [contenteditable] { -webkit-user-select: text; user-select: tex
 .pc-week i { width: 22px; height: 10px; border-radius: 99px; background: var(--line); }
 .pc-week i.on { background: var(--accent); }
 .pc-week small { flex-basis: 100%; color: var(--muted); font-weight: 700; font-size: 12px; }
+.pc-days { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
+.pc-days .chip { padding: 8px 10px; min-width: 44px; box-shadow: none; background: var(--soft); }
+.pc-days .chip.on { background: var(--accent); }
+.pc-days-hint { margin: 6px 0 4px; }
 .pc-why { margin: 10px 0 4px; }
 .pc-nextup { margin: 10px 0 0; text-align: center; }
 

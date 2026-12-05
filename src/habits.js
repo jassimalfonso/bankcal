@@ -113,7 +113,9 @@ export function oneThing({ profile, todayKey, yesterday, plans }) {
   if (yesterday && yesterday.net < 0) return { emoji: '📝', text: 'Log each meal before you eat it' }
   if (![0, 1, 2, 3].some((n) => +ago(n)?.weight > 0)) return { emoji: '⚖️', text: 'Step on the scale this morning' }
   const plan = plans?.find((p) => p.id === profile.trainPlan?.id)
-  if (plan && profile.trainPlan.last !== todayKey && ![1].some((n) => ago(n)?.workouts?.length)) {
+  // on the days you chose to train (any day, if you haven't chosen)
+  const wd = profile.trainPlan?.weekdays, dayName = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date(y, m - 1, d).getDay()]
+  if (plan && profile.trainPlan.last !== todayKey && (!wd?.length || wd.includes(dayName)) && ![1].some((n) => ago(n)?.workouts?.length)) {
     const s = plan.sessions[(profile.trainPlan.done ?? 0) % plan.sessions.length]
     return { emoji: '💪', text: `Do your workout: ${s.name}`, go: 'train' }
   }

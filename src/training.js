@@ -93,7 +93,7 @@ export const EXERCISES = [
     log: { type: 'pushups' },
     levels: {
       beginner: { variant: 'Incline push-up (hands on a bench or wall)', sets: 2, reps: '6–10', rest: '60–90 s' },
-      intermediate: { variant: 'Knee or full push-up', sets: 3, reps: '8–12', rest: '60–90 s' },
+      intermediate: { variant: 'Full push-up (knees down for the last reps if needed)', sets: 3, reps: '8–12', rest: '60–90 s' },
       advanced: { variant: 'Full push-up, feet raised or 3 s lowering', sets: 4, reps: '10–15', rest: '90 s' },
     },
     steps: ['Hands slightly wider than shoulders, body in a straight line from head to heels.', 'Lower your chest towards the floor, elbows at about 45° from your body.', 'Go down until your chest is a fist’s height off the floor.', 'Push the floor away to straighten your arms.'],
@@ -637,6 +637,50 @@ export const EXERCISES = [
     mistakes: ['Elbows drifting forward and up', 'Using your body weight', 'Hands coming up past your chest'],
     breathing: 'Out as you push down, in as it rises.',
   },
+  {
+    id: 'chestfly', name: 'Chest fly', emoji: '🦋', group: 'push', muscles: 'Chest, front of shoulders', equipment: 'Pec deck machine or cables',
+    log: { type: 'dumbbells' }, one: true,
+    kg: { f: { beginner: [5, 10], intermediate: [10, 20], advanced: [20, 30] }, m: { beginner: [10, 20], intermediate: [20, 35], advanced: [35, 50] } },
+    levels: {
+      beginner: { variant: 'Pec deck machine, light', sets: 2, reps: '10–12', rest: '60 s' },
+      intermediate: { variant: 'Pec deck or cable fly, 1 s squeeze', sets: 3, reps: '10–12', rest: '60 s' },
+      advanced: { variant: 'Cable fly, 3 s return', sets: 3, reps: '8–12', rest: '90 s' },
+    },
+    steps: ['Set the seat so the handles sit at chest height, then sit tall with your back on the pad.', 'Take the handles with arms open wide and elbows slightly bent.', 'Bring the handles together in front of your chest in a wide arc, and squeeze.', 'Open slowly until you feel a light stretch across your chest.'],
+    cues: ['Elbows keep the same slight bend all the way', 'Handles at chest height, not above your shoulders', 'Shoulders down and back'],
+    mistakes: ['Opening too far behind you', 'Bending the elbows into a press', 'Shrugging'],
+    breathing: 'Out as you bring them together, in as you open.',
+    caution: 'Only open as wide as feels comfortable, especially on a weaker shoulder.',
+  },
+  {
+    id: 'shoulderm', name: 'Shoulder press machine', emoji: '🙆', group: 'push', muscles: 'Shoulders, triceps', equipment: 'Shoulder press machine',
+    log: { type: 'dumbbells' }, one: true,
+    kg: { f: { beginner: [5, 10], intermediate: [10, 15], advanced: [15, 25] }, m: { beginner: [10, 20], intermediate: [20, 35], advanced: [35, 50] } },
+    levels: {
+      beginner: { variant: 'Light, handles starting at shoulder height', sets: 2, reps: '10–12', rest: '60–90 s' },
+      intermediate: { variant: '1 s pause at the top', sets: 3, reps: '8–12', rest: '90 s' },
+      advanced: { variant: 'Heavier, 3 s lowering', sets: 3, reps: '8–10', rest: '90 s' },
+    },
+    steps: ['Set the seat so the handles start at shoulder height.', 'Sit with your back flat on the pad and grip the handles.', 'Press up until your arms are nearly straight. The machine guides the path.', 'Lower slowly back to shoulder height.'],
+    cues: ['Back stays on the pad', 'Both hands push together', 'Don’t lock the elbows at the top'],
+    mistakes: ['Arching away from the pad', 'Shrugging the shoulders to the ears', 'Letting the weight drop'],
+    breathing: 'Out as you press, in as you lower.',
+    caution: 'If one arm is weaker, keep it light enough that both arms finish together, and stop if a shoulder pinches.',
+  },
+  {
+    id: 'sideext', name: 'Side-lying external rotation', emoji: '🛌', group: 'pull', muscles: 'Rotator cuff, back of the shoulder', equipment: '1 light dumbbell, a mat',
+    log: { type: 'dumbbells' }, one: true,
+    kg: { f: { beginner: [0.5, 1], intermediate: [1, 2], advanced: [2, 3] }, m: { beginner: [1, 2], intermediate: [2, 4], advanced: [4, 6] } },
+    levels: {
+      beginner: { variant: 'Very light dumbbell', sets: 2, reps: '12–15 each arm', rest: '45 s' },
+      intermediate: { variant: 'Light dumbbell, 2 s lowering', sets: 2, reps: '15 each arm', rest: '45 s' },
+      advanced: { variant: '2 s hold at the top', sets: 3, reps: '12–15 each arm', rest: '45 s' },
+    },
+    steps: ['Lie on your side, working arm on top, with a rolled towel between that elbow and your waist.', 'Bend the elbow to 90° so your forearm rests across your belly, dumbbell in hand.', 'Keeping the elbow on the towel, rotate the forearm up toward the ceiling.', 'Lower slowly back to your belly.'],
+    cues: ['Elbow stays pinned on the towel', 'Small, slow movement', 'Wrist straight'],
+    mistakes: ['Lifting the elbow off your side', 'Rolling your body back to help', 'Going heavy'],
+    breathing: 'Out as you rotate up, in as you lower.',
+  },
 ]
 
 // How each exercise helps, in plain words
@@ -686,10 +730,21 @@ const WHY = {
   extrot: 'Strengthens the small rotator cuff muscles that keep the shoulder joint centred and healthy.',
   hammer: 'Builds the biceps and forearms with an easy grip on the wrists.',
   pushdown: 'Strengthens the back of the arm with the elbows by your sides, nothing overhead.',
+  chestfly: 'Works the chest through a wide arc, a different angle from pressing.',
+  shoulderm: 'Builds the shoulders with the machine guiding the path, so you only have to push.',
+  sideext: 'Strengthens the small rotator cuff muscles that keep the shoulder joint centred. Lying down keeps the rest of the body out of it.',
 }
 for (const e of EXERCISES) e.why = WHY[e.id]
 
 export const exerciseById = Object.fromEntries(EXERCISES.map((e) => [e.id, e]))
+
+// Your own version of an exercise, kept in profile.exTweaks[id]: { level, sets, reps }.
+// Anything not set follows your overall level.
+export const levelFor = (ex, level, tweaks) => tweaks?.[ex.id]?.level ?? level
+export function doseFor(ex, level, tweaks) {
+  const t = tweaks?.[ex.id], L = ex.levels[t?.level ?? level]
+  return t ? { ...L, ...(+t.sets > 0 ? { sets: +t.sets } : {}), ...(t.reps ? { reps: String(t.reps) } : {}) } : L
+}
 
 // Starting weight range for a person (per dumbbell). null = bodyweight at this level.
 export function weightRange(ex, sex, level) {
@@ -778,18 +833,19 @@ export const PLANS = [
     ],
   },
   {
-    id: 'gym', name: 'Gym, nothing overhead', emoji: '🛡️', days: 3, mins: 50, level: 'All levels', kit: 'gym', focus: 'fatloss',
-    blurb: 'Full body at the gym with machines, cables and dumbbells. Every push and pull stays below shoulder height.',
-    why: 'Big leg and back lifts keep your muscle while you lose fat, and with no overhead lifting it suits stiff, sore or weaker shoulders. One-arm moves give a weaker side its own work: do that side first, and let the other side match its reps.',
+    id: 'gym', name: 'Gym, shoulder-friendly', emoji: '🛡️', days: 3, mins: 50, level: 'All levels', kit: 'gym', focus: 'fatloss',
+    blurb: 'Full body at the gym with machines, cables and dumbbells. No free weights overhead: the one overhead press is a guided machine.',
+    why: 'Big leg and back lifts keep your muscle while you lose fat, and with no free-weight overhead lifting it suits stiff, sore or weaker shoulders. One-arm moves give a weaker side its own work: do that side first, and let the other side match its reps.',
     next: 'Add walks or easy cardio on rest days. When every set reaches the top of the rep range, add weight next time (smaller steps for a weaker arm).',
     sessions: [
-      { name: 'Legs and push', items: ['goblet', 'rdl', 'inclinepush', 'cablepress', 'press', 'suitcase', 'pushplus', 'extrot', 'hammer'] },
-      { name: 'Hinge and pull', items: ['trapdl', 'splitsquat', 'chestrow', 'cablerow', 'pulldown', 'farmer', 'scappull', 'extrot', 'pushdown'] },
+      { name: 'Legs and push', items: ['goblet', 'rdl', 'pushup', 'chestfly', 'press', 'suitcase', 'pushplus', 'sideext', 'hammer'] },
+      { name: 'Hinge and pull', items: ['trapdl', 'splitsquat', 'chestrow', 'cablerow', 'pulldown', 'shoulderm', 'farmer', 'scappull', 'sideext', 'pushdown'] },
     ],
   },
 ]
 
 // Which days to train, for a number of sessions a week (rest days in between where possible)
+export const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 export const TRAIN_DAYS = { 2: ['Mon', 'Thu'], 3: ['Mon', 'Wed', 'Fri'], 4: ['Mon', 'Tue', 'Thu', 'Fri'], 5: ['Mon', 'Tue', 'Wed', 'Fri', 'Sat'] }
 
 // The plan that fits what you have, how often you can train and what you're after.
@@ -800,7 +856,7 @@ export function recommendPlan(prefs, level, goalMode) {
   let id, reason
   if (focus === 'core') { id = 'core'; reason = 'You chose core and posture, and it needs no equipment.' }
   else if (focus === 'time') { id = 'burn'; reason = 'You’re short on time: this is the shortest session here, and it needs no equipment.' }
-  else if (kit === 'gym') { id = 'gym'; reason = `You have a gym and ${days} days a week: machines and cables train every muscle, with nothing overhead.` }
+  else if (kit === 'gym') { id = 'gym'; reason = `You have a gym and ${days} days a week: machines and cables train every muscle, with no free weights overhead.` }
   else if (level === 'beginner' && kit === 'none') { id = 'start'; reason = 'You’re starting out with no equipment, so learn the basic moves first.' }
   else if (kit === 'dumbbells') {
     if (days >= 4 && level !== 'beginner') { id = 'dumbbell'; reason = `You have dumbbells and ${days} days a week, enough to split upper and lower body.` }
@@ -817,8 +873,8 @@ export function recommendPlan(prefs, level, goalMode) {
 const secs = (txt) => { const n = parseInt(txt, 10) || 0; return /min/.test(txt) ? n * 60 : n }
 
 // Estimated minutes for an exercise at a level, rests included.
-export function exerciseMinutes(ex, level) {
-  const L = ex.levels[level]
+export function exerciseMinutes(ex, level, tweaks) {
+  const L = doseFor(ex, level, tweaks)
   const each = /each/.test(L.reps) ? 2 : 1
   const work = ex.log.sec ? secs(L.reps) : (parseInt(L.reps, 10) || 10) * 3 * each
   return (L.sets * (work + secs(L.rest))) / 60
@@ -826,21 +882,21 @@ export function exerciseMinutes(ex, level) {
 
 // Turn an exercise into a Deposits entry. Strength moves count the whole time
 // including rests (how the Compendium rates resistance training); cardio moves keep their own value.
-export function toWorkout(ex, level, kg) {
-  const L = ex.levels[level]
+export function toWorkout(ex, level, kg, tweaks) {
+  const L = doseFor(ex, level, tweaks)
   const w = ex.group !== 'cardio' && kg > 0 && ex.kg ? ` @ ${kg} kg` : ''
   if (ex.group === 'cardio') {
     const each = /each/.test(L.reps) ? 2 : 1
     return { type: ex.log.type, sets: L.sets, reps: (parseInt(L.reps, 10) || 10) * each, label: ex.name }
   }
-  return { type: 'strength', min: Math.max(1, Math.round(exerciseMinutes(ex, level))), label: ex.name, note: `${L.sets} × ${L.reps}${w}` }
+  return { type: 'strength', min: Math.max(1, Math.round(exerciseMinutes(ex, level, tweaks))), label: ex.name, note: `${L.sets} × ${L.reps}${w}` }
 }
 
 // A whole session as one Deposits entry, with a 5-minute warm-up.
 // Circuits rest only between rounds, so they use fixed lengths per level.
 const CIRCUIT_MIN = { beginner: 15, intermediate: 20, advanced: 25 }
-export function toSession(plan, session, level) {
-  const mins = plan.circuit ? CIRCUIT_MIN[level] : Math.round(5 + session.items.reduce((a, id) => a + exerciseMinutes(exerciseById[id], level), 0))
+export function toSession(plan, session, level, tweaks) {
+  const mins = plan.circuit ? CIRCUIT_MIN[level] : Math.round(5 + session.items.reduce((a, id) => a + exerciseMinutes(exerciseById[id], level, tweaks), 0))
   return { type: plan.circuit ? 'circuit' : 'strength', min: mins, label: `${plan.name}: ${session.name}`, note: `${session.items.length} exercises · ${mins} min` }
 }
 
@@ -856,8 +912,8 @@ export const EFFORTS = [
 const REST_MET = 2.0 // standing around between hard sets
 
 // A routine item from a library exercise at your level.
-export function routineFromExercise(ex, level, kg) {
-  const L = ex.levels[level]
+export function routineFromExercise(ex, level, kg, tweaks) {
+  const L = doseFor(ex, level, tweaks)
   const n = parseInt(L.reps, 10) || 10
   const met = ex.group === 'cardio' ? (WORKOUTS.find((w) => w.id === ex.log.type)?.met ?? 8) : 3.5
   return {
@@ -909,6 +965,7 @@ const EX_WORDS = {
   cablepress: 'cable chest press one arm single gym', chestrow: 'incline row back dumbbell seal row', cablerow: 'cable row back one arm single gym', pulldown: 'lat pull down back machine gym',
   scappull: 'scap pull ups scapula hang bar shoulder', suitcase: 'one arm carry walk grip core', farmer: 'farmers walk carry grip', extrot: 'external rotation rotator cuff band shoulder',
   hammer: 'hammer curls biceps arms dumbbell', pushdown: 'triceps pushdown cable rope arms',
+  chestfly: 'pec deck fly flye chest machine cable', shoulderm: 'shoulder press machine overhead seated', sideext: 'external rotation rotator cuff side lying dumbbell shoulder',
 }
 const ACT_WORDS = {
   cycling: 'bike spin cycle', swim: 'swimming pool', padel: 'tennis squash badminton', football: 'soccer futsal', stairs: 'steps climb',
@@ -937,9 +994,10 @@ export function partnerWorkouts(partner, mine) {
 export function exerciseIndex(profile, mine, WORKOUT_TYPES, theirs = []) {
   const level = profile.level ?? 'beginner'
   const lifts = profile.lifts ?? {}
-  const kgFor = (ex) => lifts[ex.id] ?? weightRange(ex, profile.sex, level)?.[0] ?? 0
+  const tweaks = profile.exTweaks
+  const kgFor = (ex) => lifts[ex.id] ?? weightRange(ex, profile.sex, levelFor(ex, level, tweaks))?.[0] ?? 0
   const lib = EXERCISES.filter((ex) => ex.levels && ex.log).map((ex) => {
-    const item = { ...routineFromExercise(ex, level, kgFor(ex)), id: undefined }
+    const item = { ...routineFromExercise(ex, level, kgFor(ex), tweaks), id: undefined }
     return { key: 'x' + ex.id, kind: 'lib', item, dose: doseOf(item), words: `${ex.name} ${ex.muscles ?? ''} ${ex.equipment ?? ''} ${ex.group ?? ''} ${EX_WORDS[ex.id] ?? ''}`, logType: ex.log.type }
   })
   const libTypes = new Set(lib.map((l) => l.logType))

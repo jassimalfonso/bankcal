@@ -4,7 +4,7 @@ import { KCAL_PER_KG, dayKey, fmt, workoutKcal } from '../calc'
 import { IconClose } from '../icons'
 import { useEscape, useSheetDrag, useSideFit } from '../motion'
 import Move, { WatchHow, hasMove } from '../Moves'
-import { EXERCISES, GROUPS, LEVELS, PLANS, TRAIN_DAYS, recommendPlan, myWorkouts, partnerExercises, exerciseById, routineFromCustom, routineFromExercise, routineWorkout, toSession, toWorkout, weightRange } from '../training'
+import { EXERCISES, GROUPS, LEVELS, PLANS, TRAIN_DAYS, WEEKDAYS, doseFor, levelFor, recommendPlan, myWorkouts, partnerExercises, exerciseById, routineFromCustom, routineFromExercise, routineWorkout, toSession, toWorkout, weightRange } from '../training'
 import { CustomSheet, RoutineCard } from './Routine'
 
 const range = (r) => (r ? `${r[0]}–${r[1]} kg` : null)
@@ -23,16 +23,25 @@ export default function Train(props) {
 
   const toggleFav = (id) => updateProfile({ favs: favs.includes(id) ? favs.filter((x) => x !== id) : [...favs, id] })
   const setLift = (id, kg) => updateProfile({ lifts: { ...lifts, [id]: kg } })
-  const kgFor = (ex) => lifts[ex.id] ?? weightRange(ex, profile.sex, level)?.[0] ?? 0
+  // your own version of an exercise: easier/harder level, sets, reps (anything unset follows your level)
+  const tweaks = profile.exTweaks ?? {}
+  const setTweak = (id, patch) => {
+    const t = patch ? { ...tweaks[id], ...patch } : {}
+    for (const k of Object.keys(t)) if (t[k] == null || t[k] === '' || (k === 'level' && t[k] === level)) delete t[k]
+    const next = { ...tweaks }
+    if (Object.keys(t).length) next[id] = t; else delete next[id]
+    updateProfile({ exTweaks: next })
+  }
+  const kgFor = (ex) => lifts[ex.id] ?? weightRange(ex, profile.sex, levelFor(ex, level, tweaks))?.[0] ?? 0
 
   const log = (exs, session) => {
-    const ws = (session ? [session] : exs.map((ex) => toWorkout(ex, level, kgFor(ex)))).map((w) => ({ id: crypto.randomUUID?.() ?? String(Math.random()), ...w }))
+    const ws = (session ? [session] : exs.map((ex) => toWorkout(ex, level, kgFor(ex), tweaks))).map((w) => ({ id: crypto.randomUUID?.() ?? String(Math.random()), ...w }))
     setDay(today, { workouts: [...(dayLog.workouts ?? []), ...ws] })
     const kcal = ws.reduce((a, w) => a + workoutKcal(w, profile.weight), 0)
     celebrate(session ? `Workout done! +${fmt(kcal)} kcal 💪` : `${exs[0].name} logged, +${fmt(kcal)} kcal`)
   }
   const finishSession = () => {
-    log(null, toSession(active, session, level))
+    log(null, toSession(active, session, level, tweaks))
     updateProfile({ trainPlan: { ...profile.trainPlan, done: done + 1, last: today, log: [...(profile.trainPlan?.log ?? []), today].slice(-40) } })
   }
 
@@ -40,11 +49,19 @@ export default function Train(props) {
   const prefs = profile.trainPrefs ?? {}
   const setPref = (patch) => updateProfile({ trainPrefs: { ...prefs, ...patch } })
   const rec = recommendPlan(prefs, level, profile.goal === 'maintain' ? 'maintain' : 'lose')
-  const perWeek = (plan, days) => Math.round(days * workoutKcal(toSession(plan, plan.sessions[0], level), profile.weight))
-  const startPlan = (plan, days) => { updateProfile({ trainPlan: { id: plan.id, done: 0, start: today, days, log: [] } }); setBrowse(false) }
+  const perWeek = (plan, days) => Math.round(days * workoutKcal(toSession(plan, plan.sessions[0], level, tweaks), profile.weight))
+  const startPlan = (plan, days) => { updateProfile({ trainPlan: { id: plan.id, done: 0, start: today, days, weekdays: TRAIN_DAYS[days], log: [] } }); setBrowse(false) }
   // this week (Monday to Sunday): how many sessions are done, out of how many planned
   const monday = (() => { const d = new Date(today + 'T12:00'); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return dayKey(d) })()
-  const planDays = Math.max(2, Math.min(5, +profile.trainPlan?.days || active?.days || 3))
+  // the days you train: any days of the week, weekends too
+  const chosen = profile.trainPlan?.weekdays
+  const planDays = chosen?.length || Math.max(2, Math.min(5, +profile.trainPlan?.days || active?.days || 3))
+  const myDays = chosen?.length ? chosen : (TRAIN_DAYS[planDays] ?? WEEKDAYS.slice(0, planDays))
+  const toggleDay = (d) => {
+    const next = WEEKDAYS.filter((x) => (x === d ? !myDays.includes(d) : myDays.includes(x)))
+    if (next.length) updateProfile({ trainPlan: { ...profile.trainPlan, weekdays: next, days: next.length } })
+  }
+  const backToBack = myDays.length > 1 && myDays.length < 7 && myDays.some((d) => myDays.includes(WEEKDAYS[(WEEKDAYS.indexOf(d) + 1) % 7]))
   const weekDone = (profile.trainPlan?.log ?? []).filter((k) => k >= monday).length
 
   // your own exercises and routine
@@ -126,23 +143,27 @@ export default function Train(props) {
         <div className="card plan-card">
           <div className="pc-top">
             <span className="pc-emoji">{active.emoji}</span>
-            <div><b>{active.name}</b><small>{planDays} days a week · about {toSession(active, session, level).min} min · {done} session{done === 1 ? '' : 's'} done</small></div>
+            <div><b>{active.name}</b><small>{planDays} day{planDays === 1 ? '' : 's'} a week · about {toSession(active, session, level, tweaks).min} min · {done} session{done === 1 ? '' : 's'} done</small></div>
           </div>
           <div className="pc-week" role="img" aria-label={`This week: ${Math.min(weekDone, planDays)} of ${planDays} sessions done`}>
             <span>This week</span>
             {Array.from({ length: planDays }, (_, i) => <i key={i} className={i < weekDone ? 'on' : ''} />)}
-            <small>{weekDone >= planDays ? 'All done. Rest up.' : `${TRAIN_DAYS[planDays].join(' · ')} works well`}</small>
+            <small>{weekDone >= planDays ? 'All done. Rest up.' : `${myDays.join(' · ')}`}</small>
           </div>
+          <div className="pc-days" role="group" aria-label="Your training days">
+            {WEEKDAYS.map((d) => <button key={d} className={`chip ${myDays.includes(d) ? 'on' : ''}`} aria-pressed={myDays.includes(d)} onClick={() => toggleDay(d)}>{d}</button>)}
+          </div>
+          <p className="fine pc-days-hint">{backToBack ? 'Two days in a row is fine. Go a little lighter on the second one.' : 'Tap the days you’ll train. Weekends count too.'}</p>
           <p className="pc-why"><b>How it helps.</b> {active.why} At {planDays} sessions a week it burns about {fmt(perWeek(active, planDays))} kcal, roughly {(perWeek(active, planDays) * 4.345 / KCAL_PER_KG).toFixed(1)} kg of fat a month if your eating stays the same.</p>
           <p className="pc-next">Next: <b>{session.name}</b>{profile.trainPlan?.last === today ? ' (you’ve already trained today, rest is fine too)' : ''}</p>
           <ul className="pc-list">
             {session.items.map((id) => {
-              const ex = exerciseById[id], L = ex.levels[level], w = weightRange(ex, profile.sex, level)
+              const ex = exerciseById[id], L = doseFor(ex, level, tweaks), w = weightRange(ex, profile.sex, levelFor(ex, level, tweaks))
               return (
                 <li key={id}>
                   <button onClick={() => setOpen(ex)}>
                     <span className="ex-emoji">{ex.emoji}</span>
-                    <span className="pc-ex"><b>{ex.name}</b><small>{L.sets} × {L.reps}{w ? ` · ${kgFor(ex)} kg` : ''}</small></span>
+                    <span className="pc-ex"><b>{ex.name}</b><small>{L.sets} × {L.reps}{w ? ` · ${kgFor(ex)} kg` : ''}{tweaks[id] ? ' · your version' : ''}</small></span>
                     <span className="chev" aria-hidden="true">›</span>
                   </button>
                 </li>
@@ -150,7 +171,7 @@ export default function Train(props) {
             })}
           </ul>
           <p className="fine warmup">Warm up first: 5 minutes of brisk walking or jumping jacks, then a few easy reps of the first move.</p>
-          <button className="btn-primary" onClick={finishSession}>I did this workout · +{fmt(workoutKcal(toSession(active, session, level), profile.weight))} kcal</button>
+          <button className="btn-primary" onClick={finishSession}>I did this workout · +{fmt(workoutKcal(toSession(active, session, level, tweaks), profile.weight))} kcal</button>
           {active.next && <p className="fine pc-nextup">What’s next: {active.next}</p>}
           <button className="link-btn center" onClick={() => setBrowse(true)}>Change plan</button>
         </div>
@@ -192,7 +213,7 @@ export default function Train(props) {
         <>
           <h2 className="group-title">Favourites</h2>
           <div className="card ex-list">
-            {favs.map((id) => exerciseById[id]).filter(Boolean).map((ex) => <ExRow key={ex.id} ex={ex} level={level} profile={profile} kg={kgFor(ex)} onOpen={() => setOpen(ex)} fav />)}
+            {favs.map((id) => exerciseById[id]).filter(Boolean).map((ex) => <ExRow key={ex.id} ex={ex} level={level} tweaks={tweaks} profile={profile} kg={kgFor(ex)} onOpen={() => setOpen(ex)} fav />)}
           </div>
         </>
       )}
@@ -214,7 +235,7 @@ export default function Train(props) {
             <span className="ex-dose">Edit</span>
           </button>
         ))}
-        {(short ? list.slice(0, 6) : list).map((ex) => <ExRow key={ex.id} ex={ex} level={level} profile={profile} kg={kgFor(ex)} onOpen={() => setOpen(ex)} fav={favs.includes(ex.id)} />)}
+        {(short ? list.slice(0, 6) : list).map((ex) => <ExRow key={ex.id} ex={ex} level={level} tweaks={tweaks} profile={profile} kg={kgFor(ex)} onOpen={() => setOpen(ex)} fav={favs.includes(ex.id)} />)}
         {list.length + mine.length === 0 && <p className="ex-none">Nothing matches “{q}”. You can add it as your own exercise.</p>}
       </div>
       {short && <button className="btn-soft show-more" onClick={() => setAllEx(true)}>Show all {list.length} exercises <span aria-hidden="true">⌄</span></button>}
@@ -222,9 +243,9 @@ export default function Train(props) {
       <p className="fine">These are general guides for healthy adults. Stop if anything hurts (beyond normal muscle effort), and check with a doctor first if you’re pregnant, injured or managing a health condition.</p>
 
       {open && (
-        <ExerciseSheet ex={open} level={level} profile={profile} kg={kgFor(open)} fav={favs.includes(open.id)}
+        <ExerciseSheet key={open.id} ex={open} level={level} tweak={tweaks[open.id]} onTweak={(patch) => setTweak(open.id, patch)} profile={profile} kg={kgFor(open)} fav={favs.includes(open.id)}
           onFav={() => toggleFav(open.id)} onKg={(v) => setLift(open.id, v)} onLog={() => { log([open]); setOpen(null) }} onClose={() => setOpen(null)}
-          inRoutine={inRoutine(open.id)} onRoutine={() => addRoutine(routineFromExercise(open, level, kgFor(open)))} />
+          inRoutine={inRoutine(open.id)} onRoutine={() => addRoutine(routineFromExercise(open, level, kgFor(open), tweaks))} />
       )}
       {custom && (
         <CustomSheet initial={custom === 'new' ? null : custom} key={custom === 'new' ? 'new' : custom.id ?? custom.name} weight={profile.weight}
@@ -239,8 +260,8 @@ export default function Train(props) {
   )
 }
 
-function ExRow({ ex, level, profile, kg, onOpen, fav }) {
-  const L = ex.levels[level], w = weightRange(ex, profile.sex, level)
+function ExRow({ ex, level, tweaks, profile, kg, onOpen, fav }) {
+  const L = doseFor(ex, level, tweaks), w = weightRange(ex, profile.sex, levelFor(ex, level, tweaks))
   return (
     <button className="ex-row" onClick={onOpen}>
       <span className="ex-emoji">{ex.emoji}</span>
@@ -250,14 +271,19 @@ function ExRow({ ex, level, profile, kg, onOpen, fav }) {
   )
 }
 
-function ExerciseSheet({ ex, level, profile, kg, fav, onFav, onKg, onLog, onClose, inRoutine, onRoutine }) {
+function ExerciseSheet({ ex, level, tweak, onTweak, profile, kg, fav, onFav, onKg, onLog, onClose, inRoutine, onRoutine }) {
   const drag = useSheetDrag(onClose)
   useEscape(onClose)
-  const L = ex.levels[level]
-  const w = weightRange(ex, profile.sex, level)
+  const mine = tweak ? { [ex.id]: tweak } : null
+  const lv = levelFor(ex, level, mine)
+  const L = doseFor(ex, level, mine)
+  const w = weightRange(ex, profile.sex, lv)
   const order = LEVELS.map((l) => l.id)
-  const easier = order[order.indexOf(level) - 1], harder = order[order.indexOf(level) + 1]
-  const kcal = workoutKcal(toWorkout(ex, level, kg), profile.weight)
+  const easier = order[order.indexOf(lv) - 1], harder = order[order.indexOf(lv) + 1]
+  const kcal = workoutKcal(toWorkout(ex, level, kg, mine), profile.weight)
+  // reps are typed freely ("10", "8–12"); an empty box falls back to the recommended reps
+  const [reps, setReps] = useState(L.reps)
+  const useLevel = (l) => { onTweak({ level: l, sets: null, reps: null }); setReps(ex.levels[l].reps) }
   return createPortal(
     <div className="sheet-wrap" onClick={onClose}>
       <div className="sheet ex-sheet" style={drag.style} onClick={(e) => e.stopPropagation()} role="dialog" aria-label={ex.name}>
@@ -277,13 +303,20 @@ function ExerciseSheet({ ex, level, profile, kg, fav, onFav, onKg, onLog, onClos
         {ex.why && <p className="ex-why"><b>How it helps.</b> {ex.why}</p>}
 
         <div className="ex-dosecard">
-          <div><span>Your version</span><b>{L.variant}</b></div>
+          <div><span>Your version{tweak ? ' (changed by you)' : ''}</span><b>{L.variant}</b></div>
           <div className="ex-grid">
-            <div><span>Sets</span><b>{L.sets}</b></div>
-            <div><span>Reps</span><b>{L.reps}</b></div>
+            <div><span>Sets</span>
+              <div className="dose-step">
+                <button onClick={() => onTweak({ sets: Math.max(1, L.sets - 1) })} aria-label="One set fewer">−</button>
+                <b>{L.sets}</b>
+                <button onClick={() => onTweak({ sets: Math.min(8, L.sets + 1) })} aria-label="One set more">+</button>
+              </div>
+            </div>
+            <label><span>Reps</span><input className="dose-reps" value={reps} aria-label={`Reps for ${ex.name}`} onChange={(e) => { setReps(e.target.value); onTweak({ reps: e.target.value.trim() || null }) }} /></label>
             <div><span>Rest</span><b>{L.rest}</b></div>
           </div>
           <p className="fine">Equipment: {ex.equipment}</p>
+          {tweak && <button className="link-btn" onClick={() => { onTweak(null); setReps(ex.levels[level].reps) }}>Back to the recommended version</button>}
         </div>
 
         {w && (
@@ -313,8 +346,8 @@ function ExerciseSheet({ ex, level, profile, kg, fav, onFav, onKg, onLog, onClos
         {ex.caution && <p className="ex-caution">⚠️ {ex.caution}</p>}
 
         <div className="ex-levels">
-          {easier && <p><span>Easier</span>{ex.levels[easier].variant}</p>}
-          {harder && <p><span>Harder</span>{ex.levels[harder].variant}</p>}
+          {easier && <p><span>Easier</span>{ex.levels[easier].variant} <button className="use-lv" onClick={() => useLevel(easier)}>Use this</button></p>}
+          {harder && <p><span>Harder</span>{ex.levels[harder].variant} <button className="use-lv" onClick={() => useLevel(harder)}>Use this</button></p>}
         </div>
 
         <button className="btn-soft ex-routine" disabled={inRoutine} onClick={onRoutine}>{inRoutine ? '✓ In my routine' : '＋ Add to my routine'}</button>
