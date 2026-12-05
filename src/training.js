@@ -93,7 +93,7 @@ export const EXERCISES = [
     log: { type: 'pushups' },
     levels: {
       beginner: { variant: 'Incline push-up (hands on a bench or wall)', sets: 2, reps: '6–10', rest: '60–90 s' },
-      intermediate: { variant: 'Knee or full push-up', sets: 3, reps: '8–12', rest: '60–90 s' },
+      intermediate: { variant: 'Full push-up (knees down for the last reps if needed)', sets: 3, reps: '8–12', rest: '60–90 s' },
       advanced: { variant: 'Full push-up, feet raised or 3 s lowering', sets: 4, reps: '10–15', rest: '90 s' },
     },
     steps: ['Hands slightly wider than shoulders, body in a straight line from head to heels.', 'Lower your chest towards the floor, elbows at about 45° from your body.', 'Go down until your chest is a fist’s height off the floor.', 'Push the floor away to straighten your arms.'],
@@ -440,6 +440,247 @@ export const EXERCISES = [
     mistakes: ['Leaning back', 'Heavy, flat landings', 'Knees barely lifting'],
     breathing: 'Breathe steadily. Don’t hold your breath.',
   },
+
+  // ───── Gym moves with no overhead lifting (cables, machines, carries) ─────
+  {
+    id: 'trapdl', name: 'Trap-bar deadlift', emoji: '🏋️', group: 'legs', muscles: 'Thighs, glutes, back, grip', equipment: 'Trap (hex) bar',
+    log: { type: 'dumbbells' }, one: true,
+    kg: { f: { beginner: [25, 40], intermediate: [45, 70], advanced: [75, 100] }, m: { beginner: [40, 60], intermediate: [70, 100], advanced: [110, 160] } },
+    levels: {
+      beginner: { variant: 'High handles, light bar', sets: 2, reps: '6–8', rest: '2 min' },
+      intermediate: { variant: 'Low handles', sets: 3, reps: '6–8', rest: '2 min' },
+      advanced: { variant: 'Heavier, 1 s pause at the bottom', sets: 4, reps: '5–6', rest: '2–3 min' },
+    },
+    steps: ['Stand in the middle of the bar, feet hip-width apart.', 'Push your hips back and bend your knees to grip the handles, arms straight.', 'Brace your stomach, then push the floor away to stand up tall.', 'Lower the bar the same way, hips back first.'],
+    cues: ['Arms stay straight and down, like hooks', 'Chest up, back flat', 'Shoulders pulled down, away from your ears'],
+    mistakes: ['Rounding the back to reach the handles', 'Jerking the bar off the floor', 'Leaning back at the top'],
+    breathing: 'Big breath in and brace before you lift, out at the top.',
+  },
+  {
+    id: 'splitsquat', name: 'Bulgarian split squat', emoji: '🦵', group: 'legs', muscles: 'Thighs, glutes, balance', equipment: 'A bench, 2 dumbbells optional',
+    log: { type: 'lunges' },
+    kg: { f: { beginner: [0, 0], intermediate: [4, 6], advanced: [8, 12] }, m: { beginner: [0, 0], intermediate: [6, 10], advanced: [12, 20] } },
+    levels: {
+      beginner: { variant: 'Bodyweight, holding a rail for balance', sets: 2, reps: '6–8 each leg', rest: '60 s' },
+      intermediate: { variant: 'Dumbbells at your sides', sets: 3, reps: '8 each leg', rest: '60–90 s' },
+      advanced: { variant: 'Heavier, 3 s lowering', sets: 3, reps: '8–10 each leg', rest: '90 s' },
+    },
+    steps: ['Stand a big step in front of a bench and rest the top of your back foot on it.', 'Lower straight down until your front thigh is about level with the floor.', 'Push through your front heel to stand back up.', 'Finish all reps, then switch legs.'],
+    cues: ['Front knee tracks over your toes', 'Body tall, slight lean forward is fine', 'Most of the weight on the front leg'],
+    mistakes: ['Front foot too close to the bench', 'Pushing off the back foot', 'Knee caving inward'],
+    breathing: 'In as you lower, out as you stand.',
+  },
+  {
+    id: 'inclinepush', name: 'Incline push-up', emoji: '💪', group: 'push', muscles: 'Chest, shoulders, triceps, core', equipment: 'A bench, box or bar',
+    log: { type: 'pushups' },
+    levels: {
+      beginner: { variant: 'Hands on a high bench or bar', sets: 2, reps: '6–10', rest: '60 s' },
+      intermediate: { variant: 'Hands on a low bench', sets: 3, reps: '8–12', rest: '60 s' },
+      advanced: { variant: 'Floor push-up, 2 s lowering', sets: 3, reps: '10–15', rest: '60–90 s' },
+    },
+    steps: ['Put your hands on the edge of a bench, slightly wider than your shoulders.', 'Walk your feet back until your body is one straight line.', 'Lower your chest to the edge, elbows about 45° from your body.', 'Push the bench away to straighten your arms.'],
+    cues: ['Head, hips and heels in a line', 'Shoulder blades stay flat on your back', 'The higher the bench, the easier it gets'],
+    mistakes: ['Hips sagging or piking up', 'Elbows flared straight out', 'Half reps'],
+    breathing: 'In as you lower, out as you push.',
+  },
+  {
+    id: 'pushplus', name: 'Push-up plus', emoji: '➕', group: 'push', muscles: 'Serratus (the muscle that holds the shoulder blade flat), core', equipment: 'None, or a bench',
+    log: { type: 'pushups' },
+    levels: {
+      beginner: { variant: 'Hands on a bench or wall', sets: 2, reps: '10', rest: '45 s' },
+      intermediate: { variant: 'On the floor, knees or toes', sets: 2, reps: '12', rest: '45 s' },
+      advanced: { variant: 'On the floor, 2 s hold at the top', sets: 3, reps: '12', rest: '45 s' },
+    },
+    steps: ['Get into the top of a push-up with straight arms.', 'Without bending your elbows, let your chest sink a little between your shoulder blades.', 'Push the floor away so your upper back rounds slightly.', 'Repeat slowly. It’s a small movement.'],
+    cues: ['Arms stay straight the whole time', 'Move only at the shoulder blades', 'Slow and controlled'],
+    mistakes: ['Bending the elbows', 'Letting the hips sag', 'Rushing'],
+    breathing: 'Out as you push away, in as you sink.',
+    caution: 'Good for a shoulder blade that lifts off the back (winging). Keep it slow.',
+  },
+  {
+    id: 'cablepress', name: 'Single-arm cable press', emoji: '🤜', group: 'push', muscles: 'Chest, front of shoulder, triceps, core', equipment: 'Cable machine',
+    log: { type: 'dumbbells' }, one: true,
+    kg: { f: { beginner: [2.5, 5], intermediate: [5, 10], advanced: [10, 15] }, m: { beginner: [5, 10], intermediate: [10, 15], advanced: [15, 25] } },
+    levels: {
+      beginner: { variant: 'Light, split stance', sets: 2, reps: '10–12 each arm', rest: '60 s' },
+      intermediate: { variant: 'Split stance, 1 s squeeze', sets: 3, reps: '10–12 each arm', rest: '60 s' },
+      advanced: { variant: 'Heavier, 3 s return', sets: 3, reps: '8–10 each arm', rest: '90 s' },
+    },
+    steps: ['Set the cable at chest height and face away from it, handle in one hand.', 'Step one foot forward and brace your stomach.', 'Press the handle straight forward until your arm is straight.', 'Let it come back slowly to your chest.'],
+    cues: ['Hand stays at chest height, never above your shoulder', 'Hips and chest face forward, no twisting', 'Weaker arm first; the other arm matches its reps'],
+    mistakes: ['Pressing upward', 'Twisting to help the arm', 'Letting the cable yank your arm back'],
+    breathing: 'Out as you press, in as it comes back.',
+  },
+  {
+    id: 'chestrow', name: 'Chest-supported row', emoji: '🚣', group: 'pull', muscles: 'Upper back, lats, rear shoulders', equipment: 'Incline bench, 2 dumbbells',
+    log: { type: 'dumbbells' },
+    kg: { f: { beginner: [3, 5], intermediate: [6, 8], advanced: [9, 12] }, m: { beginner: [6, 10], intermediate: [12, 16], advanced: [18, 26] } },
+    levels: {
+      beginner: { variant: 'Bench at 30–45°, light', sets: 2, reps: '10–12', rest: '60 s' },
+      intermediate: { variant: '1 s squeeze at the top', sets: 3, reps: '10–12', rest: '60–90 s' },
+      advanced: { variant: 'Heavier, 3 s lowering', sets: 4, reps: '8–10', rest: '90 s' },
+    },
+    steps: ['Set a bench to an incline and lie chest-down on it, feet on the floor.', 'Let the dumbbells hang straight down.', 'Pull your elbows back toward your hips and squeeze your shoulder blades.', 'Lower slowly until your arms are straight.'],
+    cues: ['Chest stays on the pad', 'Elbows go back, not out wide', 'Shoulders down, away from your ears'],
+    mistakes: ['Lifting the chest off the pad', 'Shrugging', 'Swinging the weights'],
+    breathing: 'Out as you pull, in as you lower.',
+  },
+  {
+    id: 'cablerow', name: 'Single-arm cable row', emoji: '🪢', group: 'pull', muscles: 'Lats, upper back, biceps', equipment: 'Cable machine',
+    log: { type: 'dumbbells' }, one: true,
+    kg: { f: { beginner: [5, 10], intermediate: [10, 15], advanced: [15, 20] }, m: { beginner: [10, 15], intermediate: [15, 25], advanced: [25, 35] } },
+    levels: {
+      beginner: { variant: 'Standing, split stance', sets: 2, reps: '10–12 each arm', rest: '60 s' },
+      intermediate: { variant: '1 s squeeze at the hip', sets: 3, reps: '10–12 each arm', rest: '60 s' },
+      advanced: { variant: 'Heavier, 3 s return', sets: 3, reps: '8–10 each arm', rest: '90 s' },
+    },
+    steps: ['Set the cable at chest height and face it, handle in one hand.', 'Step back until the arm is straight and the stack lifts.', 'Pull your elbow back past your ribs toward your hip.', 'Let the arm reach forward again slowly.'],
+    cues: ['Shoulder blade moves first, then the arm', 'Chest stays square to the machine', 'Weaker arm first; the other arm matches its reps'],
+    mistakes: ['Twisting the body to pull', 'Shrugging the shoulder up', 'Pulling to the chest instead of the hip'],
+    breathing: 'Out as you pull, in as you reach.',
+  },
+  {
+    id: 'pulldown', name: 'Lat pulldown', emoji: '⬇️', group: 'pull', muscles: 'Lats, upper back, biceps', equipment: 'Pulldown machine',
+    log: { type: 'dumbbells' }, one: true,
+    kg: { f: { beginner: [15, 25], intermediate: [25, 35], advanced: [35, 45] }, m: { beginner: [25, 40], intermediate: [40, 55], advanced: [55, 75] } },
+    levels: {
+      beginner: { variant: 'Neutral (palms-facing) grip', sets: 2, reps: '10–12', rest: '60–90 s' },
+      intermediate: { variant: 'Neutral or wide grip', sets: 3, reps: '8–12', rest: '90 s' },
+      advanced: { variant: 'Heavier, 3 s return', sets: 4, reps: '8–10', rest: '90 s' },
+    },
+    steps: ['Sit with your thighs under the pad and take the handle with straight arms.', 'Pull your shoulders down first, then your elbows down to your sides.', 'Bring the handle to your upper chest.', 'Let it rise slowly until your arms are straight.'],
+    cues: ['Lean back only slightly', 'Elbows drive down toward your back pockets', 'Chest up'],
+    mistakes: ['Pulling behind the neck', 'Swinging the body', 'Letting the weight yank your arms up'],
+    breathing: 'Out as you pull, in as it rises.',
+    caution: 'If an arm can’t reach up on its own, use the other hand to set it on the handle, or have someone pull the bar down to you.',
+  },
+  {
+    id: 'scappull', name: 'Scapular pull-up', emoji: '🙌', group: 'pull', muscles: 'Lower traps, lats, grip', equipment: 'Pull-up bar',
+    log: { type: 'hang' },
+    levels: {
+      beginner: { variant: 'Feet on a box, taking some weight', sets: 2, reps: '6–8', rest: '60 s' },
+      intermediate: { variant: 'Full hang', sets: 3, reps: '8', rest: '60 s' },
+      advanced: { variant: 'Full hang, 2 s hold at the top', sets: 3, reps: '10', rest: '60 s' },
+    },
+    steps: ['Hang from the bar with straight arms.', 'Without bending your elbows, pull your shoulders down away from your ears.', 'Your body rises a few centimetres. Hold for a second.', 'Let your shoulders rise back up slowly.'],
+    cues: ['Arms stay straight', 'Small movement, all from the shoulder blades', 'Steady body, no swinging'],
+    mistakes: ['Bending the elbows into a pull-up', 'Dropping into the bottom quickly'],
+    breathing: 'Out as you pull down, in as you relax.',
+    caution: 'Never hang loose on a weak or unstable shoulder. Keep it pulled down, and use a box to take weight off.',
+  },
+  {
+    id: 'suitcase', name: 'Suitcase carry', emoji: '🧳', group: 'core', muscles: 'Grip, side abs, shoulders', equipment: '1 dumbbell or kettlebell',
+    log: { type: 'dumbbells', sec: true }, one: true,
+    kg: { f: { beginner: [6, 8], intermediate: [8, 12], advanced: [12, 16] }, m: { beginner: [12, 16], intermediate: [16, 24], advanced: [24, 32] } },
+    levels: {
+      beginner: { variant: 'Light, slow walk', sets: 2, reps: '30 s each side', rest: '60 s' },
+      intermediate: { variant: 'Heavier, normal pace', sets: 3, reps: '30 s each side', rest: '60 s' },
+      advanced: { variant: 'Heavy, longer walk', sets: 3, reps: '45 s each side', rest: '60–90 s' },
+    },
+    steps: ['Pick up one dumbbell at your side, like a suitcase.', 'Stand tall and walk in a straight line.', 'Turn, switch hands and walk back.'],
+    cues: ['Don’t lean toward the weight', 'Shoulder pulled down, not dragged down', 'Short, steady steps'],
+    mistakes: ['Leaning to one side', 'Shrugging the free shoulder', 'Rushing'],
+    breathing: 'Slow, steady breaths. Keep a light brace.',
+  },
+  {
+    id: 'farmer', name: 'Farmer’s carry', emoji: '🧺', group: 'core', muscles: 'Grip, shoulders, core, legs', equipment: '2 dumbbells or kettlebells',
+    log: { type: 'dumbbells', sec: true },
+    kg: { f: { beginner: [6, 10], intermediate: [10, 14], advanced: [14, 20] }, m: { beginner: [12, 20], intermediate: [20, 28], advanced: [28, 36] } },
+    levels: {
+      beginner: { variant: 'Light, slow walk', sets: 2, reps: '30 s', rest: '60 s' },
+      intermediate: { variant: 'Heavier, normal pace', sets: 3, reps: '30–40 s', rest: '60 s' },
+      advanced: { variant: 'Heavy, longer walk', sets: 3, reps: '45–60 s', rest: '90 s' },
+    },
+    steps: ['Pick up a dumbbell in each hand, arms by your sides.', 'Stand tall and walk with short, steady steps.', 'Set the weights down with a flat back.'],
+    cues: ['Tall posture, eyes forward', 'Shoulders down and back', 'Grip hard'],
+    mistakes: ['Leaning forward', 'Shoulders rolling forward', 'Dropping the weights'],
+    breathing: 'Slow, steady breaths. Keep a light brace.',
+  },
+  {
+    id: 'extrot', name: 'Band external rotation', emoji: '🔄', group: 'pull', muscles: 'Rotator cuff, back of the shoulder', equipment: 'Resistance band or light cable',
+    log: { type: 'dumbbells' },
+    levels: {
+      beginner: { variant: 'Lightest band', sets: 2, reps: '12–15 each arm', rest: '45 s' },
+      intermediate: { variant: 'Medium band, 2 s return', sets: 2, reps: '15 each arm', rest: '45 s' },
+      advanced: { variant: 'Light cable, 2 s hold out', sets: 3, reps: '12–15 each arm', rest: '45 s' },
+    },
+    steps: ['Anchor a band at elbow height and stand side-on to it.', 'Hold it with the outside hand, elbow bent 90° and tucked to your side.', 'Rotate your forearm outward, keeping the elbow in place.', 'Return slowly.'],
+    cues: ['Elbow stays glued to your side (a rolled towel there helps)', 'Wrist straight', 'Arm stays below shoulder height'],
+    mistakes: ['Elbow drifting away from the body', 'Twisting the whole torso', 'Going too heavy'],
+    breathing: 'Out as you rotate out, in as you return.',
+  },
+  {
+    id: 'hammer', name: 'Hammer curl', emoji: '🔨', group: 'pull', muscles: 'Biceps, forearms', equipment: '1–2 dumbbells',
+    log: { type: 'dumbbells' },
+    kg: { f: { beginner: [2, 4], intermediate: [4, 6], advanced: [7, 9] }, m: { beginner: [4, 6], intermediate: [8, 12], advanced: [12, 16] } },
+    levels: {
+      beginner: { variant: 'One arm at a time', sets: 2, reps: '10–12 each arm', rest: '60 s' },
+      intermediate: { variant: 'Both arms together', sets: 3, reps: '10–12', rest: '60 s' },
+      advanced: { variant: 'Heavier, 3 s lowering', sets: 3, reps: '8–10', rest: '90 s' },
+    },
+    steps: ['Stand tall, dumbbells at your sides, palms facing each other.', 'Curl the weights up, keeping your palms facing in.', 'Lower slowly to straight arms.'],
+    cues: ['Elbows pinned to your sides', 'No swinging', 'Weaker arm sets the weight for both'],
+    mistakes: ['Swinging the body', 'Elbows drifting forward', 'Dropping the weight'],
+    breathing: 'Out as you curl, in as you lower.',
+  },
+  {
+    id: 'pushdown', name: 'Triceps pushdown', emoji: '👇', group: 'push', muscles: 'Triceps', equipment: 'Cable machine, rope or bar',
+    log: { type: 'dumbbells' }, one: true,
+    kg: { f: { beginner: [5, 8], intermediate: [8, 12], advanced: [12, 18] }, m: { beginner: [10, 15], intermediate: [15, 25], advanced: [25, 35] } },
+    levels: {
+      beginner: { variant: 'Rope or straight bar', sets: 2, reps: '12', rest: '60 s' },
+      intermediate: { variant: 'Rope, spread at the bottom', sets: 3, reps: '10–12', rest: '60 s' },
+      advanced: { variant: 'Heavier, 3 s return', sets: 3, reps: '8–10', rest: '90 s' },
+    },
+    steps: ['Set the cable high and hold the rope with your elbows at your sides.', 'Push your hands down until your arms are straight.', 'Let them rise slowly to about chest height.'],
+    cues: ['Elbows stay pinned to your sides', 'Lean forward a little, back flat', 'Only the forearms move'],
+    mistakes: ['Elbows drifting forward and up', 'Using your body weight', 'Hands coming up past your chest'],
+    breathing: 'Out as you push down, in as it rises.',
+  },
+  {
+    id: 'chestfly', name: 'Chest fly', emoji: '🦋', group: 'push', muscles: 'Chest, front of shoulders', equipment: 'Pec deck machine or cables',
+    log: { type: 'dumbbells' }, one: true,
+    kg: { f: { beginner: [5, 10], intermediate: [10, 20], advanced: [20, 30] }, m: { beginner: [10, 20], intermediate: [20, 35], advanced: [35, 50] } },
+    levels: {
+      beginner: { variant: 'Pec deck machine, light', sets: 2, reps: '10–12', rest: '60 s' },
+      intermediate: { variant: 'Pec deck or cable fly, 1 s squeeze', sets: 3, reps: '10–12', rest: '60 s' },
+      advanced: { variant: 'Cable fly, 3 s return', sets: 3, reps: '8–12', rest: '90 s' },
+    },
+    steps: ['Set the seat so the handles sit at chest height, then sit tall with your back on the pad.', 'Take the handles with arms open wide and elbows slightly bent.', 'Bring the handles together in front of your chest in a wide arc, and squeeze.', 'Open slowly until you feel a light stretch across your chest.'],
+    cues: ['Elbows keep the same slight bend all the way', 'Handles at chest height, not above your shoulders', 'Shoulders down and back'],
+    mistakes: ['Opening too far behind you', 'Bending the elbows into a press', 'Shrugging'],
+    breathing: 'Out as you bring them together, in as you open.',
+    caution: 'Only open as wide as feels comfortable, especially on a weaker shoulder.',
+  },
+  {
+    id: 'shoulderm', name: 'Shoulder press machine', emoji: '🙆', group: 'push', muscles: 'Shoulders, triceps', equipment: 'Shoulder press machine',
+    log: { type: 'dumbbells' }, one: true,
+    kg: { f: { beginner: [5, 10], intermediate: [10, 15], advanced: [15, 25] }, m: { beginner: [10, 20], intermediate: [20, 35], advanced: [35, 50] } },
+    levels: {
+      beginner: { variant: 'Light, handles starting at shoulder height', sets: 2, reps: '10–12', rest: '60–90 s' },
+      intermediate: { variant: '1 s pause at the top', sets: 3, reps: '8–12', rest: '90 s' },
+      advanced: { variant: 'Heavier, 3 s lowering', sets: 3, reps: '8–10', rest: '90 s' },
+    },
+    steps: ['Set the seat so the handles start at shoulder height.', 'Sit with your back flat on the pad and grip the handles.', 'Press up until your arms are nearly straight. The machine guides the path.', 'Lower slowly back to shoulder height.'],
+    cues: ['Back stays on the pad', 'Both hands push together', 'Don’t lock the elbows at the top'],
+    mistakes: ['Arching away from the pad', 'Shrugging the shoulders to the ears', 'Letting the weight drop'],
+    breathing: 'Out as you press, in as you lower.',
+    caution: 'If one arm is weaker, keep it light enough that both arms finish together, and stop if a shoulder pinches.',
+  },
+  {
+    id: 'sideext', name: 'Side-lying external rotation', emoji: '🛌', group: 'pull', muscles: 'Rotator cuff, back of the shoulder', equipment: '1 light dumbbell, a mat',
+    log: { type: 'dumbbells' }, one: true,
+    kg: { f: { beginner: [0.5, 1], intermediate: [1, 2], advanced: [2, 3] }, m: { beginner: [1, 2], intermediate: [2, 4], advanced: [4, 6] } },
+    levels: {
+      beginner: { variant: 'Very light dumbbell', sets: 2, reps: '12–15 each arm', rest: '45 s' },
+      intermediate: { variant: 'Light dumbbell, 2 s lowering', sets: 2, reps: '15 each arm', rest: '45 s' },
+      advanced: { variant: '2 s hold at the top', sets: 3, reps: '12–15 each arm', rest: '45 s' },
+    },
+    steps: ['Lie on your side, working arm on top, with a rolled towel between that elbow and your waist.', 'Bend the elbow to 90° so your forearm rests across your belly, dumbbell in hand.', 'Keeping the elbow on the towel, rotate the forearm up toward the ceiling.', 'Lower slowly back to your belly.'],
+    cues: ['Elbow stays pinned on the towel', 'Small, slow movement', 'Wrist straight'],
+    mistakes: ['Lifting the elbow off your side', 'Rolling your body back to help', 'Going heavy'],
+    breathing: 'Out as you rotate up, in as you lower.',
+  },
 ]
 
 // How each exercise helps, in plain words
@@ -475,10 +716,35 @@ const WHY = {
   birddog: 'Builds balance and a steady lower back. A staple for back care.',
   climbers: 'Cardio and core together, with no jumping.',
   highknees: 'Running on the spot: raises your heart rate quickly in very little space.',
+  trapdl: 'The easiest heavy lift to learn: big leg and back muscles with your arms simply hanging by your sides.',
+  splitsquat: 'One leg at a time with the back foot raised: lots of leg work with little weight, and it evens out left and right.',
+  inclinepush: 'A push-up you can scale with the height of the bench. Chest and arms without any lifting overhead.',
+  pushplus: 'Trains the muscle that holds the shoulder blade flat on the ribs, which steadies the whole shoulder.',
+  cablepress: 'Pushes straight forward one arm at a time, so a weaker side gets its own work and can’t hide.',
+  chestrow: 'The bench holds your body still, so all the work goes to the upper back. Kind on the lower back too.',
+  cablerow: 'One arm at a time: a weaker side gets its own work, and the back muscles that hold good posture get stronger.',
+  pulldown: 'Builds the big back muscles behind a pull-up, with a weight you can choose.',
+  scappull: 'Teaches the shoulders to sit down and stay stable while hanging, and builds grip.',
+  suitcase: 'A weight on one side makes your core work hard to keep you straight. Grip and shoulders get stronger too.',
+  farmer: 'Carrying heavy things well: grip, shoulders, core and legs together, with no lifting at all.',
+  extrot: 'Strengthens the small rotator cuff muscles that keep the shoulder joint centred and healthy.',
+  hammer: 'Builds the biceps and forearms with an easy grip on the wrists.',
+  pushdown: 'Strengthens the back of the arm with the elbows by your sides, nothing overhead.',
+  chestfly: 'Works the chest through a wide arc, a different angle from pressing.',
+  shoulderm: 'Builds the shoulders with the machine guiding the path, so you only have to push.',
+  sideext: 'Strengthens the small rotator cuff muscles that keep the shoulder joint centred. Lying down keeps the rest of the body out of it.',
 }
 for (const e of EXERCISES) e.why = WHY[e.id]
 
 export const exerciseById = Object.fromEntries(EXERCISES.map((e) => [e.id, e]))
+
+// Your own version of an exercise, kept in profile.exTweaks[id]: { level, sets, reps }.
+// Anything not set follows your overall level.
+export const levelFor = (ex, level, tweaks) => tweaks?.[ex.id]?.level ?? level
+export function doseFor(ex, level, tweaks) {
+  const t = tweaks?.[ex.id], L = ex.levels[t?.level ?? level]
+  return t ? { ...L, ...(+t.sets > 0 ? { sets: +t.sets } : {}), ...(t.reps ? { reps: String(t.reps) } : {}) } : L
+}
 
 // Starting weight range for a person (per dumbbell). null = bodyweight at this level.
 export function weightRange(ex, sex, level) {
@@ -569,6 +835,7 @@ export const PLANS = [
 ]
 
 // Which days to train, for a number of sessions a week (rest days in between where possible)
+export const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 export const TRAIN_DAYS = { 2: ['Mon', 'Thu'], 3: ['Mon', 'Wed', 'Fri'], 4: ['Mon', 'Tue', 'Thu', 'Fri'], 5: ['Mon', 'Tue', 'Wed', 'Fri', 'Sat'] }
 
 // The plan that fits what you have, how often you can train and what you're after.
@@ -595,8 +862,8 @@ export function recommendPlan(prefs, level, goalMode) {
 const secs = (txt) => { const n = parseInt(txt, 10) || 0; return /min/.test(txt) ? n * 60 : n }
 
 // Estimated minutes for an exercise at a level, rests included.
-export function exerciseMinutes(ex, level) {
-  const L = ex.levels[level]
+export function exerciseMinutes(ex, level, tweaks) {
+  const L = doseFor(ex, level, tweaks)
   const each = /each/.test(L.reps) ? 2 : 1
   const work = ex.log.sec ? secs(L.reps) : (parseInt(L.reps, 10) || 10) * 3 * each
   return (L.sets * (work + secs(L.rest))) / 60
@@ -604,21 +871,21 @@ export function exerciseMinutes(ex, level) {
 
 // Turn an exercise into a Deposits entry. Strength moves count the whole time
 // including rests (how the Compendium rates resistance training); cardio moves keep their own value.
-export function toWorkout(ex, level, kg) {
-  const L = ex.levels[level]
+export function toWorkout(ex, level, kg, tweaks) {
+  const L = doseFor(ex, level, tweaks)
   const w = ex.group !== 'cardio' && kg > 0 && ex.kg ? ` @ ${kg} kg` : ''
   if (ex.group === 'cardio') {
     const each = /each/.test(L.reps) ? 2 : 1
     return { type: ex.log.type, sets: L.sets, reps: (parseInt(L.reps, 10) || 10) * each, label: ex.name }
   }
-  return { type: 'strength', min: Math.max(1, Math.round(exerciseMinutes(ex, level))), label: ex.name, note: `${L.sets} × ${L.reps}${w}` }
+  return { type: 'strength', min: Math.max(1, Math.round(exerciseMinutes(ex, level, tweaks))), label: ex.name, note: `${L.sets} × ${L.reps}${w}` }
 }
 
 // A whole session as one Deposits entry, with a 5-minute warm-up.
 // Circuits rest only between rounds, so they use fixed lengths per level.
 const CIRCUIT_MIN = { beginner: 15, intermediate: 20, advanced: 25 }
-export function toSession(plan, session, level) {
-  const mins = plan.circuit ? CIRCUIT_MIN[level] : Math.round(5 + session.items.reduce((a, id) => a + exerciseMinutes(exerciseById[id], level), 0))
+export function toSession(plan, session, level, tweaks) {
+  const mins = plan.circuit ? CIRCUIT_MIN[level] : Math.round(5 + session.items.reduce((a, id) => a + exerciseMinutes(exerciseById[id], level, tweaks), 0))
   return { type: plan.circuit ? 'circuit' : 'strength', min: mins, label: `${plan.name}: ${session.name}`, note: `${session.items.length} exercises · ${mins} min` }
 }
 
@@ -634,8 +901,8 @@ export const EFFORTS = [
 const REST_MET = 2.0 // standing around between hard sets
 
 // A routine item from a library exercise at your level.
-export function routineFromExercise(ex, level, kg) {
-  const L = ex.levels[level]
+export function routineFromExercise(ex, level, kg, tweaks) {
+  const L = doseFor(ex, level, tweaks)
   const n = parseInt(L.reps, 10) || 10
   const met = ex.group === 'cardio' ? (WORKOUTS.find((w) => w.id === ex.log.type)?.met ?? 8) : 3.5
   return {
@@ -683,6 +950,11 @@ const EX_WORDS = {
   stepup: 'step ups stairs legs', calf: 'calves raises ankles', wallsit: 'wall squat hold legs', sumo: 'wide squat inner thigh dumbbell', dip: 'dips triceps chair bench arms',
   triceps: 'tricep extension arms dumbbell', lateral: 'side raise shoulders dumbbell', bentrow: 'row back dumbbell', superman: 'back extension lower back', pullup: 'pull ups chin up bar back',
   crunch: 'crunches abs sit ups', sideplank: 'obliques core abs', legraise: 'leg raises lower abs', birddog: 'core back balance', climbers: 'mountain climber cardio core', highknees: 'running on the spot cardio',
+  trapdl: 'hex bar deadlift legs back gym', splitsquat: 'bulgarian lunge rear foot elevated legs', inclinepush: 'push ups press up chest bench', pushplus: 'serratus shoulder blade winging scapula',
+  cablepress: 'cable chest press one arm single gym', chestrow: 'incline row back dumbbell seal row', cablerow: 'cable row back one arm single gym', pulldown: 'lat pull down back machine gym',
+  scappull: 'scap pull ups scapula hang bar shoulder', suitcase: 'one arm carry walk grip core', farmer: 'farmers walk carry grip', extrot: 'external rotation rotator cuff band shoulder',
+  hammer: 'hammer curls biceps arms dumbbell', pushdown: 'triceps pushdown cable rope arms',
+  chestfly: 'pec deck fly flye chest machine cable', shoulderm: 'shoulder press machine overhead seated', sideext: 'external rotation rotator cuff side lying dumbbell shoulder',
 }
 const ACT_WORDS = {
   cycling: 'bike spin cycle', swim: 'swimming pool', padel: 'tennis squash badminton', football: 'soccer futsal', stairs: 'steps climb',
@@ -711,9 +983,10 @@ export function partnerWorkouts(partner, mine) {
 export function exerciseIndex(profile, mine, WORKOUT_TYPES, theirs = []) {
   const level = profile.level ?? 'beginner'
   const lifts = profile.lifts ?? {}
-  const kgFor = (ex) => lifts[ex.id] ?? weightRange(ex, profile.sex, level)?.[0] ?? 0
+  const tweaks = profile.exTweaks
+  const kgFor = (ex) => lifts[ex.id] ?? weightRange(ex, profile.sex, levelFor(ex, level, tweaks))?.[0] ?? 0
   const lib = EXERCISES.filter((ex) => ex.levels && ex.log).map((ex) => {
-    const item = { ...routineFromExercise(ex, level, kgFor(ex)), id: undefined }
+    const item = { ...routineFromExercise(ex, level, kgFor(ex), tweaks), id: undefined }
     return { key: 'x' + ex.id, kind: 'lib', item, dose: doseOf(item), words: `${ex.name} ${ex.muscles ?? ''} ${ex.equipment ?? ''} ${ex.group ?? ''} ${EX_WORDS[ex.id] ?? ''}`, logType: ex.log.type }
   })
   const libTypes = new Set(lib.map((l) => l.logType))

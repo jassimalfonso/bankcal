@@ -145,7 +145,76 @@ export const MOVES = {
     { ...STAND, an: [[92, 66], [100, 82]], af: [[110, 64], [116, 50]], ln: [[120, 88], [120, 112]], lf: [[100, 112], [100, 135]] },
     { ...STAND, an: [[110, 64], [116, 50]], af: [[92, 66], [100, 82]], ln: [[100, 112], [100, 135]], lf: [[120, 88], [120, 112]] },
   ] },
+  // ───── Gym moves with nothing overhead ─────
+  // cable: [x, y] pulley or band anchor, with a post at x = post (default: the pulley's x)
+  // guide: a dashed line at that height the hand stays under; lines: fixed props [x1, y1, x2, y2]
+  trapdl: { weights: 'hands', poses: [
+    { h: [126.4, 60.7], s: [112.6, 72.3], p: [82, 98], an: [[110.4, 92.2], [113, 112]], ln: [[101.5, 112], [100, 135]] },
+    { h: [100, 30], s: [100, 48], p: [100, 88], an: [[100.1, 68], [101, 88]], ln: [[100.5, 112], [100, 135]] },
+  ] },
+  splitsquat: { weights: 'hands', bench: [40, 76, 108], poses: [
+    { h: [104.1, 33.6], s: [101.6, 51.4], p: [96, 91], an: [[99.6, 71.3], [103, 91]], ln: [[107.2, 112.2], [117.1, 133]], lf: [[85, 112.3], [62, 113]] },
+    { h: [100.1, 52.9], s: [96.9, 70.6], p: [90, 110], an: [[94, 90.4], [98, 110]], ln: [[113.9, 112.4], [118, 135]], lf: [[77.2, 130.3], [62, 113]] },
+  ] },
+  inclinepush: { bench: [148, 196, 115], poses: [
+    { h: [174, 68.6], s: [160, 80], p: [129, 105.3], an: [[159.5, 100], [160, 120]], ln: [[110.7, 120.8], [92.6, 135]] },
+    { h: [187.8, 90.6], s: [171.4, 98.2], p: [135.2, 115.1], an: [[151.8, 101.8], [160, 120]], ln: [[113.7, 125.7], [92.6, 135]] },
+  ] },
+  pushplus: { dur: 2.4, poses: [
+    { h: [150, 94], s: [134, 100], p: [94, 114], an: [[134, 117], [134, 134]], ln: [[72, 123], [50, 133]] },
+    { h: [150, 86], s: [134, 91], p: [94, 111], an: [[134, 112.5], [134, 134]], ln: [[72, 122], [50, 133]] },
+  ] },
+  cablepress: { weights: 'handle', cable: [30, 62], guide: 48, poses: [
+    { h: [102, 30], s: [101.4, 48], p: [100, 88], an: [[94.6, 66.8], [114, 62]], af: [[100.3, 68], [100, 88]], ln: [[106.4, 111.1], [111.7, 133.5]], lf: [[91.1, 110.3], [81.7, 131.3]] },
+    { h: [102, 30], s: [101.4, 48], p: [100, 88], an: [[120.2, 54.8], [140, 52]], af: [[100.3, 68], [100, 88]], ln: [[106.4, 111.1], [111.7, 133.5]], lf: [[91.1, 110.3], [81.7, 131.3]] },
+  ] },
+  chestrow: { weights: 'hands', lines: [[97, 108, 126, 83.5], [112, 95, 120, 139, 'thin']], poses: [
+    { h: [132.4, 62.7], s: [118.6, 74.3], p: [88, 100], an: [[116.4, 94.2], [119, 114]], ln: [[90.1, 123.9], [70, 135]] },
+    { h: [132.4, 62.7], s: [118.6, 74.3], p: [88, 100], an: [[98.7, 72.3], [108, 90]], ln: [[90.1, 123.9], [70, 135]] },
+  ] },
+  cablerow: { weights: 'handle', cable: [176, 62], poses: [
+    { h: [106.1, 34.9], s: [102.9, 52.6], p: [96, 92], an: [[121, 61.2], [141, 62]], af: [[98.3, 72.1], [100, 92]], ln: [[109, 112.2], [112, 135]], lf: [[92.6, 115.8], [80, 135]] },
+    { h: [106.1, 34.9], s: [102.9, 52.6], p: [96, 92], an: [[86, 63.3], [104, 72]], af: [[98.3, 72.1], [100, 92]], ln: [[109, 112.2], [112, 135]], lf: [[92.6, 115.8], [80, 135]] },
+  ] },
+  pulldown: { weights: 'hands', cable: [97, -8], post: 150, bench: [64, 106, 113], poses: [
+    { h: [92, 54], s: [91.4, 72], p: [90, 112], an: [[93.6, 52.2], [95, 32.2]], ln: [[114, 112.1], [116, 135]] },
+    { h: [92, 54], s: [91.4, 72], p: [90, 112], an: [[100.7, 89.7], [104, 70]], ln: [[114, 112.1], [116, 135]] },
+  ] },
+  suitcase: { weights: 'near', dur: 1.4, hold: 0.04, poses: [
+    { h: [100, 30], s: [100, 48], p: [100, 88], an: [[100.1, 68], [101, 88]], af: [[96.4, 67.7], [108, 84]], ln: [[107.3, 110.9], [113.5, 133]], lf: [[93.6, 111.1], [86.6, 133]] },
+    { h: [100, 30], s: [100, 48], p: [100, 88], an: [[100.1, 68], [101, 88]], af: [[96.4, 67.7], [108, 84]], ln: [[93.6, 111.1], [86.6, 133]], lf: [[107.3, 110.9], [113.5, 133]] },
+  ] },
+  farmer: { weights: 'hands', dur: 1.4, hold: 0.04, poses: [
+    { h: [100, 30], s: [100, 48], p: [100, 88], an: [[100.1, 68], [101, 88]], ln: [[107.3, 110.9], [113.5, 133]], lf: [[93.6, 111.1], [86.6, 133]] },
+    { h: [100, 30], s: [100, 48], p: [100, 88], an: [[100.1, 68], [101, 88]], ln: [[93.6, 111.1], [86.6, 133]], lf: [[107.3, 110.9], [113.5, 133]] },
+  ] },
+  // seen from the front: elbow tucked at the side, forearm swings out to the side
+  extrot: { cable: [162, 72], poses: [
+    front({ ...F_STAND, an: [[84, 70], [98, 73]] }),
+    front({ ...F_STAND, an: [[84, 70], [66, 71]] }),
+  ] },
+  // seen from the front: arms open wide at chest height, then hug together
+  chestfly: { weights: 'handles', poses: [
+    front({ ...F_STAND, an: [[70, 54], [52, 60]], af: [[130, 54], [148, 60]] }),
+    front({ ...F_STAND, an: [[80, 62], [97, 66]], af: [[120, 62], [103, 66]] }),
+  ] },
+  shoulderm: { weights: 'hands', bench: [64, 106, 113], lines: [[80, 60, 80, 114]], poses: [
+    { h: [90, 54], s: [90, 72], p: [90, 112], an: [[98.8, 90], [100, 70]], ln: [[114, 112.1], [116, 135]] },
+    { h: [90, 54], s: [90, 72], p: [90, 112], an: [[98.7, 54], [98, 34]], ln: [[114, 112.1], [116, 135]] },
+  ] },
+  // lying on your side, top arm working: elbow stays on the waist, forearm lifts toward the ceiling
+  sideext: { weights: 'near', poses: [
+    { h: [46, 114], s: [64, 118], p: [106, 122], an: [[84, 115], [88, 134]], af: [[54, 134], [40, 126]], ln: [[128, 116], [148, 132]] },
+    { h: [46, 114], s: [64, 118], p: [106, 122], an: [[84, 115], [86, 95]], af: [[54, 134], [40, 126]], ln: [[128, 116], [148, 132]] },
+  ] },
+  pushdown: { weights: 'handle', cable: [124, -6], post: 150, poses: [
+    { h: [104, 30.1], s: [102.8, 48.1], p: [100, 88], an: [[102.7, 68.1], [121, 60]], ln: [[100.5, 112], [100, 135]] },
+    { h: [104, 30.1], s: [102.8, 48.1], p: [100, 88], an: [[102.1, 68.1], [104, 88]], ln: [[100.5, 112], [100, 135]] },
+  ] },
 }
+// moves that look the same as one above
+MOVES.scappull = { ...MOVES.hang, dur: 2.4 }
+MOVES.hammer = MOVES.curl
 
 const full = (q) => {
   const s = q.s ?? [(q.sn[0] + q.sf[0]) / 2, (q.sn[1] + q.sf[1]) / 2]
@@ -194,8 +263,8 @@ export default function Move({ id, label, frame }) {
   if (!m || !q) return null
   const isFront = !!m.poses[0].front
   const far = isFront ? 'mv-limb' : 'mv-far' // side views: the far arm and leg sit back a little
-  const hands = m.weights === 'hands' ? ['an', 'af'] : m.weights === 'near' || m.weights === 'goblet' ? ['an'] : []
-  const upright = m.weights === 'goblet'
+  const hands = m.weights === 'hands' || m.weights === 'handles' ? ['an', 'af'] : m.weights === 'near' || m.weights === 'goblet' || m.weights === 'handle' ? ['an'] : []
+  const upright = m.weights === 'goblet' || m.weights === 'handle' || m.weights === 'handles'
   const body = (b, ghost) => (
     <g className={ghost ? 'mv-ghost' : undefined}>
       <polyline className={far} points={pts(b.sf, ...b.af)} fill="none" />
@@ -214,9 +283,13 @@ export default function Move({ id, label, frame }) {
       {m.bench && <g className="mv-prop"><line x1={m.bench[0]} y1={m.bench[2] + 5} x2={m.bench[1]} y2={m.bench[2] + 5} /><line className="thin" x1={m.bench[0] + 10} y1={m.bench[2] + 8} x2={m.bench[0] + 10} y2="139" /><line className="thin" x1={m.bench[1] - 10} y1={m.bench[2] + 8} x2={m.bench[1] - 10} y2="139" /></g>}
       {m.bar != null && <g className="mv-prop"><line x1="52" y1={m.bar} x2="148" y2={m.bar} /></g>}
       {m.wall != null && <g className="mv-prop"><line x1={m.wall} y1="20" x2={m.wall} y2="139" /></g>}
+      {m.lines && <g className="mv-prop">{m.lines.map(([x1, y1, x2, y2, c], i) => <line key={i} className={c} x1={x1} y1={y1} x2={x2} y2={y2} />)}</g>}
+      {m.cable && <g className="mv-prop"><line className="thin" x1={m.post ?? m.cable[0]} y1={Math.min(m.cable[1] - 6, 40)} x2={m.post ?? m.cable[0]} y2="139" />{m.post != null && <line className="thin" x1={m.post} y1={m.cable[1]} x2={m.cable[0]} y2={m.cable[1]} />}</g>}
+      {m.guide != null && <line className="mv-guide" x1="112" y1={m.guide} x2="186" y2={m.guide} />}
       {/* with motion turned off on the phone: the start pose, with the end pose faint behind it */}
       {still && frame == null && n > 1 && body(P[1], true)}
       {body(q)}
+      {m.cable && <line className="mv-cable" x1={m.cable[0]} y1={m.cable[1]} x2={q.an[1][0]} y2={q.an[1][1]} />}
       {hands.map((k) => {
         const a = q[k][1]
         return <line key={k} className="mv-weight" x1={upright ? a[0] : a[0] - 8} y1={upright ? a[1] - 8 : a[1]} x2={upright ? a[0] : a[0] + 8} y2={upright ? a[1] + 8 : a[1]} />
