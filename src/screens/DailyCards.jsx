@@ -171,7 +171,7 @@ export function WelcomeBack({ profile, left, onDone, onSkipNext, leaving }) {
   )
 }
 
-export function DayResult({ profile, budget, spent, earn, streakDays, today, week, logged, guest, notify, onClose }) {
+export function DayResult({ profile, budget, spent, earn, streakDays, today, week, logged, guest, guestLeft, notify, onClose }) {
   useEscape(onClose)
   const net = budget - spent
   const good = net >= 0
@@ -215,7 +215,7 @@ export function DayResult({ profile, budget, spent, earn, streakDays, today, wee
             <span className="word-ref">{verse.reference}{verse.version ? ` · ${verse.version}` : ''}</span>
           </div>
         )}
-        {guest && <GuestLine notify={notify} />}
+        {guest && <GuestLine notify={notify} left={guestLeft} />}
         <button className="btn-primary" onClick={onClose}>{good ? 'Close my day' : 'No biggie'}</button>
       </div>
     </div>
