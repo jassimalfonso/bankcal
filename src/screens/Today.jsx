@@ -5,6 +5,7 @@ import { useCountUp, useSwipe, useSideFit, useEscape, useSheetDrag } from '../mo
 import { IconClose } from '../icons'
 import { useHold, HoldConfirm } from '../Hold'
 import { InstallBanner } from './Guide'
+import { GuestBanner } from './GuestSave'
 import { firstTime } from '../keyboard'
 import { breakdown, burnShare, macroGoal, dayKey, fmt, KCAL_PER_KG, macrosOf, mealFor, sumMacros, usualFor } from '../calc'
 import { CATS, catOf, foodEmoji } from '../foodCats'
@@ -148,7 +149,8 @@ export default function Today(props) {
 
       <VacationBanner {...props} spentOver={(() => { const b = breakdown(profile); return b ? Math.round(spent - b.tdee - earn.total) : 0 })()} />
       <JoinVacation {...props} />
-      <InstallBanner />
+      {props.guest && <GuestBanner notify={props.notify} today={props.today} days={new Set((props.entries ?? []).map((e) => e.day)).size} />}
+      {!props.guest && <InstallBanner />}
       {party && (
         <section className="vac-banner party">
           <span className="vac-sun" aria-hidden="true">🎉</span>

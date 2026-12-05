@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { redirectResult, signIn } from '../firebase'
+import { tryAsGuest, redirectResult, signIn } from '../firebase'
 import BankCard from './BankCard'
 import VersionLine from './VersionLine'
 import { InstallSheet, installKind, isInstalled } from './Guide'
@@ -24,6 +24,14 @@ export default function SignIn() {
     }
   }
 
+
+  const guestGo = async () => {
+    setBusy(true); setErr('')
+    try { await tryAsGuest() } catch (e) {
+      setErr(e?.code === 'auth/operation-not-allowed' || e?.code === 'auth/admin-restricted-operation' ? 'Guest mode isn’t switched on yet. Please continue with Google for now.' : explain(e))
+      setBusy(false)
+    }
+  }
 
   return (
     <div className="signin">
@@ -50,8 +58,9 @@ export default function SignIn() {
         </svg>
         {busy ? 'Signing in…' : 'Continue with Google'}
       </button>
+      <button className="btn-soft si-guest" onClick={guestGo} disabled={busy}>Try it first as a guest</button>
       {err && <p className="err" role="alert">{err}</p>}
-      <p className="si-fine">Free, private to you, and works offline.</p>
+      <p className="si-fine">Free, private to you, and works offline. As a guest, your progress stays on this phone until you sign in.</p>
       {!isInstalled() && installKind() !== 'desktop' && (
         <button className="link-btn si-install" onClick={() => setHow(true)}>
           {installKind().startsWith('ios') ? '📲 On iPhone? Add it to your home screen first, then sign in there' : '📲 Add it to your home screen'}

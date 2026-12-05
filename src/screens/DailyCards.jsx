@@ -2,6 +2,7 @@ import { createPortal } from 'react-dom'
 import { weekSummary, deficitDays, fmt, KCAL_PER_KG, fmtSleep, sleepHours, SLEEP_TARGET, DEFAULT_BED, DEFAULT_WAKE } from '../calc'
 import { GOOD_REFS, OVER_REFS, pick, useVerse } from '../quotes'
 import { BIG_DAY_TITLES, GOOD_DAY, pickBy } from '../motivation'
+import { GuestLine } from './GuestSave'
 import { useEffect, useRef, useState } from 'react'
 import ShareSheet from './ShareSheet'
 import Character, { moodFor } from '../Character'
@@ -170,7 +171,7 @@ export function WelcomeBack({ profile, left, onDone, onSkipNext, leaving }) {
   )
 }
 
-export function DayResult({ profile, budget, spent, earn, streakDays, today, week, logged, onClose }) {
+export function DayResult({ profile, budget, spent, earn, streakDays, today, week, logged, guest, notify, onClose }) {
   useEscape(onClose)
   const net = budget - spent
   const good = net >= 0
@@ -214,6 +215,7 @@ export function DayResult({ profile, budget, spent, earn, streakDays, today, wee
             <span className="word-ref">{verse.reference}{verse.version ? ` · ${verse.version}` : ''}</span>
           </div>
         )}
+        {guest && <GuestLine notify={notify} />}
         <button className="btn-primary" onClick={onClose}>{good ? 'Close my day' : 'No biggie'}</button>
       </div>
     </div>

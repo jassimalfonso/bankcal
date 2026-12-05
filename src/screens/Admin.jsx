@@ -77,7 +77,7 @@ function AdminSheet({ notify, onClose }) {
       setPick(null); await load()
     } catch (e) { setErr(e.message) } finally { setBusy(false) }
   }
-  const label = (p) => p.name || p.email || 'Someone'
+  const label = (p) => p.name || p.email || 'Guest'
   return createPortal(
     <div className="sheet-wrap" onClick={onClose}>
       <div className="sheet admin-sheet" style={drag.style} onClick={(e) => e.stopPropagation()} role="dialog" aria-label="People using BankCal">
@@ -102,7 +102,7 @@ function AdminSheet({ notify, onClose }) {
             {(people ?? []).map((p) => (
               <li key={p.uid}>
                 <div className="al-main">
-                  <b>{label(p)}{p.uid === me ? <i>You</i> : p.owner ? <i>Owner</i> : p.blocked ? <i className="off">Blocked</i> : !p.setUp ? <i className="off">Not set up</i> : null}</b>
+                  <b>{label(p)}{p.uid === me ? <i>You</i> : p.owner ? <i>Owner</i> : p.blocked ? <i className="off">Blocked</i> : !p.email ? <i className="off">Guest</i> : !p.setUp ? <i className="off">Not set up</i> : null}</b>
                   {p.name && <small>{p.email}</small>}
                   <small>Joined {when(p.joined)}</small>
                   <small>Last active {ago(p.seen)}</small>

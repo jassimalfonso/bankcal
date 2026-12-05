@@ -12,6 +12,7 @@ import { logOut } from '../firebase'
 import { HoldConfirm } from '../Hold'
 import { InstallSteps, isInstalled } from './Guide'
 import { AdminRow } from './Admin'
+import { GuestAccount } from './GuestSave'
 import { soundOn, setSoundOn, testSound } from '../sound'
 
 // Each background comes with a matching colour; you can still pick another colour after.
@@ -81,7 +82,7 @@ function Sec({ id, emoji, title, summary, open, set, children }) {
   )
 }
 
-export default function Me({ user, profile: p, updateProfile, resetProgress, partner, openWords, today, celebrate, notify, party, setParty, deleteAccount, startTour }) {
+export default function Me({ guest, user, profile: p, updateProfile, resetProgress, partner, openWords, today, celebrate, notify, party, setParty, deleteAccount, startTour }) {
   const [confirmReset, setConfirmReset] = useState(false)
   // sections open one at a time, so Settings reads as a short list of rows
   const [sec, setSec] = useState(null)
@@ -131,12 +132,13 @@ export default function Me({ user, profile: p, updateProfile, resetProgress, par
       <div className="side-col" ref={sideRef}>
       <header className="large-title">
         <div>
-          <p className="date">{user.email}</p>
+          <p className="date">{guest ? 'Guest' : user.email}</p>
           <h1>Settings</h1>
         </div>
       </header>
 
 
+      {guest && <GuestAccount notify={notify} />}
       <section className="card account">
         <Character kind={p.character} mood="happy" size={58} acc={p.accessory} />
         <div>
@@ -353,7 +355,8 @@ export default function Me({ user, profile: p, updateProfile, resetProgress, par
       </Sec>
 
 
-      {partner && <Sec id="partner" emoji="🤝" title="Partner" open={sec} set={setSec} summary="Linking, what you share, and reminders"><PartnerSettings partner={partner} profile={p} updateProfile={set} /></Sec>}
+      {guest && <Sec id="partner" emoji="🤝" title="Partner" open={sec} set={setSec} summary="Sign in to link with a partner"><GuestAccount notify={notify} /></Sec>}
+      {partner && !guest && <Sec id="partner" emoji="🤝" title="Partner" open={sec} set={setSec} summary="Linking, what you share, and reminders"><PartnerSettings partner={partner} profile={p} updateProfile={set} /></Sec>}
 
       <Sec id="buddy" emoji="🥚" title="Buddy" open={sec} set={setSec} summary="Your buddy and what it wears">
       <div className="card buddy-card"><BuddyGrid value={p.character} onChange={(id) => set({ character: id })} /></div>
@@ -442,10 +445,10 @@ export default function Me({ user, profile: p, updateProfile, resetProgress, par
         {isInstalled() ? <p className="fine">Already on your home screen on this phone.</p> : <InstallSteps />}
 
       </details>
-      <button className="btn-plain" onClick={logOut}>Sign out</button>
+      {!guest && <button className="btn-plain" onClick={logOut}>Sign out</button>}
       <DeleteAccount profile={p} deleteAccount={deleteAccount} />
       <p className="fine disclaimer">BankCal gives estimates from standard methods: the Mifflin-St Jeor equation for calories burned at rest, the Compendium of Physical Activities for exercise, about 7,700 kcal per kg of body fat, and WHO BMI categories. Real results vary from person to person. It isn’t medical advice, so check with a doctor before big changes, especially if you’re pregnant, under 18, or managing a health condition.</p>
-      <p className="foot" title={`Build ${BUILD}`}>BankCal {VERSION} · {BUILD.split(',')[0]}. Updates itself. Synced to your Google account and works offline.</p>
+      <p className="foot" title={`Build ${BUILD}`}>BankCal {VERSION} · {BUILD.split(',')[0]}. Updates itself. {guest ? 'Saved on this phone until you sign in.' : 'Synced to your Google account and works offline.'}</p>
       {(() => {
         const l = lastLookup()
         return l && <p className="foot">Last online {l.kind === 'photo' ? 'photo' : 'food'} lookup: {(l.total / 1000).toFixed(1)} s, of which the AI took {(l.ai / 1000).toFixed(1)} s ({l.model.replace('gemini-', '')}).</p>

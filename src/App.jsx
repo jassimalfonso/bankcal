@@ -1,6 +1,6 @@
 import { setMacroLookups } from './ai'
 import { useEffect, useMemo, useRef, useState, useCallback } from 'react'
-import { onAuthStateChanged } from 'firebase/auth'
+import { onAuthStateChanged, onIdTokenChanged } from 'firebase/auth'
 import { auth } from './firebase'
 import { useStore } from './store'
 import { useDemoStore, demoPartner } from './demoStore'
@@ -59,6 +59,8 @@ function useMode(mode) {
 export default function App() {
   const [user, setUser] = useState(undefined) // undefined = still checking
   useEffect(() => onAuthStateChanged(auth, setUser), [])
+  const [, bump] = useState(0) // a guest who links Google keeps the same user: redraw so the app sees the change
+  useEffect(() => onIdTokenChanged(auth, () => bump((n) => n + 1)), [])
   useMode(user || DEMO ? null : 'light') // signed out: always light. Signed in, the profile decides (below)
 
   if (DEMO && location.search.includes('buddies')) return <BuddySheet />
@@ -308,7 +310,7 @@ function Bank({ user }) {
   }
   const reopenDay = () => { store.setDay(today, { closed: false }); notify('Day reopened. Log away.') }
   const livePartner = usePartners({
-    enabled: !DEMO, uid: user.uid, profile, updateProfile: store.updateProfile, notify, celebrate, usual: usualFoods(entries),
+    enabled: !DEMO && !user.isAnonymous, uid: user.uid, profile, updateProfile: store.updateProfile, notify, celebrate, usual: usualFoods(entries),
     summary: { day: today, streak: streakDays, habitsDone: (pf.habits ?? []).filter((id) => dayLog.habits?.[id]).length, habitsTotal: (pf.habits ?? []).length, moved: earn.total > 0, logged: todays.length > 0, weekTicks: weekTicks(pf, today), acc: pf.accessory ?? null,
       // gentle reminders: what the server needs to decide if one is due (times and flags only)
       remind: pf.remindMeal || pf.remindClose ? {
@@ -365,11 +367,13 @@ function Bank({ user }) {
   const endTour = () => { setTour(false); setTab('today'); if (!profile?.tourSeen) { store.updateProfile({ tourSeen: true }); notify('You can replay the tour any time from Settings 🧭') } }
   const focus = profile?.onboarded ? oneThing({ profile: pf, todayKey: today, yesterday, plans: PLANS }) : null
 
+  const guest = !!user.isAnonymous || (DEMO && location.search.includes('guest'))
+  useEffect(() => { if (!guest && user.email && profile && profile.email !== user.email) store.updateProfile({ email: user.email }) }, [guest, user.email, profile?.email]) // eslint-disable-line react-hooks/exhaustive-deps
   if (!profile) return <div className="loading" />
   if (!profile.onboarded) return <Onboarding {...store} />
 
   const week = weekBalance(entries, budgetFor, today)
-  const ctx = { ...store, week, startTour: () => setTour(true), party, setParty, sInfo, logFood, partner, notify, celebrate, receipt, fresh, focus, goTab: setTab, editEntry: (e) => setAdding(e), addFoodOn: (day) => setAdding({ newOn: day }), doWorkout: (m) => setWorking({ start: m }), addEntry: (e) => store.addEntry({ ...e, day: today }), windDown: isWindDown(profile), user, profile, mine: entries, todays, base, budget, earn, dayLog, today, budgetFor, words, streakDays, closeDay, reopenDay, closed, openWords: () => setReplay(true), goSetup: (section) => {
+  const ctx = { ...store, guest, week, startTour: () => setTour(true), party, setParty, sInfo, logFood, partner, notify, celebrate, receipt, fresh, focus, goTab: setTab, editEntry: (e) => setAdding(e), addFoodOn: (day) => setAdding({ newOn: day }), doWorkout: (m) => setWorking({ start: m }), addEntry: (e) => store.addEntry({ ...e, day: today }), windDown: isWindDown(profile), user, profile, mine: entries, todays, base, budget, earn, dayLog, today, budgetFor, words, streakDays, closeDay, reopenDay, closed, openWords: () => setReplay(true), goSetup: (section) => {
     setTab('me')
     if (section) setTimeout(() => window.dispatchEvent(new CustomEvent('bankcal:open-sec', { detail: section })), 350)
   } }
@@ -469,7 +473,7 @@ function Bank({ user }) {
         onSkipNext={() => { store.updateProfile({ helloMode: 'never' }); notify('Got it, you’ll go straight in next time. Change it in Settings → Your day.') ; doneHello() }} />}
       {showM && <MorningCard notify={notify} isNew={shareNew} focus={focus} leaving={leaving} profile={profile} budget={budget} sleep={dayLog.sleep} onSleep={(sl) => store.setDay(today, { sleep: sl })} words={words} yesterday={yesterday} streakDays={streakDays} birthday={isBirthday(profile, today)} onClose={closeMorning} />}
       {tour && !showM && !helloOn && <Tour setTab={setTab} onDone={endTour} profile={profile} />}
-      {result && <DayResult profile={profile} budget={budget} spent={spent} earn={earn} week={weekBalance(entries, budgetFor, today)} logged={todays.length} streakDays={streak(entries, budgetFor, today, true, isBreak)} today={today} onClose={() => setResult(false)} />}
+      {result && <DayResult guest={guest} notify={notify} profile={profile} budget={budget} spent={spent} earn={earn} week={weekBalance(entries, budgetFor, today)} logged={todays.length} streakDays={streak(entries, budgetFor, today, true, isBreak)} today={today} onClose={() => setResult(false)} />}
 
       {adding && (
         <ErrorBoundary onError={() => { setAdding(false); notify('That screen hit a problem and was closed. Please try again.') }}>
