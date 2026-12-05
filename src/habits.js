@@ -1,3 +1,4 @@
+import { mySessions, nextSessionIndex } from './training.js'
 // Tiny habits: small, specific actions that make the goal easier without willpower.
 // Kept deliberately light: pick 1–3, tick when done, missed days are simply blank.
 export const HABITS = [
@@ -116,7 +117,7 @@ export function oneThing({ profile, todayKey, yesterday, plans }) {
   // on the days you chose to train (any day, if you haven't chosen)
   const wd = profile.trainPlan?.weekdays, dayName = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date(y, m - 1, d).getDay()]
   if (plan && profile.trainPlan.last !== todayKey && (!wd?.length || wd.includes(dayName)) && ![1].some((n) => ago(n)?.workouts?.length)) {
-    const s = plan.sessions[(profile.trainPlan.done ?? 0) % plan.sessions.length]
+    const s = mySessions(plan, profile.trainPlan)[nextSessionIndex(plan, profile.trainPlan)]
     return { emoji: '💪', text: `Do your workout: ${s.name}`, go: 'train' }
   }
   // otherwise rotate through your habits, favouring the one ticked least this week

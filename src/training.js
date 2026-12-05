@@ -834,6 +834,12 @@ export const PLANS = [
   },
 ]
 
+// Your sessions for a plan: the plan's own, or the ones you changed (trainPlan.sessions).
+// trainPlan.at is the next session when you've done them out of order; otherwise it rotates.
+export function mySessions(plan, tp) { return tp?.id === plan?.id && tp?.sessions?.length ? tp.sessions : plan?.sessions ?? [] }
+export function nextSessionIndex(plan, tp) { const n = mySessions(plan, tp).length || 1; return (tp?.at ?? tp?.done ?? 0) % n }
+export const exerciseWords = (ex) => `${ex.name} ${ex.muscles ?? ''} ${ex.equipment ?? ''} ${ex.group ?? ''} ${EX_WORDS[ex.id] ?? ''}`.toLowerCase()
+
 // Which days to train, for a number of sessions a week (rest days in between where possible)
 export const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 export const TRAIN_DAYS = { 2: ['Mon', 'Thu'], 3: ['Mon', 'Wed', 'Fri'], 4: ['Mon', 'Tue', 'Thu', 'Fri'], 5: ['Mon', 'Tue', 'Wed', 'Fri', 'Sat'] }

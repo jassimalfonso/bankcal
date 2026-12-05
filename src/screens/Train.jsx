@@ -4,7 +4,7 @@ import { KCAL_PER_KG, dayKey, fmt, workoutKcal } from '../calc'
 import { IconClose } from '../icons'
 import { useEscape, useSheetDrag, useSideFit } from '../motion'
 import Move, { WatchHow, hasMove } from '../Moves'
-import { EXERCISES, GROUPS, LEVELS, PLANS, TRAIN_DAYS, WEEKDAYS, doseFor, levelFor, recommendPlan, myWorkouts, partnerExercises, exerciseById, routineFromCustom, routineFromExercise, routineWorkout, toSession, toWorkout, weightRange } from '../training'
+import { EXERCISES, GROUPS, LEVELS, PLANS, TRAIN_DAYS, WEEKDAYS, doseFor, exerciseWords, mySessions, nextSessionIndex, levelFor, recommendPlan, myWorkouts, partnerExercises, exerciseById, routineFromCustom, routineFromExercise, routineWorkout, toSession, toWorkout, weightRange } from '../training'
 import { CustomSheet, RoutineCard } from './Routine'
 
 const range = (r) => (r ? `${r[0]}–${r[1]} kg` : null)
@@ -18,8 +18,25 @@ export default function Train(props) {
   const [open, setOpen] = useState(null)
   const [browse, setBrowse] = useState(false)
   const active = PLANS.find((p) => p.id === profile.trainPlan?.id)
-  const done = profile.trainPlan?.done ?? 0
-  const session = active ? active.sessions[done % active.sessions.length] : null
+  const tp = profile.trainPlan
+  const done = tp?.done ?? 0
+  // your sessions (the plan's, or the ones you changed), which one is next, and which one you're looking at
+  const sessions = active ? mySessions(active, tp) : []
+  const nextIdx = active ? nextSessionIndex(active, tp) : 0
+  const [view, setView] = useState(null)
+  const viewIdx = view != null && view < sessions.length ? view : nextIdx
+  const session = active ? sessions[viewIdx] : null
+  const [editing, setEditing] = useState(false)
+  const [picking, setPicking] = useState(false)
+  const changed = !!tp?.sessions?.length
+  const letter = (i) => String.fromCharCode(65 + i)
+  const setSessions = (next, at = tp?.at) => updateProfile({ trainPlan: { ...tp, sessions: next, at: at != null ? Math.min(at, next.length - 1) : undefined } })
+  const editSession = (patch) => setSessions(sessions.map((x, i) => (i === viewIdx ? { ...x, ...patch } : { ...x, items: [...x.items] })))
+  const toggleInSession = (id) => editSession({ items: session.items.includes(id) ? session.items.filter((x) => x !== id) : [...session.items, id] })
+  const moveUp = (i) => { const it = [...session.items]; [it[i - 1], it[i]] = [it[i], it[i - 1]]; editSession({ items: it }) }
+  const addSession = () => { const next = [...sessions.map((x) => ({ ...x, items: [...x.items] })), { name: `Session ${letter(sessions.length)}`, items: [] }]; setSessions(next); setView(next.length - 1); setEditing(true) }
+  const removeSession = () => { const next = sessions.filter((_, i) => i !== viewIdx); setSessions(next, 0); setView(null) }
+  const resetSessions = () => { updateProfile({ trainPlan: { ...tp, sessions: null, at: null } }); setView(null); setEditing(false) }
 
   const toggleFav = (id) => updateProfile({ favs: favs.includes(id) ? favs.filter((x) => x !== id) : [...favs, id] })
   const setLift = (id, kg) => updateProfile({ lifts: { ...lifts, [id]: kg } })
@@ -42,7 +59,8 @@ export default function Train(props) {
   }
   const finishSession = () => {
     log(null, toSession(active, session, level, tweaks))
-    updateProfile({ trainPlan: { ...profile.trainPlan, done: done + 1, last: today, log: [...(profile.trainPlan?.log ?? []), today].slice(-40) } })
+    setView(null)
+    updateProfile({ trainPlan: { ...profile.trainPlan, done: done + 1, at: (viewIdx + 1) % sessions.length, last: today, log: [...(profile.trainPlan?.log ?? []), today].slice(-40) } })
   }
 
   // the plan that fits you: equipment, days a week and what you're after
@@ -155,23 +173,55 @@ export default function Train(props) {
           </div>
           <p className="fine pc-days-hint">{backToBack ? 'Two days in a row is fine. Go a little lighter on the second one.' : 'Tap the days you’ll train. Weekends count too.'}</p>
           <p className="pc-why"><b>How it helps.</b> {active.why} At {planDays} sessions a week it burns about {fmt(perWeek(active, planDays))} kcal, roughly {(perWeek(active, planDays) * 4.345 / KCAL_PER_KG).toFixed(1)} kg of fat a month if your eating stays the same.</p>
-          <p className="pc-next">Next: <b>{session.name}</b>{profile.trainPlan?.last === today ? ' (you’ve already trained today, rest is fine too)' : ''}</p>
-          <ul className="pc-list">
-            {session.items.map((id) => {
-              const ex = exerciseById[id], L = doseFor(ex, level, tweaks), w = weightRange(ex, profile.sex, levelFor(ex, level, tweaks))
+          {(sessions.length > 1 || editing) && (
+            <div className="pc-sess" role="tablist" aria-label="Your sessions">
+              {sessions.map((x, i) => <button key={i} role="tab" aria-selected={i === viewIdx} className={`chip ${i === viewIdx ? 'on' : ''}`} onClick={() => setView(i)}>{x.name}{i === nextIdx && <i className="pc-dot" aria-label=" (next)" />}</button>)}
+              {editing && <button className="chip pc-add" onClick={addSession}>＋ New session</button>}
+            </div>
+          )}
+          <div className="pc-next-row">
+            {editing
+              ? <input className="pc-name" value={session.name} maxLength={28} aria-label="Session name" onChange={(e) => editSession({ name: e.target.value })} />
+              : <p className="pc-next">{viewIdx === nextIdx ? 'Next: ' : ''}<b>{session.name}</b>{viewIdx !== nextIdx ? <span> · fine to do today instead</span> : profile.trainPlan?.last === today ? ' (you’ve already trained today, rest is fine too)' : ''}</p>}
+            <button className="link-btn pc-edit" onClick={() => { setEditing(!editing); setPicking(false) }}>{editing ? 'Done' : 'Edit'}</button>
+          </div>
+          <ul className={`pc-list ${editing ? 'editing' : ''}`}>
+            {session.items.map((id, i) => {
+              const ex = exerciseById[id]
+              if (!ex) return null
+              const L = doseFor(ex, level, tweaks), w = weightRange(ex, profile.sex, levelFor(ex, level, tweaks))
               return (
                 <li key={id}>
                   <button onClick={() => setOpen(ex)}>
                     <span className="ex-emoji">{ex.emoji}</span>
                     <span className="pc-ex"><b>{ex.name}</b><small>{L.sets} × {L.reps}{w ? ` · ${kgFor(ex)} kg` : ''}{tweaks[id] ? ' · your version' : ''}</small></span>
-                    <span className="chev" aria-hidden="true">›</span>
+                    {!editing && <span className="chev" aria-hidden="true">›</span>}
                   </button>
+                  {editing && <span className="pc-tools">
+                    <button disabled={i === 0} onClick={() => moveUp(i)} aria-label={`Move ${ex.name} up`}>↑</button>
+                    <button onClick={() => toggleInSession(id)} aria-label={`Take ${ex.name} out of this session`}>✕</button>
+                  </span>}
                 </li>
               )
             })}
           </ul>
-          <p className="fine warmup">Warm up first: 5 minutes of brisk walking or jumping jacks, then a few easy reps of the first move.</p>
-          <button className="btn-primary" onClick={finishSession}>I did this workout · +{fmt(workoutKcal(toSession(active, session, level, tweaks), profile.weight))} kcal</button>
+          {!session.items.length && <p className="empty-line">No exercises yet. Add a few from the library.</p>}
+          {editing ? (
+            <div className="pc-editbar">
+              <button className="btn-soft" onClick={() => setPicking(true)}>＋ Add exercises</button>
+              <div className="pc-editlinks">
+                {sessions.length > 1 && <button className="link-btn" onClick={removeSession}>Delete this session</button>}
+                {changed && <button className="link-btn" onClick={resetSessions}>Back to the plan’s sessions</button>}
+              </div>
+              <p className="fine">Changes save as you go. Sessions take turns in order; tap a session above to do a different one today.</p>
+            </div>
+          ) : (
+            <>
+              <p className="fine warmup">Warm up first: 5 minutes of brisk walking or jumping jacks, then a few easy reps of the first move.</p>
+              <button className="btn-primary" disabled={!session.items.length} onClick={finishSession}>I did this workout · +{fmt(workoutKcal(toSession(active, session, level, tweaks), profile.weight))} kcal</button>
+              {changed && <p className="fine pc-nextup">Your own sessions, made from this plan.</p>}
+            </>
+          )}
           {active.next && <p className="fine pc-nextup">What’s next: {active.next}</p>}
           <button className="link-btn center" onClick={() => setBrowse(true)}>Change plan</button>
         </div>
@@ -247,6 +297,7 @@ export default function Train(props) {
           onFav={() => toggleFav(open.id)} onKg={(v) => setLift(open.id, v)} onLog={() => { log([open]); setOpen(null) }} onClose={() => setOpen(null)}
           inRoutine={inRoutine(open.id)} onRoutine={() => addRoutine(routineFromExercise(open, level, kgFor(open), tweaks))} />
       )}
+      {picking && session && <PickSheet session={session} level={level} tweaks={tweaks} onToggle={toggleInSession} onClose={() => setPicking(false)} />}
       {custom && (
         <CustomSheet initial={custom === 'new' ? null : custom} key={custom === 'new' ? 'new' : custom.id ?? custom.name} weight={profile.weight}
           inRoutine={custom !== 'new' && custom.id ? inRoutine(custom.id) : false}
@@ -257,6 +308,50 @@ export default function Train(props) {
           onClose={() => setCustom(null)} />
       )}
     </>
+  )
+}
+
+// Pick library exercises for a session: tap to add, tap again to take out
+function PickSheet({ session, level, tweaks, onToggle, onClose }) {
+  const drag = useSheetDrag(onClose)
+  useEscape(onClose)
+  const [q, setQ] = useState('')
+  const [g, setG] = useState('all')
+  const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean)
+  const list = EXERCISES.filter((ex) => ex.levels && (g === 'all' || ex.group === g) && words.every((w) => exerciseWords(ex).includes(w)))
+  return createPortal(
+    <div className="sheet-wrap" onClick={onClose}>
+      <div className="sheet pick-sheet" style={drag.style} onClick={(e) => e.stopPropagation()} role="dialog" aria-label={`Add exercises to ${session.name}`}>
+        <div className="grabber-zone" {...drag.handle}><div className="grabber" /></div>
+        <div className="sheet-head">
+          <div><p className="muted">{session.items.length} exercise{session.items.length === 1 ? '' : 's'}</p><h2>Add to {session.name}</h2></div>
+          <button className="icon-btn" onClick={onClose} aria-label="Close"><IconClose /></button>
+        </div>
+        <label className="ex-search">
+          <span aria-hidden="true">🔍</span>
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search exercises…" aria-label="Search exercises" autoComplete="off" />
+          {q && <button onClick={() => setQ('')} aria-label="Clear search">✕</button>}
+        </label>
+        <div className="chips" role="tablist">
+          {GROUPS.map((x) => <button key={x.id} role="tab" aria-selected={g === x.id} className={`chip ${g === x.id ? 'on' : ''}`} onClick={() => setG(x.id)}>{x.label}</button>)}
+        </div>
+        <div className="card ex-list">
+          {list.map((ex) => {
+            const on = session.items.includes(ex.id), L = doseFor(ex, level, tweaks)
+            return (
+              <button key={ex.id} className={`ex-row pick-row ${on ? 'on' : ''}`} aria-pressed={on} onClick={() => onToggle(ex.id)}>
+                <span className="ex-emoji">{ex.emoji}</span>
+                <span className="ex-main"><b>{ex.name}</b><small>{L.sets} × {L.reps} · {ex.equipment}</small></span>
+                <span className="pick-mark" aria-hidden="true">{on ? '✓' : '＋'}</span>
+              </button>
+            )
+          })}
+          {!list.length && <p className="ex-none">Nothing matches “{q}”.</p>}
+        </div>
+        <button className="btn-primary pick-done" onClick={onClose}>Done</button>
+      </div>
+    </div>,
+    document.body,
   )
 }
 
