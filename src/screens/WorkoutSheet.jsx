@@ -5,7 +5,7 @@ import { exSeen, keepEx } from '../exLookups'
 import { WORKOUTS, describeWorkout, earned, fmt, workoutKcal, workoutMinutes } from '../calc'
 import { IconClose } from '../icons'
 import { useEscape, useSheetDrag } from '../motion'
-import { doseOf, exerciseIndex, routineWorkout, searchExercises } from '../training'
+import { doseOf, exerciseIndex, kgLabel, routineWorkout, searchExercises } from '../training'
 import { useMemo } from 'react'
 import { Stepper } from './Routine'
 import { Hl } from './AddSheet'
@@ -116,7 +116,7 @@ export default function WorkoutSheet({ profile, mine = [], theirs = [], logged =
               {it.kind === 'time'
                 ? <Stepper label="Seconds" value={it.sec} step={5} min={5} max={600} onChange={(v) => setIt({ ...it, sec: v })} />
                 : <Stepper label="Reps" value={it.reps} min={1} max={100} onChange={(v) => setIt({ ...it, reps: v })} />}
-              {it.kg != null && <Stepper label="Weight" unit="kg" value={it.kg} step={0.5} min={0} max={200} onChange={(v) => setIt({ ...it, kg: v })} />}
+              {it.kg != null && <Stepper label={kgLabel(it)} unit="kg" value={it.kg} step={0.5} min={0} max={200} onChange={(v) => setIt({ ...it, kg: v })} />}
             </div>
             <p className="earn-line"><b className="pos">+{fmt(ownKcal)} kcal</b> earned<span> · about {Math.round(ownW.min)} min with rests</span></p>
             {own.done && <p className="fine center">Already done once today. This logs it again.</p>}

@@ -1128,7 +1128,7 @@ export function exerciseMinutes(ex, level, tweaks) {
 // including rests (how the Compendium rates resistance training); cardio moves keep their own value.
 export function toWorkout(ex, level, kg, tweaks) {
   const L = doseFor(ex, level, tweaks)
-  const w = ex.group !== 'cardio' && kg > 0 && ex.kg ? ` @ ${kg} kg` : ''
+  const w = ex.group !== 'cardio' && kg > 0 && ex.kg ? ` @ ${kg} kg${ex.one ? '' : ' each'}` : ''
   if (ex.group === 'cardio') {
     const each = /each/.test(L.reps) ? 2 : 1
     return { type: ex.log.type, sets: L.sets, reps: (parseInt(L.reps, 10) || 10) * each, label: ex.name }
@@ -1166,8 +1166,20 @@ export function routineFromExercise(ex, level, kg, tweaks) {
     each: /each/.test(L.reps) || undefined, kg: ex.kg && kg > 0 ? +kg : undefined, rest: secs(L.rest) || 60, met,
   }
 }
+// How a weight is counted. Two dumbbells: the weight of one (as printed on it), shown "5 kg each".
+// One dumbbell, a bar, a machine or a cable: that single weight, shown "5 kg".
+// Library moves know which they are (ex.one); your own say so when you make them (c.pair).
+export function isPair(it) {
+  if (!it) return false
+  if (it.pair != null) return !!it.pair
+  const ex = exerciseById[it.ex]
+  return !!(ex?.kg && !ex.one)
+}
+export const kgText = (it, kg = it?.kg) => (kg ? `${kg} kg${isPair(it) ? ' each' : ''}` : '')
+export const kgLabel = (it) => (isPair(it) ? 'Weight per dumbbell' : 'Weight')
+
 export function routineFromCustom(c) {
-  return { id: `r${Date.now().toString(36)}`, ex: c.id, name: c.name, emoji: c.emoji ?? '✅', kind: c.kind, sets: +c.sets || 3, reps: c.kind === 'reps' ? (+c.reps || 10) : undefined, sec: c.kind === 'time' ? (+c.sec || 30) : undefined, kg: c.weighted ? (c.kg != null ? +c.kg : 5) : undefined, rest: 60, met: c.met }
+  return { id: `r${Date.now().toString(36)}`, ex: c.id, name: c.name, emoji: c.emoji ?? '✅', kind: c.kind, sets: +c.sets || 3, reps: c.kind === 'reps' ? (+c.reps || 10) : undefined, sec: c.kind === 'time' ? (+c.sec || 30) : undefined, kg: c.weighted ? (c.kg != null ? +c.kg : 5) : undefined, pair: c.weighted && c.pair != null ? !!c.pair : undefined, rest: 60, met: c.met }
 }
 
 // Minutes and effort for a routine item. Up to moderate effort the whole time counts at that
@@ -1181,12 +1193,12 @@ export function routineWorkout(item) {
   const met = item.met <= 3.8 ? item.met : total > 0 ? (item.met * work + REST_MET * rest) / total : item.met
   const dose = item.kind === 'time' ? `${sets} × ${item.sec} s` : `${sets} × ${item.reps}${item.each ? ' each side' : ''}`
   // `item` keeps the sets/reps/kg so the logged workout can be edited later
-  const keep = Object.fromEntries(Object.entries({ name: item.name, emoji: item.emoji, kind: item.kind, sets, reps: item.reps, sec: item.sec, kg: item.kg, each: item.each, rest: item.rest, met: item.met }).filter(([, v]) => v !== undefined && v !== null))
-  return { type: 'custom', rid: item.id, min: Math.round((total / 60) * 10) / 10, met: Math.round(met * 100) / 100, label: item.name, note: `${dose}${item.kg ? ` @ ${item.kg} kg` : ''}`, item: keep }
+  const keep = Object.fromEntries(Object.entries({ name: item.name, emoji: item.emoji, kind: item.kind, sets, reps: item.reps, sec: item.sec, kg: item.kg, pair: item.pair, ex: item.ex, each: item.each, rest: item.rest, met: item.met }).filter(([, v]) => v !== undefined && v !== null))
+  return { type: 'custom', rid: item.id, min: Math.round((total / 60) * 10) / 10, met: Math.round(met * 100) / 100, label: item.name, note: `${dose}${item.kg ? ` @ ${kgText(item)}` : ''}`, item: keep }
 }
 
 // ---------- Your workouts + exercise search (used by "Log a workout") ----------
-export const doseOf = (it) => (it.kind === 'time' ? `${it.sets} × ${it.sec} s` : `${it.sets} × ${it.reps}${it.each ? ' each side' : ''}`) + (it.kg ? ` · ${it.kg} kg` : '')
+export const doseOf = (it) => (it.kind === 'time' ? `${it.sets} × ${it.sec} s` : `${it.sets} × ${it.reps}${it.each ? ' each side' : ''}`) + (it.kg ? ` · ${kgText(it)}` : '')
 
 // Your routine first, then your own exercises that aren't in it
 export function myWorkouts(profile, todaysWorkouts = []) {

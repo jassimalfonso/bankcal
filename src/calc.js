@@ -232,7 +232,7 @@ export function describeWorkout(w) {
   if (w.note) return w.note
   if (def.kind === 'min') return `${w.min} min`
   if (def.kind === 'sec') return `${w.sets > 1 ? `${w.sets} × ` : ''}${w.sec} s`
-  if (def.kind === 'weights') return `${w.sets} × ${w.reps} reps @ ${w.kg} kg`
+  if (def.kind === 'weights') return `${w.sets} × ${w.reps} reps @ ${w.kg} kg each` // the Dumbbells form asks for the weight per dumbbell
   return `${w.sets > 1 ? `${w.sets} × ` : ''}${w.reps} reps`
 }
 

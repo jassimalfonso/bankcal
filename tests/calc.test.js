@@ -194,7 +194,7 @@ test('routine items: honest calories from time and effort', async () => {
   const curl = t.routineFromExercise(t.exerciseById.curl, 'intermediate', 5)
   assert.equal(curl.sets, 3); assert.equal(curl.reps, 10); assert.equal(curl.kg, 5); assert.equal(curl.rest, 60)
   const w = t.routineWorkout(curl)
-  assert.equal(w.min, 4.5); assert.equal(w.note, '3 × 10 @ 5 kg'); assert.equal(w.rid, curl.id)
+  assert.equal(w.min, 4.5); assert.equal(w.note, '3 × 10 @ 5 kg each'); assert.equal(w.rid, curl.id)
   assert.equal(c.workoutKcal(w, 84), 16) // (3.5−1) × 84 × 4.5 ÷ 60
   // more sets → more calories; heavier weight alone → same
   assert.ok(c.workoutKcal(t.routineWorkout({ ...curl, sets: 5 }), 84) > 16)
@@ -408,4 +408,20 @@ test('macro targets: a sensible suggestion, and only real numbers are kept', () 
   assert.equal(suggestMacros(0, 1800), null)
   assert.deepEqual(macroGoal({ macroGoal: { p: '120', c: '', f: 0 } }), { p: 120 })
   assert.equal(macroGoal({}), null)
+})
+
+test('weights: a pair of dumbbells is the weight of one, single weights are just that', async () => {
+  const t = await import('../src/training.js')
+  const curl = t.routineFromExercise(t.exerciseById.curl, 'intermediate', 6)
+  const goblet = t.routineFromExercise(t.exerciseById.goblet, 'intermediate', 12)
+  const pulldown = t.routineFromExercise(t.exerciseById.pulldown, 'intermediate', 30)
+  assert.match(t.doseOf(curl), /6 kg each$/)
+  assert.match(t.doseOf(goblet), /12 kg$/)
+  assert.match(t.doseOf(pulldown), /30 kg$/)
+  assert.equal(t.kgLabel(curl), 'Weight per dumbbell'); assert.equal(t.kgLabel(pulldown), 'Weight')
+  const mine = t.routineFromCustom({ id: 'c1', name: 'Pull ins', kind: 'reps', weighted: true, kg: 5, pair: true })
+  const old = t.routineFromCustom({ id: 'c2', name: 'Old one', kind: 'reps', weighted: true, kg: 5 })
+  assert.match(t.doseOf(mine), /5 kg each$/)
+  assert.match(t.doseOf(old), /· 5 kg$/) // made before the choice existed: no guess
+  assert.match(t.routineWorkout(mine).note, /@ 5 kg each$/)
 })

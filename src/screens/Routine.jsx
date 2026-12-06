@@ -5,7 +5,7 @@ import { IconClose } from '../icons'
 import { useEscape, useSheetDrag } from '../motion'
 import { useRepeat } from '../Hold'
 import Move, { WatchHow, hasMove } from '../Moves'
-import { EFFORTS, routineWorkout } from '../training'
+import { EFFORTS, kgLabel, kgText, routineWorkout } from '../training'
 
 const uid = () => crypto.randomUUID?.() ?? String(Math.random())
 
@@ -58,7 +58,7 @@ function SetPlayer({ it, onClose, onDone }) {
         {phase === 'work' ? (
           <>
             {hasMove(it.ex) && <div className="ex-move slim"><Move id={it.ex} label={`How ${it.name} moves`} /></div>}
-            <p className="sp-dose"><b>{dose}</b>{it.kg ? ` · ${it.kg} kg` : ''}</p>
+            <p className="sp-dose"><b>{dose}</b>{it.kg ? ` · ${kgText(it)}` : ''}</p>
             {timed
               ? <button className="btn-primary" onClick={() => run(+it.sec || 30, 'hold')}>Start {it.sec} s</button>
               : <button className="btn-primary" onClick={afterSet}>{set >= sets ? 'Finish · log it' : rest > 0 ? `Done · rest ${rest} s` : 'Done · next set'}</button>}
@@ -146,7 +146,7 @@ export function RoutineCard({ profile, updateProfile, dayLog, setDay, today, cel
                   </button>
                   <button className="rt-main" onClick={() => setEdit(open ? null : it.id)} aria-expanded={open}>
                     <b>{it.emoji} {it.name}</b>
-                    <small>{dose}{it.kg ? ` · ${it.kg} kg` : ''} · <span className="pos">+{fmt(kcalOf(it))} kcal</span></small>
+                    <small>{dose}{it.kg ? ` · ${kgText(it)}` : ''} · <span className="pos">+{fmt(kcalOf(it))} kcal</span></small>
                   </button>
                   {!done && <button className="rt-play" onClick={() => setPlaying(it)} aria-label={`Start ${it.name} with a rest timer`}>▶</button>}
                   <button className="rt-edit" onClick={() => setEdit(open ? null : it.id)} aria-label={`${open ? 'Close' : 'Adjust'} ${it.name}`}>{open ? 'Close' : 'Adjust'}</button>
@@ -157,7 +157,7 @@ export function RoutineCard({ profile, updateProfile, dayLog, setDay, today, cel
                     {it.kind === 'time'
                       ? <Stepper label="Seconds" value={it.sec} step={5} min={5} max={600} onChange={(v) => change(it.id, { sec: v })} />
                       : <Stepper label="Reps" value={it.reps} min={1} max={100} onChange={(v) => change(it.id, { reps: v })} />}
-                    {it.kg != null && <Stepper label="Weight" unit="kg" value={it.kg} step={0.5} min={0} max={200} onChange={(v) => change(it.id, { kg: v })} />}
+                    {it.kg != null && <Stepper label={kgLabel(it)} unit="kg" value={it.kg} step={0.5} min={0} max={200} onChange={(v) => change(it.id, { kg: v })} />}
                     <Stepper label="Rest" unit="s" value={it.rest ?? 60} step={15} min={0} max={300} onChange={(v) => change(it.id, { rest: v })} />
                     <div className="rt-tools">
                       <button onClick={() => move(i, -1)} disabled={i === 0}>↑ Move up</button>
@@ -216,7 +216,7 @@ export function CustomSheet({ initial: given, weight, inRoutine, existing = [], 
           <button className={c.kind === 'time' ? 'on' : ''} onClick={() => set({ kind: 'time', weighted: false })}>Timed holds</button>
         </div>
         {c.kind === 'reps' && (
-          <label className="keep-food"><input type="checkbox" checked={!!c.weighted} onChange={(e) => set({ weighted: e.target.checked })} /><span>Uses weights (track kg)</span></label>
+          <label className="keep-food"><input type="checkbox" checked={!!c.weighted} onChange={(e) => set({ weighted: e.target.checked, pair: e.target.checked ? (c.pair ?? true) : undefined })} /><span>Uses weights (track kg)</span></label>
         )}
 
         {c.name.trim().length >= 3 && <WatchHow name={c.name.trim()} />}
@@ -226,8 +226,15 @@ export function CustomSheet({ initial: given, weight, inRoutine, existing = [], 
           {c.kind === 'time'
             ? <Stepper label="Seconds" value={sec} step={5} min={5} max={600} onChange={(v) => set({ sec: v })} />
             : <Stepper label="Reps" value={reps} min={1} max={100} onChange={(v) => set({ reps: v })} />}
-          {c.kind === 'reps' && c.weighted && <Stepper label="Weight" unit="kg" value={kg} step={0.5} min={0} max={200} onChange={(v) => set({ kg: v })} />}
+          {c.kind === 'reps' && c.weighted && <Stepper label={c.pair === false ? 'Weight' : 'Weight per dumbbell'} unit="kg" value={kg} step={0.5} min={0} max={200} onChange={(v) => set({ kg: v })} />}
         </div>
+        {c.kind === 'reps' && c.weighted && (
+          <div className="seg kg-pair" role="radiogroup" aria-label="What the weight means">
+            <button role="radio" aria-checked={c.pair !== false} className={c.pair !== false ? 'on' : ''} onClick={() => set({ pair: true })}>Two dumbbells</button>
+            <button role="radio" aria-checked={c.pair === false} className={c.pair === false ? 'on' : ''} onClick={() => set({ pair: false })}>One weight or machine</button>
+          </div>
+        )}
+        {c.kind === 'reps' && c.weighted && <p className="fine">{c.pair === false ? 'Type the one weight you lift: a single dumbbell, the bar, or the machine’s stack.' : 'Type the weight of one dumbbell, as printed on it. It shows as “kg each”.'}</p>}
         <p className="fine">This is what gets logged when you tap it. Did more? Tap <b>+1 set</b> on it in Deposits, or log it again and the sets add up.</p>
 
         <h3 className="ex-h">How hard is it?</h3>

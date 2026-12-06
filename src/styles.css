@@ -2684,3 +2684,5 @@ input, textarea, [contenteditable] { -webkit-user-select: text; user-select: tex
 .ss-btns { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .ss-btns .btn-soft { min-height: 44px; padding: 0 16px; }
 .ss-btns .link-btn { margin: 0; width: auto; color: var(--muted); }
+.kg-pair { display: grid; grid-template-columns: 1fr 1fr; margin: 10px 0 0; }
+.kg-pair button { min-height: 40px; text-align: center; }

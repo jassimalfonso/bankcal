@@ -194,7 +194,7 @@ export default function Train(props) {
                 <li key={id}>
                   <button onClick={() => setOpen(ex)}>
                     <span className="ex-emoji">{ex.emoji}</span>
-                    <span className="pc-ex"><b>{ex.name}</b><small>{L.sets} × {L.reps}{w ? ` · ${kgFor(ex)} kg` : ''}{tweaks[id] ? ' · your version' : ''}</small></span>
+                    <span className="pc-ex"><b>{ex.name}</b><small>{L.sets} × {L.reps}{w ? ` · ${kgFor(ex)} kg${ex.one ? '' : ' each'}` : ''}{tweaks[id] ? ' · your version' : ''}</small></span>
                     {!editing && <span className="chev" aria-hidden="true">›</span>}
                   </button>
                   {editing && <span className="pc-tools">
@@ -417,14 +417,14 @@ function ExerciseSheet({ ex, level, tweak, onTweak, profile, kg, fav, onFav, onK
         {w && (
           <div className="ex-weight">
             <div className="ew-top">
-              <div><span>Starting weight{ex.one ? '' : ' (each hand)'}</span><b>{range(w)}</b></div>
+              <div><span>Starting weight</span><b>{range(w)}{ex.one ? '' : ' each'}</b></div>
               <label className="ew-mine">
                 <span>I use</span>
                 <input inputMode="decimal" aria-label={`My weight for ${ex.name}`} value={kg} onChange={(e) => onKg(e.target.value.replace(/[^\d.]/g, ''))} />
-                <span>kg</span>
+                <span>{ex.one ? 'kg' : 'kg each'}</span>
               </label>
             </div>
-            <p className="fine">Pick a weight where the last 2 reps feel hard but your form stays clean. When you can do the top of the rep range for every set, go up by 1–2 kg next time.</p>
+            <p className="fine">{ex.one ? '' : 'Each = the weight of one dumbbell, as printed on it. '}Pick a weight where the last 2 reps feel hard but your form stays clean. When you can do the top of the rep range for every set, go up by 1–2 kg next time.</p>
           </div>
         )}
 
