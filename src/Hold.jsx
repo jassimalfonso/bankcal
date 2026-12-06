@@ -88,15 +88,48 @@ export function useRepeat(fn, disabled) {
 
 // A button that only acts after a short hold, filling up while held, so it can't be hit by accident.
 // A quick tap shows a hint instead. Keyboard users press Enter as usual.
+// Phones like to take a long press over for themselves (text selection, the long-press menu, a scroll),
+// and tell the page by cancelling the touch. So the hold doesn't trust the browser's cancel: it keeps
+// counting until the finger actually lifts or moves away, watched on the whole page.
+// Once it fires, the tap that the finger's lift would make is swallowed, so it can't land on whatever
+// just opened under the finger (like the day's result card).
+const swallowNextClick = () => {
+  const eat = (e) => { e.preventDefault(); e.stopPropagation(); off() }
+  const off = () => { document.removeEventListener('click', eat, true); clearTimeout(t) }
+  document.addEventListener('click', eat, true)
+  const t = setTimeout(off, 700)
+}
 export function HoldConfirm({ onConfirm, onTap, ms = 650, className = '', children, ...rest }) {
   const [on, setOn] = useState(false)
   const st = useRef({})
-  useEffect(() => () => clearTimeout(st.current.t), [])
-  const stop = () => { clearTimeout(st.current.t); setOn(false) }
+  const cbs = useRef({}); cbs.current = { onConfirm }
+  const unwatch = () => { st.current.unwatch?.(); st.current.unwatch = null }
+  useEffect(() => () => { clearTimeout(st.current.t); unwatch() }, [])
+  const stop = () => { clearTimeout(st.current.t); st.current.t = null; setOn(false); unwatch() }
+  const start = (x, y) => {
+    stop()
+    st.current.done = false
+    st.current.x = x; st.current.y = y
+    setOn(true)
+    st.current.t = setTimeout(() => {
+      st.current.t = null; st.current.done = true
+      setOn(false); unwatch(); guardOn(); swallowNextClick(); buzz(20)
+      cbs.current.onConfirm()
+    }, ms)
+    // the finger lifting or sliding away (anywhere on the page) is the only thing that cancels
+    const lift = () => { if (st.current.t) stop() }
+    const move = (e) => {
+      const p = e.touches?.[0] ?? e
+      if (st.current.t && (Math.abs(p.clientX - st.current.x) > 14 || Math.abs(p.clientY - st.current.y) > 14)) stop()
+    }
+    const evs = [['pointerup', lift], ['touchend', lift], ['touchcancel', lift], ['mouseup', lift], ['pointermove', move], ['touchmove', move]]
+    for (const [ev, fn] of evs) window.addEventListener(ev, fn, { capture: true, passive: true })
+    st.current.unwatch = () => { for (const [ev, fn] of evs) window.removeEventListener(ev, fn, { capture: true }) }
+  }
   return (
     <button {...rest} className={`hold-confirm holdable ${on ? 'holding' : ''} ${className}`} style={{ '--hold-ms': `${ms}ms` }}
-      onPointerDown={(e) => { if (e.button) return; st.current.done = false; setOn(true); clearTimeout(st.current.t); st.current.t = setTimeout(() => { st.current.done = true; setOn(false); guardOn(); buzz(20); onConfirm() }, ms) }}
-      onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop} onContextMenu={stopMenu}
+      onPointerDown={(e) => { if (e.button) return; try { e.currentTarget.setPointerCapture(e.pointerId) } catch { /* ignore */ } start(e.clientX, e.clientY) }}
+      onContextMenu={stopMenu}
       onClick={(e) => { if (st.current.done) { st.current.done = false; return } if (e.detail === 0) onConfirm(); else onTap?.() }}>
       <span>{children}</span>
     </button>

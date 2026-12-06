@@ -2155,7 +2155,7 @@ body:has(.sheet-wrap) .fab { transform: scale(0.4); }
 .holdable { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
 .plus-tip { margin: 0 6px 2px 0; padding: 6px 12px; border-radius: 99px; background: var(--card); color: var(--muted); font-size: 12px; font-weight: 750; box-shadow: 0 8px 20px -10px rgba(30, 20, 60, 0.3); }
 /* hold to confirm: fills up while held */
-.hold-confirm { position: relative; overflow: hidden; }
+.hold-confirm { position: relative; overflow: hidden; touch-action: none; -webkit-tap-highlight-color: transparent; }
 .link-btn.hold-confirm { border-radius: 99px; padding: 8px 16px; }
 .hold-confirm::before { content: ''; position: absolute; inset: 0; background: color-mix(in srgb, var(--accent) 24%, transparent); transform: scaleX(0); transform-origin: left; transition: transform 0.18s ease-out; }
 .hold-confirm.holding::before { transform: scaleX(1); transition: transform var(--hold-ms, 650ms) linear; }
