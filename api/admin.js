@@ -13,7 +13,7 @@ const FS = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(d
 const IDT = `https://identitytoolkit.googleapis.com/v1/projects/${PROJECT}`
 export const ownersOf = (env) => String(env || '').toLowerCase().split(/[\s,;]+/).filter(Boolean)
 
-async function accessToken(sa) {
+export async function accessToken(sa) {
   const key = await importPKCS8(sa.private_key, 'RS256')
   const now = Math.floor(Date.now() / 1000)
   const jwt = await new SignJWT({ scope: 'https://www.googleapis.com/auth/cloud-platform' })

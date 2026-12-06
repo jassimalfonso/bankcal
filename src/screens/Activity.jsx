@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { BASE_STEPS, earned, DEFAULT_BED, DEFAULT_WAKE, describeWorkout, fmt, fmtSleep, sleepHours, SLEEP_TARGET, WORKOUTS, workoutKcal } from '../calc'
-import WorkoutSheet from './WorkoutSheet'
+import WorkoutSheet, { STEP_ADDS } from './WorkoutSheet'
 import EditWorkout, { fromNote } from './EditWorkout'
 import { myWorkouts, partnerWorkouts, routineWorkout, sameDose, withMoreSets } from '../training'
 import { workoutKcal as kcalOf } from '../calc'
@@ -84,6 +84,10 @@ export default function Activity({ profile, dayLog, earn, today, setDay, updateP
           <span className={`act-kcal ${steps > 0 && steps < BASE_STEPS ? 'act-wait' : ''}`}>+{fmt(earn.steps)}</span>
         </div>
         <Bar value={steps / stepsGoal} mark={BASE_STEPS / stepsGoal} />
+        <div className="wss-add act-steps-add" role="group" aria-label="Add steps">
+          {STEP_ADDS.map((a) => <button key={a} className="chip" onClick={() => deposit({ steps: steps + a }, `+${fmt(a)} steps`)}>+{fmt(a)}</button>)}
+          {dayLog.stepsAt && <small>Synced {new Date(dayLog.stepsAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</small>}
+        </div>
 
         <div className="act-row">
           <div className="act-head">

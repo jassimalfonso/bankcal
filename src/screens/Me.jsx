@@ -14,6 +14,7 @@ import { InstallSteps, isInstalled } from './Guide'
 import { AdminRow } from './Admin'
 import { GuestAccount } from './GuestSave'
 import { soundOn, setSoundOn, testSound } from '../sound'
+import { StepSync } from './StepSync'
 
 // Each background comes with a matching colour; you can still pick another colour after.
 const BACKGROUNDS = [
@@ -348,6 +349,10 @@ export default function Me({ guest, guestLeft, user, profile: p, updateProfile, 
           )}
         </div>
         {p.water && <p className="fine macro-how">About 2 L a day suits most adults; you may want more in hot weather or on workout days. Drinks you log as food aren’t counted here, so add them if you’d like them to count.</p>}
+      </Sec>
+
+      <Sec id="steps" emoji="👣" title="Steps from your iPhone" open={sec} set={setSec} summary={p.stepKey ? 'On · Apple Health sends your steps' : 'Off · no more typing your steps'}>
+        <StepSync uid={user.uid} profile={p} set={set} notify={notify} />
       </Sec>
 
       <Sec id="habits" emoji="✅" title="Tiny habits" open={sec} set={setSec} summary={`${(p.habits ?? []).length || 'No'} habit${(p.habits ?? []).length === 1 ? '' : 's'} on`}>

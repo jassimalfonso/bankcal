@@ -13,10 +13,7 @@ import Move, { WatchHow, hasMove } from '../Moves'
 
 // Pick an exercise, enter amounts, see the calories it earns, deposit.
 // `mine` = your routine and your own exercises, shown first since they're what you usually do.
-export default function WorkoutSheet({ profile, mine = [], theirs = [], logged = [], start = null, onClose, onSave, onKeep, steps, onSteps }) {
-  const [stepsIn, setStepsIn] = useState(steps ? String(steps) : '')
-  const stepsN = Math.max(0, Math.round(+stepsIn || 0))
-  const stepsKcal = Math.round(earned({ steps: stepsN }, profile.weight).steps)
+export default function WorkoutSheet({ profile, mine = [], theirs = [], logged = [], start = null, onClose, onSave, onKeep, steps, stepsAt, onSteps }) {
   const [type, setType] = useState(null)
   const [own, setOwn] = useState(start) // one of `mine`, being adjusted
   const [it, setIt] = useState(start?.item ?? null)
@@ -171,18 +168,7 @@ export default function WorkoutSheet({ profile, mine = [], theirs = [], logged =
               </div>
             )
           })() : (<>
-          {onSteps && (
-            <div className="card ws-steps">
-              <span className="w-emoji small">👣</span>
-              <label className="ex-main"><b>Steps today</b><small>Total from your phone or watch</small>
-                <input type="number" inputMode="numeric" min="0" value={stepsIn} placeholder="0" aria-label="Steps today"
-                  onChange={(e) => setStepsIn(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && stepsN !== (+steps || 0)) onSteps(stepsN) }} />
-              </label>
-              <button className="btn-primary ws-steps-go" disabled={stepsN === (+steps || 0)} onClick={() => onSteps(stepsN)}>
-                Save{stepsKcal > 0 ? <small>+{fmt(stepsKcal)} kcal</small> : null}
-              </button>
-            </div>
-          )}
+          {onSteps && <StepsCard steps={+steps || 0} at={stepsAt} weight={profile.weight} onSteps={onSteps} />}
           {logged.length > 0 && (() => {
             const kc = (w) => Math.round(w.kcal ?? workoutKcal(w, profile.weight))
             const total = logged.reduce((a, w) => a + kc(w), 0)
@@ -260,6 +246,35 @@ export default function WorkoutSheet({ profile, mine = [], theirs = [], logged =
       </div>
     </div>
   , document.body
+  )
+}
+
+// Steps: add a walk with one tap, or type the total from a phone or watch
+export const STEP_ADDS = [500, 1000, 2500, 5000]
+function StepsCard({ steps, at, weight, onSteps }) {
+  const [typing, setTyping] = useState(false)
+  const [v, setV] = useState('')
+  const n = Math.max(0, Math.round(+v || 0))
+  const kcal = Math.round(earned({ steps }, weight).steps)
+  const synced = at ? new Date(at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : null
+  return (
+    <div className="card ws-steps">
+      <div className="wss-top">
+        <span className="w-emoji small">👣</span>
+        <span className="ex-main"><b>{fmt(steps)} steps today</b><small>{synced ? `Synced from iPhone at ${synced}` : 'Tap to add a walk, or type your total'}</small></span>
+        {kcal > 0 && <span className="pos">+{fmt(kcal)}<small>kcal</small></span>}
+      </div>
+      <div className="wss-add" role="group" aria-label="Add steps">
+        {STEP_ADDS.map((a) => <button key={a} className="chip" onClick={() => onSteps(steps + a, { added: a })}>+{fmt(a)}</button>)}
+      </div>
+      {typing ? (
+        <div className="wss-type">
+          <input type="number" inputMode="numeric" min="0" autoFocus value={v} placeholder={String(steps || 0)} aria-label="Total steps today"
+            onChange={(e) => setV(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && v !== '') onSteps(n) }} />
+          <button className="btn-primary" disabled={v === '' || n === steps} onClick={() => onSteps(n)}>Save total</button>
+        </div>
+      ) : <button className="link-btn wss-link" onClick={() => setTyping(true)}>Type your total from your phone or watch</button>}
+    </div>
   )
 }
 

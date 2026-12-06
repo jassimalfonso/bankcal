@@ -406,12 +406,13 @@ function Bank({ user }) {
       {working && (
         <ErrorBoundary onError={() => { setWorking(false); notify('That screen hit a problem and was closed. Please try again.') }}>
         <WorkoutSheet profile={profile} start={working?.start ?? null} logged={dayLog.workouts ?? []} mine={myWorkouts(profile, dayLog.workouts ?? [])} theirs={partnerWorkouts(partner, myWorkouts(profile))} onClose={() => setWorking(false)}
-          steps={dayLog.steps} onSteps={(v) => {
+          steps={dayLog.steps} stepsAt={dayLog.stepsAt} onSteps={(v, opt) => {
             const goal = +profile.stepsGoal || 8000
+            const before = dayLog.steps ?? null
             store.setDay(today, { steps: v })
             if (v >= goal && !((+dayLog.steps || 0) >= goal)) celebrate(`${fmt(goal)} steps reached! 👟`)
-            else receipt({ kind: 'steps', what: `${fmt(v)} steps today`, kcal: 0 })
-            setWorking(false)
+            else receipt({ kind: 'steps', what: opt?.added ? `+${fmt(opt.added)} steps · ${fmt(v)} today` : `${fmt(v)} steps today`, kcal: 0, undo: () => store.setDay(today, { steps: before }) })
+            if (!opt?.added) setWorking(false) // a quick add keeps the sheet open for more
           }}
           onKeep={(item) => store.updateProfile({ routine: [...(profile.routine ?? []), item] })}
           onSave={(w) => {

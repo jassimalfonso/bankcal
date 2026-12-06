@@ -1552,7 +1552,18 @@ button.ms:active { transform: scale(0.96); }
 .bc-swipe { display: grid; justify-items: center; gap: 2px; pointer-events: auto; user-select: none; -webkit-user-select: none; }
 .toast.swipeable { user-select: none; -webkit-user-select: none; }
 .ai-retry { margin-left: 8px; font-weight: 850; }
-.ws-steps { display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin-bottom: 6px; }
+.ws-steps { display: grid; gap: 10px; padding: 14px 16px; margin-bottom: 6px; }
+.wss-top { display: flex; align-items: center; gap: 12px; }
+.wss-top .pos { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.1; font-weight: 800; }
+.wss-top .pos small { font-size: 12px; font-weight: 700; color: var(--muted); }
+.wss-add { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.wss-add .chip { display: grid; place-items: center; min-width: 0; min-height: 40px; padding: 0; box-shadow: none; background: var(--soft); color: var(--accent); font-size: 14px; font-weight: 850; }
+.wss-type { display: flex; gap: 8px; align-items: center; }
+.wss-type input { flex: 1; min-width: 0; margin: 0 !important; max-width: none !important; }
+.wss-type .btn-primary { width: auto; margin: 0; padding: 0 16px; min-height: 44px; }
+.wss-link { margin: 0; width: auto; justify-self: start; padding: 2px 0; font-size: 14px; }
+.act-steps-add { margin: 8px 0 4px; grid-template-columns: repeat(4, minmax(0, 1fr)) ; }
+.act-steps-add small { grid-column: 1 / -1; font-size: 12px; color: var(--muted); font-weight: 650; }
 .ws-steps .ex-main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 .ws-steps .ex-main small { color: var(--muted); font-size: 12px; }
 .ws-steps input { margin-top: 6px; width: 100%; max-width: 160px; border: 0; border-radius: 12px; background: var(--bg); padding: 10px 12px; font: inherit; font-size: 18px; font-weight: 850; font-variant-numeric: tabular-nums; }
@@ -2657,3 +2668,14 @@ input, textarea, [contenteditable] { -webkit-user-select: text; user-select: tex
 .pick-row.on .pick-mark { background: var(--accent); color: #fff; }
 .pick-done { position: sticky; bottom: calc(var(--safe-b) + 4px); width: 100%; margin-top: 12px; }
 .mine-row .sg-today { font-style: normal; }
+/* ───── Steps from your iPhone ───── */
+.stepsync { display: grid; gap: 12px; }
+.stepsync .fine { margin: 0; text-align: left; }
+.stepsync > .btn-primary { margin: 0; }
+.ss-link { display: flex; gap: 8px; }
+.ss-link input { flex: 1; min-width: 0; padding: 12px; border: 0; border-radius: 12px; background: var(--card); color: var(--ink); font: inherit; font-size: 13px; font-weight: 650; }
+.ss-link .btn-primary { width: auto; margin: 0; padding: 0 18px; min-height: 44px; }
+.ss-how { margin: 0; padding: 14px 16px 14px 34px; border-radius: 16px; background: var(--card); display: grid; gap: 8px; font-size: 14px; line-height: 1.45; }
+.ss-btns { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ss-btns .btn-soft { min-height: 44px; padding: 0 16px; }
+.ss-btns .link-btn { margin: 0; width: auto; color: var(--muted); }
