@@ -3,7 +3,7 @@ import { VacationBanner, JoinVacation } from './Breaks'
 import { createPortal } from 'react-dom'
 import { useCountUp, useSwipe, useSideFit, useEscape, useSheetDrag } from '../motion'
 import { IconClose } from '../icons'
-import { useHold, HoldConfirm } from '../Hold'
+import { useHold } from '../Hold'
 import { InstallBanner } from './Guide'
 import { GuestBanner } from './GuestSave'
 import { firstTime } from '../keyboard'
@@ -186,7 +186,7 @@ export default function Today(props) {
             {props.focus && <button className="focus-chip" onClick={() => props.focus.go === 'train' ? props.goTab('train') : props.focus.go === 'habits' ? goSetup('habits') : null}><span>One thing today</span>{props.focus.emoji} {props.focus.text}</button>}
             {todays.length > 0 && (props.closed
               ? <p className="day-closed">🌙 Day closed <button className="link-btn" onClick={props.reopenDay}>Reopen</button></p>
-              : <HoldConfirm className={`${windDown ? 'btn-soft' : 'link-btn'} close-day`} onConfirm={closeDay} onTap={() => notify('Keep holding the button to close your day')} aria-label="Close my day. Press and hold.">🌙 Hold to close my day</HoldConfirm>)}
+              : <button className={`${windDown ? 'btn-soft' : 'link-btn'} close-day`} onClick={closeDay}>🌙 Close my day</button>)}
             <div className="hero-stats three">
               <div><b>{fmt(shownSpent)}</b><span>Eaten</span></div>
               <div><b className="pos">{burnShare(profile) > 0 ? '+' : ''}{fmt(shownEarn)}</b><span>Burned</span></div>

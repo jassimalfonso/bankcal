@@ -294,12 +294,13 @@ function Bank({ user }) {
   const closeDay = () => {
     if (party) { // no result to weigh up on a celebration day
       store.setDay(today, { closed: true })
+      play('love')
       notify('Day closed 🌙 Hope it was a good one', () => store.setDay(today, { closed: false }))
       return
     }
     const under = budget != null && spent - budget <= 0
     store.setDay(today, { closed: true })
-    if (under) play('win')
+    play(under ? 'win' : 'love')
     setResult(true)
     notify('Day closed 🌙', () => { store.setDay(today, { closed: false }); setResult(false) })
   }
