@@ -681,6 +681,217 @@ export const EXERCISES = [
     mistakes: ['Lifting the elbow off your side', 'Rolling your body back to help', 'Going heavy'],
     breathing: 'Out as you rotate up, in as you lower.',
   },
+  // ───── Calisthenics: bodyweight, plus a bar or bars where a park or doorway has one ─────
+  {
+    id: 'jumpsquat', name: 'Jump squat', emoji: '🦘', group: 'legs', muscles: 'Thighs, glutes, calves', equipment: 'None',
+    log: { type: 'strength' },
+    levels: {
+      beginner: { variant: 'Squat, then rise onto your toes (no jump)', sets: 2, reps: '8', rest: '60 s' },
+      intermediate: { variant: 'Small jump, soft landing', sets: 3, reps: '8–10', rest: '60–90 s' },
+      advanced: { variant: 'Full jump, stick each landing', sets: 3, reps: '10–12', rest: '90 s' },
+    },
+    steps: ['Stand with feet shoulder-width apart.', 'Squat down, swinging your arms back.', 'Drive up hard and jump, arms swinging forward.', 'Land softly through the whole foot and sink straight into the next squat.'],
+    cues: ['Quiet landings', 'Knees track over your toes', 'Reset if the landings get loud'],
+    mistakes: ['Landing on stiff legs', 'Knees caving in on landing', 'Rushing reps when tired'],
+    breathing: 'In as you squat, out as you jump.',
+  },
+  {
+    id: 'cossack', name: 'Cossack squat', emoji: '↔️', group: 'legs', muscles: 'Thighs, glutes, inner thighs, hips', equipment: 'None',
+    log: { type: 'strength' },
+    levels: {
+      beginner: { variant: 'Partway down, hands on a chair for balance', sets: 2, reps: '5 each side', rest: '60 s' },
+      intermediate: { variant: 'Thigh parallel to the floor', sets: 3, reps: '6–8 each side', rest: '60–90 s' },
+      advanced: { variant: 'All the way down, heel flat', sets: 3, reps: '8–10 each side', rest: '90 s' },
+    },
+    steps: ['Stand with feet very wide, toes turned out a little.', 'Shift your weight onto one leg and sit down over that heel.', 'Keep the other leg straight, toes pointing up.', 'Push back up through the middle and switch sides.'],
+    cues: ['Heel of the bent leg stays down', 'Chest stays up', 'Go only as low as feels comfortable'],
+    mistakes: ['Heel lifting off the floor', 'Rounding the back to get lower', 'Bouncing at the bottom'],
+    breathing: 'In as you sit down, out as you stand up.',
+  },
+  {
+    id: 'pistol', name: 'Box pistol squat', emoji: '🔫', group: 'legs', muscles: 'Thighs, glutes, balance', equipment: 'A bench, box or chair',
+    log: { type: 'strength' },
+    levels: {
+      beginner: { variant: 'Sit to a chair on one leg, stand up with both', sets: 2, reps: '5 each leg', rest: '60–90 s' },
+      intermediate: { variant: 'Sit and stand on one leg, to a chair', sets: 3, reps: '5–8 each leg', rest: '90 s' },
+      advanced: { variant: 'To a low box, or a full pistol', sets: 3, reps: '6–8 each leg', rest: '2 min' },
+    },
+    steps: ['Stand in front of a bench on one leg, the other leg held out in front.', 'Reach your arms forward and sit back slowly onto the bench.', 'Touch down lightly without dropping.', 'Lean forward and drive up through your standing heel.'],
+    cues: ['Slow on the way down', 'Arms forward to balance', 'Knee over your toes'],
+    mistakes: ['Falling onto the bench', 'Knee caving in', 'Heel lifting'],
+    breathing: 'In as you sit, out as you stand.',
+  },
+  {
+    id: 'slbridge', name: 'Single-leg glute bridge', emoji: '🍑', group: 'legs', muscles: 'Glutes, hamstrings, core', equipment: 'None',
+    log: { type: 'strength' },
+    levels: {
+      beginner: { variant: 'Both feet down, lift one foot at the top', sets: 2, reps: '8 each leg', rest: '45 s' },
+      intermediate: { variant: 'One leg the whole set', sets: 3, reps: '10 each leg', rest: '60 s' },
+      advanced: { variant: 'One leg, 2 s squeeze at the top', sets: 3, reps: '12–15 each leg', rest: '60 s' },
+    },
+    steps: ['Lie on your back, one knee bent with that foot flat, the other leg straight.', 'Press through the heel to lift your hips.', 'Keep your hips level, then squeeze your glutes at the top.', 'Lower slowly and switch legs after the set.'],
+    cues: ['Hips stay level', 'Push through the heel', 'Ribs down, not arching'],
+    mistakes: ['One hip dropping', 'Pushing with the lower back', 'Rushing'],
+    breathing: 'Out as you lift, in as you lower.',
+  },
+  {
+    id: 'diamond', name: 'Diamond push-up', emoji: '💎', group: 'push', muscles: 'Triceps, chest, shoulders', equipment: 'None',
+    log: { type: 'strength' },
+    levels: {
+      beginner: { variant: 'Knees down, or hands on a bench', sets: 2, reps: '5–8', rest: '60 s' },
+      intermediate: { variant: 'Full diamond push-up', sets: 3, reps: '6–10', rest: '60–90 s' },
+      advanced: { variant: 'Full, 3 s lowering', sets: 3, reps: '10–15', rest: '90 s' },
+    },
+    steps: ['Get into a push-up with your hands close together under your chest.', 'Touch your thumbs and first fingers to make a diamond.', 'Lower your chest toward your hands, elbows close to your sides.', 'Push back up to straight arms.'],
+    cues: ['Elbows brush your ribs', 'Body in one line', 'Hands right under the chest'],
+    mistakes: ['Elbows flaring out', 'Hips sagging', 'Half reps'],
+    breathing: 'In as you lower, out as you push.',
+  },
+  {
+    id: 'decline', name: 'Decline push-up', emoji: '📉', group: 'push', muscles: 'Upper chest, shoulders, triceps', equipment: 'A bench, step or chair',
+    log: { type: 'strength' },
+    levels: {
+      beginner: { variant: 'Feet on a low step', sets: 2, reps: '6–8', rest: '60 s' },
+      intermediate: { variant: 'Feet on a bench', sets: 3, reps: '8–12', rest: '60–90 s' },
+      advanced: { variant: 'Feet on a bench, 3 s lowering', sets: 3, reps: '12–15', rest: '90 s' },
+    },
+    steps: ['Put your feet on a bench and your hands on the floor, a little wider than your shoulders.', 'Make your body one straight line.', 'Lower your chest toward the floor.', 'Push back up to straight arms.'],
+    cues: ['Body stays straight', 'Elbows about 45° from your body', 'The higher the feet, the harder it is'],
+    mistakes: ['Hips piking up', 'Head dropping first', 'Half reps'],
+    breathing: 'In as you lower, out as you push.',
+  },
+  {
+    id: 'pikepush', name: 'Pike push-up', emoji: '🔺', group: 'push', muscles: 'Shoulders, triceps, upper chest', equipment: 'None, or a bench',
+    log: { type: 'strength' },
+    caution: 'This presses overhead. Skip it if your shoulder can’t reach up comfortably, and do decline push-ups instead.',
+    levels: {
+      beginner: { variant: 'Hands on a bench, hips high', sets: 2, reps: '5–8', rest: '60–90 s' },
+      intermediate: { variant: 'Hands on the floor', sets: 3, reps: '6–10', rest: '90 s' },
+      advanced: { variant: 'Feet on a bench', sets: 3, reps: '6–10', rest: '2 min' },
+    },
+    steps: ['Start in a push-up, then walk your feet in so your hips go up high, like an upside-down V.', 'Bend your elbows and lower the top of your head toward the floor, a little in front of your hands.', 'Pause just above the floor.', 'Push back up to straight arms.'],
+    cues: ['Hips stay high', 'Head goes forward of the hands, making a triangle', 'Elbows point back, not out'],
+    mistakes: ['Letting it turn into a normal push-up', 'Elbows flaring wide', 'Landing on the head'],
+    breathing: 'In as you lower, out as you push.',
+  },
+  {
+    id: 'bardip', name: 'Parallel bar dip', emoji: '🤸', group: 'push', muscles: 'Chest, triceps, shoulders', equipment: 'Parallel bars or a dip station',
+    log: { type: 'strength' },
+    caution: 'Stop where your shoulders feel comfortable; the bottom of a dip can strain them.',
+    levels: {
+      beginner: { variant: 'Support hold at the top, or slow lowering only', sets: 3, reps: '10–20 s', rest: '60–90 s' },
+      intermediate: { variant: 'Partial dips', sets: 3, reps: '5–8', rest: '90 s' },
+      advanced: { variant: 'Full dips, upper arm parallel to the floor', sets: 3, reps: '8–12', rest: '2 min' },
+    },
+    steps: ['Hold the bars and press up to straight arms, shoulders down away from your ears.', 'Lean a little forward and bend your elbows to lower yourself.', 'Stop when your upper arms are about level with the floor, or sooner.', 'Press back up to straight arms.'],
+    cues: ['Shoulders down, chest proud', 'Elbows go back, not out', 'Control the bottom'],
+    mistakes: ['Shrugging up to the ears', 'Dropping too deep', 'Swinging the legs'],
+    breathing: 'In as you lower, out as you press.',
+  },
+  {
+    id: 'invrow', name: 'Inverted row', emoji: '🚣', group: 'pull', muscles: 'Upper back, lats, biceps', equipment: 'A low bar, or a sturdy table',
+    log: { type: 'strength' },
+    levels: {
+      beginner: { variant: 'Bar high, body more upright, knees bent', sets: 2, reps: '6–8', rest: '60 s' },
+      intermediate: { variant: 'Bar at waist height, legs straight', sets: 3, reps: '8–12', rest: '60–90 s' },
+      advanced: { variant: 'Bar low, 2 s squeeze at the top', sets: 3, reps: '10–15', rest: '90 s' },
+    },
+    steps: ['Lie under a low bar or a sturdy table and hold the edge, hands shoulder-width apart.', 'Make your body a straight line, heels on the floor.', 'Pull your chest up to the bar, squeezing your shoulder blades together.', 'Lower slowly to straight arms.'],
+    cues: ['Body stays like a plank', 'Shoulder blades squeeze first', 'Chest to the bar'],
+    mistakes: ['Hips sagging', 'Craning the neck to reach', 'Dropping down fast'],
+    breathing: 'Out as you pull, in as you lower.',
+  },
+  {
+    id: 'ytw', name: 'Prone Y-T-W raise', emoji: '🔤', group: 'pull', muscles: 'Upper back, rear shoulders, posture', equipment: 'None',
+    log: { type: 'strength' },
+    levels: {
+      beginner: { variant: 'T and W only, small lifts', sets: 2, reps: '5 of each', rest: '45 s' },
+      intermediate: { variant: 'Y, T and W', sets: 3, reps: '6 of each', rest: '45–60 s' },
+      advanced: { variant: 'Y, T and W, 2 s hold each', sets: 3, reps: '8 of each', rest: '60 s' },
+    },
+    steps: ['Lie face down, forehead resting on a towel, arms on the floor.', 'Y: arms angled up past your head, thumbs up; lift them a few centimetres.', 'T: arms straight out to the sides; lift.', 'W: elbows bent and pulled toward your ribs; lift and squeeze. Lower after each.'],
+    cues: ['Lift from the shoulder blades', 'Thumbs point up', 'Small lifts are plenty'],
+    mistakes: ['Lifting the head and chest instead', 'Shrugging', 'Swinging the arms up'],
+    breathing: 'Out as you lift, in as you lower.',
+  },
+  {
+    id: 'hollow', name: 'Hollow hold', emoji: '🍌', group: 'core', muscles: 'Abs, hip flexors', equipment: 'None',
+    log: { type: 'plank', sec: true },
+    levels: {
+      beginner: { variant: 'Knees tucked, arms by your sides', sets: 2, reps: '15–20 s', rest: '45 s' },
+      intermediate: { variant: 'Legs straight and raised, arms by your sides', sets: 3, reps: '20–30 s', rest: '45 s' },
+      advanced: { variant: 'Arms past your head, legs low', sets: 3, reps: '30–45 s', rest: '60 s' },
+    },
+    steps: ['Lie on your back and press your lower back into the floor.', 'Lift your shoulders and legs a little off the floor.', 'Reach your arms long.', 'Hold, keeping the lower back down the whole time.'],
+    cues: ['Lower back glued to the floor', 'Chin slightly tucked', 'Make it easier rather than arching'],
+    mistakes: ['Lower back lifting', 'Holding your breath', 'Legs too low too soon'],
+    breathing: 'Short, steady breaths.',
+  },
+  {
+    id: 'hangknee', name: 'Hanging knee raise', emoji: '🪝', group: 'core', muscles: 'Lower abs, hip flexors, grip', equipment: 'Pull-up bar',
+    log: { type: 'strength' },
+    levels: {
+      beginner: { variant: 'Lying knee tucks on the floor', sets: 2, reps: '8–10', rest: '60 s' },
+      intermediate: { variant: 'Hanging, knees to hip height', sets: 3, reps: '8–12', rest: '60–90 s' },
+      advanced: { variant: 'Knees to chest, or straight legs', sets: 3, reps: '10–15', rest: '90 s' },
+    },
+    steps: ['Hang from the bar, arms straight, shoulders pulled down a little.', 'Tighten your abs and lift your knees up toward your chest.', 'Curl your hips up slightly at the top.', 'Lower slowly without swinging.'],
+    cues: ['No swinging', 'Lift with the abs, not momentum', 'Slow on the way down'],
+    mistakes: ['Kicking the legs up', 'Swinging between reps', 'Dropping the legs fast'],
+    breathing: 'Out as you lift, in as you lower.',
+  },
+  {
+    id: 'lsit', name: 'Tuck L-sit', emoji: '🪑', group: 'core', muscles: 'Abs, triceps, shoulders, hip flexors', equipment: 'Parallettes, two sturdy chairs, or the floor',
+    log: { type: 'plank', sec: true },
+    levels: {
+      beginner: { variant: 'Feet on the floor, push your hips up', sets: 3, reps: '5–10 s', rest: '60 s' },
+      intermediate: { variant: 'Knees tucked, feet off the floor', sets: 3, reps: '10–15 s', rest: '60–90 s' },
+      advanced: { variant: 'One leg straight, or both', sets: 3, reps: '10–20 s', rest: '90 s' },
+    },
+    steps: ['Sit between two parallettes or sturdy chairs, hands on them beside your hips.', 'Press down to straighten your arms and lift your hips.', 'Tuck your knees up so your feet leave the floor.', 'Hold, pushing your shoulders down away from your ears.'],
+    cues: ['Arms locked straight', 'Shoulders pushed down', 'Lean slightly forward'],
+    mistakes: ['Shrugging', 'Bent elbows', 'Holding your breath'],
+    breathing: 'Short, steady breaths.',
+  },
+  {
+    id: 'taps', name: 'Plank shoulder taps', emoji: '👋', group: 'core', muscles: 'Abs, obliques, shoulders', equipment: 'None',
+    log: { type: 'strength' },
+    levels: {
+      beginner: { variant: 'From the knees', sets: 2, reps: '8 each side', rest: '45 s' },
+      intermediate: { variant: 'Full plank, feet wide', sets: 3, reps: '10 each side', rest: '45–60 s' },
+      advanced: { variant: 'Feet together, slow taps', sets: 3, reps: '12–15 each side', rest: '60 s' },
+    },
+    steps: ['Start in a high plank, hands under your shoulders.', 'Lift one hand and tap the opposite shoulder.', 'Put it back down, then tap with the other hand.', 'Keep your hips still the whole time.'],
+    cues: ['Hips stay level', 'Wider feet make it easier', 'Slow and controlled'],
+    mistakes: ['Hips rocking side to side', 'Hips piking up', 'Rushing'],
+    breathing: 'Steady breaths, one tap per breath.',
+  },
+  {
+    id: 'skaters', name: 'Skater jumps', emoji: '⛸️', group: 'cardio', muscles: 'Legs, glutes, balance, heart and lungs', equipment: 'None',
+    log: { type: 'jacks' },
+    levels: {
+      beginner: { variant: 'Step side to side, no jump', sets: 2, reps: '10 each side', rest: '45 s' },
+      intermediate: { variant: 'Small hops', sets: 3, reps: '12 each side', rest: '45 s' },
+      advanced: { variant: 'Big bounds, stick each landing', sets: 3, reps: '15 each side', rest: '60 s' },
+    },
+    steps: ['Stand on one leg with a slight bend.', 'Jump sideways and land softly on the other leg.', 'Let the back leg sweep behind you, arms swinging across.', 'Bound straight back the other way.'],
+    cues: ['Soft, bent-knee landings', 'Chest up', 'Pause if you wobble'],
+    mistakes: ['Landing on a straight leg', 'Knee caving in', 'Going too big too soon'],
+    breathing: 'Keep breathing steadily.',
+  },
+  {
+    id: 'bearcrawl', name: 'Bear crawl', emoji: '🐻', group: 'cardio', muscles: 'Shoulders, core, legs, heart and lungs', equipment: 'None',
+    log: { type: 'climbers' },
+    levels: {
+      beginner: { variant: 'Bear hold: knees hovering, no crawl', sets: 2, reps: '15–20 s', rest: '45 s' },
+      intermediate: { variant: 'Crawl forward and back', sets: 3, reps: '20–30 s', rest: '45–60 s' },
+      advanced: { variant: 'Crawl in all directions', sets: 3, reps: '30–45 s', rest: '60 s' },
+    },
+    steps: ['On hands and feet, knees bent and hovering a few centimetres off the floor.', 'Keep your back flat like a table.', 'Move one hand and the opposite foot forward a small step.', 'Then the other pair. Keep the knees low.'],
+    cues: ['Knees hover low', 'Small steps', 'Back flat, hips level'],
+    mistakes: ['Hips shooting up high', 'Big steps that rock the body', 'Holding your breath'],
+    breathing: 'Keep breathing steadily.',
+  },
 ]
 
 // How each exercise helps, in plain words
@@ -718,6 +929,22 @@ const WHY = {
   highknees: 'Running on the spot: raises your heart rate quickly in very little space.',
   trapdl: 'The easiest heavy lift to learn: big leg and back muscles with your arms simply hanging by your sides.',
   splitsquat: 'One leg at a time with the back foot raised: lots of leg work with little weight, and it evens out left and right.',
+  jumpsquat: 'Adds power and a burst of effort to the squat, so your heart works as hard as your legs.',
+  cossack: 'Strength and mobility in one: works each leg through a deep side-to-side range, good for hips and knees.',
+  pistol: 'Builds single-leg strength and balance with no weights, the bodyweight answer to heavy squats.',
+  slbridge: 'Each glute works on its own, which evens out the sides and supports your lower back.',
+  diamond: 'Puts more of the push on your triceps, building arm strength with no equipment.',
+  decline: 'Raising your feet puts more of your weight on your arms and shifts the work to the upper chest.',
+  pikepush: 'Trains the shoulders by pressing with your own body, the stepping stone to harder bodyweight presses.',
+  bardip: 'One of the best bodyweight moves for chest and triceps. You lift almost all your weight.',
+  invrow: 'The pulling partner to the push-up: upper back and arms, scaled by how upright you are.',
+  ytw: 'Wakes up the small muscles between your shoulder blades for better posture and healthier shoulders.',
+  hollow: 'The base position of calisthenics: a strong, braced middle that makes every other move steadier.',
+  hangknee: 'Strong lower abs and a stronger grip at the same time.',
+  lsit: 'Abs, arms and shoulders all working to hold you up. A short hold goes a long way.',
+  taps: 'Trains your core to stay still while your body moves, which carries over to everyday lifting and carrying.',
+  skaters: 'Gets your heart rate up with side-to-side movement, which also builds balance and knee control.',
+  bearcrawl: 'Works the whole body at once and gets you breathing hard, with no jumping.',
   inclinepush: 'A push-up you can scale with the height of the bench. Chest and arms without any lifting overhead.',
   pushplus: 'Trains the muscle that holds the shoulder blade flat on the ribs, which steadies the whole shoulder.',
   cablepress: 'Pushes straight forward one arm at a time, so a weaker side gets its own work and can’t hide.',
@@ -772,6 +999,27 @@ export const PLANS = [
     sessions: [
       { name: 'Legs and core', items: ['squat', 'lunge', 'stepup', 'deadbug', 'plank'] },
       { name: 'Upper body and cardio', items: ['pushup', 'dip', 'superman', 'jacks', 'sideplank'] },
+    ],
+  },
+  {
+    id: 'cali', name: 'Calisthenics basics', emoji: '🤸', days: 3, mins: 30, level: 'Beginner friendly', kit: 'none', focus: 'strength',
+    blurb: 'Bodyweight strength, the calisthenics way: push, pull, legs and core. All you need is a sturdy table for rows.',
+    why: 'Calisthenics builds real strength with your own body, and every move has an easier and a harder version, so it grows with you. Pushing and pulling in the same plan keeps your shoulders balanced.',
+    next: 'When the advanced versions feel easy, move to Calisthenics with a bar.',
+    sessions: [
+      { name: 'Session A', items: ['squat', 'pushup', 'invrow', 'hollow'] },
+      { name: 'Session B', items: ['cossack', 'dip', 'ytw', 'slbridge', 'taps'] },
+    ],
+  },
+  {
+    id: 'calibar', name: 'Calisthenics with a bar', emoji: '🧗', days: 3, mins: 40, level: 'Intermediate', kit: 'bar', focus: 'strength',
+    blurb: 'For a park or a pull-up bar: dips, pull-ups, rows, one-leg squats and a conditioning day. Three sessions that rotate.',
+    why: 'Bars let you pull and dip your whole bodyweight, the moves calisthenics is known for. Splitting push, pull and legs gives each a full session and time to recover.',
+    next: 'Work toward the advanced versions: full pull-ups, full dips and pistol squats.',
+    sessions: [
+      { name: 'Push and legs', items: ['decline', 'bardip', 'pikepush', 'pistol', 'lsit'] },
+      { name: 'Pull and core', items: ['pullup', 'invrow', 'scappull', 'hangknee', 'hollow'] },
+      { name: 'Legs and conditioning', items: ['jumpsquat', 'cossack', 'slbridge', 'bearcrawl', 'skaters'] },
     ],
   },
   {
@@ -845,13 +1093,14 @@ export const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 export const TRAIN_DAYS = { 2: ['Mon', 'Thu'], 3: ['Mon', 'Wed', 'Fri'], 4: ['Mon', 'Tue', 'Thu', 'Fri'], 5: ['Mon', 'Tue', 'Wed', 'Fri', 'Sat'] }
 
 // The plan that fits what you have, how often you can train and what you're after.
-// prefs: { kit: 'none' | 'dumbbells', days: 2..5, focus: 'fatloss' | 'strength' | 'core' | 'time' }
+// prefs: { kit: 'none' | 'dumbbells' | 'bar', days: 2..5, focus: 'fatloss' | 'strength' | 'core' | 'time' }
 export function recommendPlan(prefs, level, goalMode) {
   const kit = prefs?.kit ?? 'none', days = +prefs?.days || 3
   const focus = prefs?.focus ?? (goalMode === 'maintain' ? 'strength' : 'fatloss')
   let id, reason
   if (focus === 'core') { id = 'core'; reason = 'You chose core and posture, and it needs no equipment.' }
   else if (focus === 'time') { id = 'burn'; reason = 'You’re short on time: this is the shortest session here, and it needs no equipment.' }
+  else if (kit === 'bar') { id = level === 'beginner' ? 'cali' : 'calibar'; reason = level === 'beginner' ? 'You have a bar, and you’re starting out: learn the calisthenics basics first, with rows under a table or low bar.' : `You have a bar and ${days} days a week: push, pull and legs, calisthenics style.` }
   else if (level === 'beginner' && kit === 'none') { id = 'start'; reason = 'You’re starting out with no equipment, so learn the basic moves first.' }
   else if (kit === 'dumbbells') {
     if (days >= 4 && level !== 'beginner') { id = 'dumbbell'; reason = `You have dumbbells and ${days} days a week, enough to split upper and lower body.` }
@@ -956,6 +1205,11 @@ const EX_WORDS = {
   stepup: 'step ups stairs legs', calf: 'calves raises ankles', wallsit: 'wall squat hold legs', sumo: 'wide squat inner thigh dumbbell', dip: 'dips triceps chair bench arms',
   triceps: 'tricep extension arms dumbbell', lateral: 'side raise shoulders dumbbell', bentrow: 'row back dumbbell', superman: 'back extension lower back', pullup: 'pull ups chin up bar back',
   crunch: 'crunches abs sit ups', sideplank: 'obliques core abs', legraise: 'leg raises lower abs', birddog: 'core back balance', climbers: 'mountain climber cardio core', highknees: 'running on the spot cardio',
+  jumpsquat: 'jumping squats plyometric legs cardio calisthenics', cossack: 'side squat lateral mobility legs calisthenics', pistol: 'one leg single leg squat calisthenics',
+  slbridge: 'glute bridge one leg hip thrust bum', diamond: 'close grip push up triceps calisthenics', decline: 'push up feet raised elevated calisthenics',
+  pikepush: 'shoulder push up handstand calisthenics', bardip: 'dips parallel bars triceps chest calisthenics park', invrow: 'australian row table row back calisthenics',
+  ytw: 'y t w posture rear delts upper back floor', hollow: 'hollow body hold abs core calisthenics gymnastics', hangknee: 'hanging leg raise abs bar calisthenics',
+  lsit: 'l sit tuck parallettes core calisthenics', taps: 'shoulder tap plank core anti rotation', skaters: 'skater hops lateral jumps cardio', bearcrawl: 'crawl animal flow cardio core',
   trapdl: 'hex bar deadlift legs back gym', splitsquat: 'bulgarian lunge rear foot elevated legs', inclinepush: 'push ups press up chest bench', pushplus: 'serratus shoulder blade winging scapula',
   cablepress: 'cable chest press one arm single gym', chestrow: 'incline row back dumbbell seal row', cablerow: 'cable row back one arm single gym', pulldown: 'lat pull down back machine gym',
   scappull: 'scap pull ups scapula hang bar shoulder', suitcase: 'one arm carry walk grip core', farmer: 'farmers walk carry grip', extrot: 'external rotation rotator cuff band shoulder',
