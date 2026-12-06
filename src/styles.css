@@ -1558,9 +1558,11 @@ button.ms:active { transform: scale(0.96); }
 .wss-top .pos small { font-size: 12px; font-weight: 700; color: var(--muted); }
 .wss-add { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .wss-add .chip { display: grid; place-items: center; min-width: 0; min-height: 40px; padding: 0; box-shadow: none; background: var(--soft); color: var(--accent); font-size: 14px; font-weight: 850; }
+.wss-label { margin: 4px 0 -4px; font-size: 13px; font-weight: 750; color: var(--muted); }
 .wss-type { display: flex; gap: 8px; align-items: center; }
-.wss-type input { flex: 1; min-width: 0; margin: 0 !important; max-width: none !important; }
-.wss-type .btn-primary { width: auto; margin: 0; padding: 0 16px; min-height: 44px; }
+.wss-type input { flex: 1; min-width: 0; margin: 0 !important; max-width: none !important; min-height: 48px; padding: 0 14px; border: 0; border-radius: 14px; background: var(--soft); color: var(--ink); font: inherit; font-size: 18px; font-weight: 800; }
+.wss-type input::placeholder { color: var(--muted); font-weight: 650; }
+.wss-type .btn-primary { width: auto; margin: 0; padding: 0 20px; min-height: 48px; }
 .wss-link { margin: 0; width: auto; justify-self: start; padding: 2px 0; font-size: 14px; }
 .act-steps-add { margin: 8px 0 4px; grid-template-columns: repeat(4, minmax(0, 1fr)) ; }
 .act-steps-add small { grid-column: 1 / -1; font-size: 12px; color: var(--muted); font-weight: 650; }

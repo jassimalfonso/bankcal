@@ -252,7 +252,6 @@ export default function WorkoutSheet({ profile, mine = [], theirs = [], logged =
 // Steps: add a walk with one tap, or type the total from a phone or watch
 export const STEP_ADDS = [500, 1000, 2500, 5000]
 function StepsCard({ steps, at, weight, onSteps }) {
-  const [typing, setTyping] = useState(false)
   const [v, setV] = useState('')
   const n = Math.max(0, Math.round(+v || 0))
   const kcal = Math.round(earned({ steps }, weight).steps)
@@ -261,19 +260,18 @@ function StepsCard({ steps, at, weight, onSteps }) {
     <div className="card ws-steps">
       <div className="wss-top">
         <span className="w-emoji small">👣</span>
-        <span className="ex-main"><b>{fmt(steps)} steps today</b><small>{synced ? `Synced from iPhone at ${synced}` : 'Tap to add a walk, or type your total'}</small></span>
+        <span className="ex-main"><b>{fmt(steps)} steps today</b><small>{synced ? `Synced from iPhone at ${synced}` : 'Add a walk with one tap'}</small></span>
         {kcal > 0 && <span className="pos">+{fmt(kcal)}<small>kcal</small></span>}
       </div>
       <div className="wss-add" role="group" aria-label="Add steps">
         {STEP_ADDS.map((a) => <button key={a} className="chip" onClick={() => onSteps(steps + a, { added: a })}>+{fmt(a)}</button>)}
       </div>
-      {typing ? (
-        <div className="wss-type">
-          <input type="number" inputMode="numeric" min="0" autoFocus value={v} placeholder={String(steps || 0)} aria-label="Total steps today"
-            onChange={(e) => setV(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && v !== '') onSteps(n) }} />
-          <button className="btn-primary" disabled={v === '' || n === steps} onClick={() => onSteps(n)}>Save total</button>
-        </div>
-      ) : <button className="link-btn wss-link" onClick={() => setTyping(true)}>Type your total from your phone or watch</button>}
+      <label className="wss-label" htmlFor="wss-total">Or type today’s total from your phone or watch</label>
+      <div className="wss-type">
+        <input id="wss-total" type="number" inputMode="numeric" min="0" value={v} placeholder={steps ? fmt(steps) : 'e.g. 8,000'}
+          onChange={(e) => setV(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && v !== '') onSteps(n) }} />
+        <button className="btn-primary" disabled={v === '' || n === steps} onClick={() => onSteps(n)}>Save</button>
+      </div>
     </div>
   )
 }
