@@ -80,6 +80,10 @@ export default function WorkoutSheet({ profile, mine = [], theirs = [], logged =
     }
     onSave(w)
   }
+  // logged today: off the Yours and partner lists until tomorrow (still findable by search)
+  const doneNames = new Set(logged.map((w) => String(w.label ?? w.item?.name ?? '').toLowerCase()).filter(Boolean))
+  const isDone = (m) => m.done || doneNames.has(String(m.item.name ?? '').toLowerCase())
+  const mineLeft = mine.filter((m) => !isDone(m)), theirsLeft = theirs.filter((m) => !isDone(m))
   const ownW = it ? routineWorkout(it) : null
   const ownKcal = ownW ? workoutKcal(ownW, profile.weight) : 0
   const drag = useSheetDrag(onClose)
@@ -189,30 +193,31 @@ export default function WorkoutSheet({ profile, mine = [], theirs = [], logged =
                   const def = WORKOUTS.find((x) => x.id === w.type)
                   return <li key={w.id ?? i}><span>{w.item?.emoji ?? def?.emoji ?? '💪'} {w.label ?? def?.label ?? 'Workout'} <small>{describeWorkout(w)}</small></span><b>+{fmt(kc(w))}</b></li>
                 })}</ul>
-                <small>Did more? Tap it below to log it again. To change or remove one, use Deposits on Today.</small>
+                <small>Did more? Search for it above to log it again. To change or remove one, use Deposits on Today.</small>
               </div>
             )
           })()}
-          <h3 className="ex-h">Yours <small>Tap to log</small></h3>
+          <h3 className="ex-h">Yours <small>{mineLeft.length ? 'Tap to log' : ''}</small></h3>
+          {mine.length > 0 && mineLeft.length === 0 && <p className="ws-empty">All your saved workouts are logged today 🎉 They’ll be back here tomorrow.</p>}
           {mine.length === 0 && <p className="ws-empty">Nothing saved yet. Search an exercise above, and tick <b>Save to My routine</b> when you deposit it. It’ll wait here for next time.</p>}
-          {mine.length > 0 && (
+          {mineLeft.length > 0 && (
             <>
               <div className="card mine-list">
-                {mine.map((m) => (
+                {mineLeft.map((m) => (
                   <button key={m.key} className="mine-row" onClick={() => pickOwn(m)}>
                     <span className="w-emoji small">{m.item.emoji}</span>
-                    <span className="ex-main"><b>{m.item.name}{m.done && <i className="sg-today">✓ today</i>}</b><small>{m.dose}</small></span>
+                    <span className="ex-main"><b>{m.item.name}</b><small>{m.dose}</small></span>
                     <span className="pos">+{fmt(workoutKcal(routineWorkout(m.item), profile.weight))}<small>kcal</small></span>
                   </button>
                 ))}
               </div>
             </>
           )}
-          {theirs.length > 0 && (
+          {theirsLeft.length > 0 && (
             <>
-              <h3 className="ex-h">🤝 Saved by {theirs[0].from} <small>Tap one to log it for you</small></h3>
+              <h3 className="ex-h">🤝 Saved by {theirsLeft[0].from} <small>Tap one to log it for you</small></h3>
               <div className="card mine-list">
-                {theirs.map((m) => (
+                {theirsLeft.map((m) => (
                   <button key={m.key} className="mine-row" onClick={() => pickOwn(m)}>
                     <span className="w-emoji small">{m.item.emoji}</span>
                     <span className="ex-main"><b>{m.item.name}</b><small>{m.dose}</small></span>
