@@ -253,25 +253,36 @@ export default function WorkoutSheet({ profile, mine = [], theirs = [], logged =
 export const STEP_ADDS = [500, 1000, 2500, 5000]
 function StepsCard({ steps, at, weight, onSteps }) {
   const [v, setV] = useState('')
+  const [mode, setMode] = useState('add') // add steps on top, or set the day's total
   const n = Math.max(0, Math.round(+v || 0))
   const kcal = Math.round(earned({ steps }, weight).steps)
+  const ok = v !== '' && (mode === 'add' ? n > 0 : n !== steps)
+  const save = () => {
+    if (!ok) return
+    if (mode === 'add') { onSteps(steps + n, { added: n }); setV('') } // stays open for more
+    else onSteps(n)
+  }
   const synced = at ? new Date(at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : null
   return (
     <div className="card ws-steps">
       <div className="wss-top">
         <span className="w-emoji small">👣</span>
-        <span className="ex-main"><b>{fmt(steps)} steps today</b><small>{synced ? `Synced from iPhone at ${synced}` : 'Add a walk with one tap'}</small></span>
+        <span className="ex-main"><b>{fmt(steps)} steps today</b><small>{synced ? `Synced from iPhone at ${synced}` : 'Tap to add a walk, or type below'}</small></span>
         {kcal > 0 && <span className="pos">+{fmt(kcal)}<small>kcal</small></span>}
       </div>
       <div className="wss-add" role="group" aria-label="Add steps">
         {STEP_ADDS.map((a) => <button key={a} className="chip" onClick={() => onSteps(steps + a, { added: a })}>+{fmt(a)}</button>)}
       </div>
-      <label className="wss-label" htmlFor="wss-total">Or type today’s total from your phone or watch</label>
-      <div className="wss-type">
-        <input id="wss-total" type="number" inputMode="numeric" min="0" value={v} placeholder={steps ? fmt(steps) : 'e.g. 8,000'}
-          onChange={(e) => setV(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && v !== '') onSteps(n) }} />
-        <button className="btn-primary" disabled={v === '' || n === steps} onClick={() => onSteps(n)}>Save</button>
+      <div className="seg wss-mode" role="radiogroup" aria-label="What to type">
+        {[['add', 'Add steps'], ['set', 'Set today’s total']].map(([k, l]) => <button key={k} role="radio" aria-checked={mode === k} className={mode === k ? 'on' : ''} onClick={() => { setMode(k); setV('') }}>{l}</button>)}
       </div>
+      <div className="wss-type">
+        <input id="wss-total" type="number" inputMode="numeric" min="0" value={v} aria-label={mode === 'add' ? 'Steps to add' : 'Total steps today'}
+          placeholder={mode === 'add' ? 'e.g. 3,200' : steps ? fmt(steps) : 'e.g. 8,000'}
+          onChange={(e) => setV(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') save() }} />
+        <button className="btn-primary" disabled={!ok} onClick={save}>{mode === 'add' ? 'Add' : 'Save'}</button>
+      </div>
+      {mode === 'add' && n > 0 && <p className="wss-then">{fmt(steps)} + {fmt(n)} = <b>{fmt(steps + n)} steps</b></p>}
     </div>
   )
 }
