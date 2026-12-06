@@ -136,7 +136,7 @@ export default function Activity({ profile, dayLog, earn, today, setDay, updateP
       </>}
       {editing && <EditWorkout w={editing} profile={profile} onClose={() => setEditing(null)} onSave={(next) => updateWorkout(editing, next)}
         onRemove={() => { const before = workouts; removeWorkout(editing.id); setEditing(null); receipt?.({ kind: 'edit', what: `${editing.label ?? 'Workout'} removed`, kcal: 0, undo: () => setDay(today, { workouts: before }) }) }} />}
-      {adding && <WorkoutSheet profile={profile} mine={mine} theirs={partnerWorkouts(partner, myWorkouts(profile))} start={adding === true ? null : adding} onClose={() => setAdding(false)} onSave={saveWorkout} onKeep={(item) => updateProfile({ routine: [...(profile.routine ?? []), item] })} />}
+      {adding && <WorkoutSheet profile={profile} logged={workouts} mine={mine} theirs={partnerWorkouts(partner, myWorkouts(profile))} start={adding === true ? null : adding} onClose={() => setAdding(false)} onSave={saveWorkout} onKeep={(item) => updateProfile({ routine: [...(profile.routine ?? []), item] })} />}
     </>
   )
 }

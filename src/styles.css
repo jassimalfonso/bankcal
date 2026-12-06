@@ -1326,7 +1326,13 @@ body:has(.app)::after, body[data-bg]:not([data-bg='plain']):has(.app)::after { b
 .mine-row .ex-main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 .mine-row .ex-main small { color: var(--muted); font-size: 14px; }
 .mine-row > .pos { font-weight: 800; font-variant-numeric: tabular-nums; }
-.mine-row.done { opacity: .6; }
+.mine-row .ex-main b { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.mine-row > .pos { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.1; }
+.mine-row > .pos small { font-size: 12px; font-weight: 700; color: var(--muted); }
+.ex-h small { margin-left: 6px; font-size: 13px; font-weight: 650; color: var(--muted); }
+.ws-logged { margin: 16px 0 0; }
+.ws-logged li span { min-width: 0; }
+.ws-logged li span small { display: block; font-size: 12px; }
 .own-adjust { padding: 6px 16px; }
 .quick-ws { display: flex; gap: 8px; overflow-x: auto; padding: 12px 16px 2px; scrollbar-width: none; }
 .quick-ws::-webkit-scrollbar { display: none; }
@@ -2650,3 +2656,4 @@ input, textarea, [contenteditable] { -webkit-user-select: text; user-select: tex
 .pick-row .pick-mark { flex: none; width: 36px; height: 36px; border-radius: 99px; display: grid; place-items: center; background: var(--soft); color: var(--accent); font-weight: 850; }
 .pick-row.on .pick-mark { background: var(--accent); color: #fff; }
 .pick-done { position: sticky; bottom: calc(var(--safe-b) + 4px); width: 100%; margin-top: 12px; }
+.mine-row .sg-today { font-style: normal; }

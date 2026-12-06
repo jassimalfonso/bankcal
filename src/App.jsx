@@ -404,7 +404,7 @@ function Bank({ user }) {
       </button>
       {working && (
         <ErrorBoundary onError={() => { setWorking(false); notify('That screen hit a problem and was closed. Please try again.') }}>
-        <WorkoutSheet profile={profile} start={working?.start ?? null} mine={myWorkouts(profile, dayLog.workouts ?? [])} theirs={partnerWorkouts(partner, myWorkouts(profile))} onClose={() => setWorking(false)}
+        <WorkoutSheet profile={profile} start={working?.start ?? null} logged={dayLog.workouts ?? []} mine={myWorkouts(profile, dayLog.workouts ?? [])} theirs={partnerWorkouts(partner, myWorkouts(profile))} onClose={() => setWorking(false)}
           steps={dayLog.steps} onSteps={(v) => {
             const goal = +profile.stepsGoal || 8000
             store.setDay(today, { steps: v })

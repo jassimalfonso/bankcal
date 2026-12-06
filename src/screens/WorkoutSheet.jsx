@@ -2,7 +2,7 @@ import { createPortal } from 'react-dom'
 import { Children, cloneElement, isValidElement, useEffect, useState } from 'react'
 import { askFood, cleanExercises } from '../ai'
 import { exSeen, keepEx } from '../exLookups'
-import { WORKOUTS, earned, fmt, workoutKcal, workoutMinutes } from '../calc'
+import { WORKOUTS, describeWorkout, earned, fmt, workoutKcal, workoutMinutes } from '../calc'
 import { IconClose } from '../icons'
 import { useEscape, useSheetDrag } from '../motion'
 import { doseOf, exerciseIndex, routineWorkout, searchExercises } from '../training'
@@ -13,7 +13,7 @@ import Move, { WatchHow, hasMove } from '../Moves'
 
 // Pick an exercise, enter amounts, see the calories it earns, deposit.
 // `mine` = your routine and your own exercises, shown first since they're what you usually do.
-export default function WorkoutSheet({ profile, mine = [], theirs = [], start = null, onClose, onSave, onKeep, steps, onSteps }) {
+export default function WorkoutSheet({ profile, mine = [], theirs = [], logged = [], start = null, onClose, onSave, onKeep, steps, onSteps }) {
   const [stepsIn, setStepsIn] = useState(steps ? String(steps) : '')
   const stepsN = Math.max(0, Math.round(+stepsIn || 0))
   const stepsKcal = Math.round(earned({ steps: stepsN }, profile.weight).steps)
@@ -179,16 +179,30 @@ export default function WorkoutSheet({ profile, mine = [], theirs = [], start = 
               </button>
             </div>
           )}
-          <h3 className="ex-h">Yours</h3>
+          {logged.length > 0 && (() => {
+            const kc = (w) => Math.round(w.kcal ?? workoutKcal(w, profile.weight))
+            const total = logged.reduce((a, w) => a + kc(w), 0)
+            return (
+              <div className="already ws-logged" aria-label="Logged today">
+                <b>✓ Logged today · +{fmt(total)} kcal</b>
+                <ul>{logged.map((w, i) => {
+                  const def = WORKOUTS.find((x) => x.id === w.type)
+                  return <li key={w.id ?? i}><span>{w.item?.emoji ?? def?.emoji ?? '💪'} {w.label ?? def?.label ?? 'Workout'} <small>{describeWorkout(w)}</small></span><b>+{fmt(kc(w))}</b></li>
+                })}</ul>
+                <small>Did more? Tap it below to log it again. To change or remove one, use Deposits on Today.</small>
+              </div>
+            )
+          })()}
+          <h3 className="ex-h">Yours <small>Tap to log</small></h3>
           {mine.length === 0 && <p className="ws-empty">Nothing saved yet. Search an exercise above, and tick <b>Save to My routine</b> when you deposit it. It’ll wait here for next time.</p>}
           {mine.length > 0 && (
             <>
               <div className="card mine-list">
                 {mine.map((m) => (
-                  <button key={m.key} className={`mine-row ${m.done ? 'done' : ''}`} onClick={() => pickOwn(m)}>
+                  <button key={m.key} className="mine-row" onClick={() => pickOwn(m)}>
                     <span className="w-emoji small">{m.item.emoji}</span>
-                    <span className="ex-main"><b>{m.item.name}</b><small>{m.done ? 'Done today ✓' : m.dose}</small></span>
-                    <span className="pos">+{fmt(workoutKcal(routineWorkout(m.item), profile.weight))}</span>
+                    <span className="ex-main"><b>{m.item.name}{m.done && <i className="sg-today">✓ today</i>}</b><small>{m.dose}</small></span>
+                    <span className="pos">+{fmt(workoutKcal(routineWorkout(m.item), profile.weight))}<small>kcal</small></span>
                   </button>
                 ))}
               </div>
@@ -196,13 +210,13 @@ export default function WorkoutSheet({ profile, mine = [], theirs = [], start = 
           )}
           {theirs.length > 0 && (
             <>
-              <h3 className="ex-h">🤝 {theirs[0].from}’s workouts</h3>
+              <h3 className="ex-h">🤝 Saved by {theirs[0].from} <small>Tap one to log it for you</small></h3>
               <div className="card mine-list">
                 {theirs.map((m) => (
                   <button key={m.key} className="mine-row" onClick={() => pickOwn(m)}>
                     <span className="w-emoji small">{m.item.emoji}</span>
                     <span className="ex-main"><b>{m.item.name}</b><small>{m.dose}</small></span>
-                    <span className="pos">+{fmt(workoutKcal(routineWorkout(m.item), profile.weight))}</span>
+                    <span className="pos">+{fmt(workoutKcal(routineWorkout(m.item), profile.weight))}<small>kcal</small></span>
                   </button>
                 ))}
               </div>
