@@ -155,28 +155,30 @@ export function useSideFit(sideRef, panelRef, key) {
   useEffect(() => {
     const side = sideRef.current, panel = panelRef?.current ?? null
     if (!side || typeof ResizeObserver === 'undefined') return
-    let k = 1
-    const zoom = (v) => { k = v; if (panel) panel.style.zoom = v === 1 ? '' : String(Math.round(v * 1000) / 1000) }
+    const set = (v) => { if (panel) panel.style.zoom = v === 1 ? '' : String(v) }
+    // Always measured at full size first, in the same frame (nothing is drawn in between), so the
+    // answer never depends on the zoom it had. Zoom changes how text wraps, so measuring a shrunk
+    // panel and scaling up guessed wrong, and the panel flipped between two sizes every second.
     const fit = () => {
       const cs = getComputedStyle(side)
-      if (cs.display === 'contents') { zoom(1); delete side.dataset.loose; return } // phones: no side column
+      if (cs.display === 'contents') { set(1); delete side.dataset.loose; return } // phones: no side column
       const room = (window.visualViewport?.height ?? window.innerHeight) - (parseFloat(cs.top) || 14) - 134 // the tab bar and the space kept clear under the page
+      set(1)
       const total = side.getBoundingClientRect().height
-      const shown = panel ? panel.getBoundingClientRect().height : 0
-      const natural = shown / k
-      const need = total - shown + natural
+      const natural = panel ? panel.getBoundingClientRect().height : 0
       let next = 1, loose = false
-      if (need > room + 1) {
-        next = panel && natural > 0 ? (room - (total - shown)) / natural : 0
+      if (total > room + 1) {
+        next = panel && natural > 0 ? (room - (total - natural)) / natural : 0
         if (next < 0.72) { next = 1; loose = true }
+        else next = Math.floor(next * 50) / 50 // 2% steps, rounded down so it always fits
       }
       if (loose) side.dataset.loose = '1'; else delete side.dataset.loose
-      if (Math.abs(next - k) >= 0.01) zoom(next > 0.99 ? 1 : next)
+      set(next)
     }
     const ro = new ResizeObserver(fit)
     ro.observe(side); if (panel) ro.observe(panel)
     window.addEventListener('resize', fit)
     fit()
-    return () => { ro.disconnect(); window.removeEventListener('resize', fit); if (panel) panel.style.zoom = ''; delete side.dataset.loose }
+    return () => { ro.disconnect(); window.removeEventListener('resize', fit); set(1); delete side.dataset.loose }
   }, [sideRef, panelRef, key])
 }
