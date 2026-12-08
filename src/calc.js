@@ -189,6 +189,7 @@ export const WORKOUTS = [
   { id: 'custom', label: 'Exercise', emoji: '✅', kind: 'min', met: 3.5 },
   { id: 'strength', label: 'Strength training', emoji: '🏋️', kind: 'min', met: 3.5 },
   { id: 'circuit', label: 'Circuit training', emoji: '⚡', kind: 'min', met: 4.3 },
+  { id: 'mobility', label: 'Mobility', emoji: '🌊', kind: 'min', met: 2.8 }, // Compendium: stretching, light calisthenics
   { id: 'bridge', label: 'Glute bridges', emoji: '🍑', kind: 'reps', met: 3.8, secPerRep: 3 },
   { id: 'lunges', label: 'Lunges', emoji: '🚶', kind: 'reps', met: 3.8, secPerRep: 3 },
   { id: 'burpees', label: 'Burpees', emoji: '🔥', kind: 'reps', met: 8.0, secPerRep: 5 },

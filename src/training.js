@@ -14,6 +14,7 @@ export const LEVELS = [
 export const GROUPS = [
   { id: 'all', label: 'All' }, { id: 'legs', label: 'Legs' }, { id: 'push', label: 'Push' },
   { id: 'pull', label: 'Pull' }, { id: 'core', label: 'Core' }, { id: 'cardio', label: 'Cardio' },
+  { id: 'mobility', label: 'Mobility' },
 ]
 
 // log: how it's saved in Deposits ({ type } from calc WORKOUTS; weighted ones use 'dumbbells' with kg)
@@ -892,10 +893,137 @@ export const EXERCISES = [
     mistakes: ['Hips shooting up high', 'Big steps that rock the body', 'Holding your breath'],
     breathing: 'Keep breathing steadily.',
   },
+  // ───── Mobility: loosen up and get moving ─────
+  {
+    id: 'lymphhops', name: 'Lymphatic hops', emoji: '🐇', group: 'mobility', muscles: 'Calves, ankles, whole body', equipment: 'None',
+    log: { type: 'mobility', sec: true },
+    levels: {
+      beginner: { variant: 'Heel bounces, toes stay down', sets: 1, reps: '30 s', rest: '10 s' },
+      intermediate: { variant: 'Small, light hops', sets: 1, reps: '45 s', rest: '10 s' },
+      advanced: { variant: 'Light hops, a little faster', sets: 2, reps: '60 s', rest: '10 s' },
+    },
+    steps: ['Stand tall, feet hip-width apart, arms loose.', 'Bounce gently on the balls of your feet.', 'Let your whole body jiggle and shake loose as you bounce.', 'Keep the hops tiny, a few centimetres at most.'],
+    cues: ['Soft knees', 'Shoulders and arms relaxed', 'Quiet, light landings'],
+    mistakes: ['Big, heavy jumps', 'Stiff, locked knees'],
+    breathing: 'Breathe easily and let it out as you bounce.',
+  },
+  {
+    id: 'bodywave', name: 'Body waves', emoji: '🌊', group: 'mobility', muscles: 'Spine, chest, hips', equipment: 'None',
+    log: { type: 'mobility', sec: true },
+    levels: {
+      beginner: { variant: 'Small waves, hand on a wall', sets: 1, reps: '30 s', rest: '10 s' },
+      intermediate: { variant: 'Smooth waves', sets: 1, reps: '45 s', rest: '10 s' },
+      advanced: { variant: 'Bigger, slower waves', sets: 2, reps: '45 s', rest: '10 s' },
+    },
+    steps: ['Stand with feet hip-width apart, knees soft.', 'Push your chest forward, then roll the movement down to your belly.', 'Let it travel to your hips, pushing them forward as the chest goes back.', 'Keep rolling, like a wave moving down your body.'],
+    cues: ['Move one part at a time, top to bottom', 'Small and smooth beats big', 'Knees stay soft'],
+    mistakes: ['Only bending at the lower back', 'Going big before it feels smooth'],
+    breathing: 'Breathe in as the chest opens, out as the hips roll through.',
+  },
+  {
+    id: 'trunktwist', name: 'Trunk twists', emoji: '🔄', group: 'mobility', muscles: 'Spine, waist, shoulders', equipment: 'None',
+    log: { type: 'mobility', sec: true },
+    levels: {
+      beginner: { variant: 'Slow, small turns', sets: 1, reps: '30 s', rest: '10 s' },
+      intermediate: { variant: 'Loose, swinging turns', sets: 1, reps: '45 s', rest: '10 s' },
+      advanced: { variant: 'Fuller turns, pivot the back heel', sets: 2, reps: '45 s', rest: '10 s' },
+    },
+    steps: ['Stand with feet a little wider than your hips.', 'Turn your upper body to one side, letting your arms swing loose.', 'Let your arms wrap around your body and tap your sides.', 'Swing back the other way and keep a steady rhythm.'],
+    cues: ['Arms floppy, like a rag doll', 'Turn from the middle, hips follow a little', 'Knees soft'],
+    mistakes: ['Yanking into the turn', 'Stiff arms'],
+    breathing: 'Breathe out on each turn.',
+  },
+  {
+    id: 'armwave', name: 'Arm waves', emoji: '👋', group: 'mobility', muscles: 'Shoulders, arms, wrists', equipment: 'None',
+    log: { type: 'mobility', sec: true },
+    levels: {
+      beginner: { variant: 'Waves below shoulder height', sets: 1, reps: '30 s', rest: '10 s' },
+      intermediate: { variant: 'Waves at shoulder height', sets: 1, reps: '45 s', rest: '10 s' },
+      advanced: { variant: 'Bigger waves, as high as feels easy', sets: 2, reps: '45 s', rest: '10 s' },
+    },
+    steps: ['Stand tall and lift your arms out to the sides.', 'Let a wave roll from your shoulder, to your elbow, to your wrist and fingers.', 'Send the wave back in towards your body.', 'Keep both arms flowing at an easy height.'],
+    cues: ['Wrists and fingers soft', 'Shoulders down, away from your ears', 'Any height that feels easy is fine'],
+    mistakes: ['Shrugging the shoulders up', 'Forcing the arms higher than is comfortable'],
+    breathing: 'Slow, easy breaths.',
+  },
+  {
+    id: 'deadarms', name: 'Dead arms', emoji: '🫳', group: 'mobility', muscles: 'Shoulders, arms, upper back', equipment: 'None',
+    log: { type: 'mobility', sec: true },
+    levels: {
+      beginner: { variant: 'Gentle shoulder rolls and shakes', sets: 1, reps: '30 s', rest: '10 s' },
+      intermediate: { variant: 'Bounce and let the arms flop', sets: 1, reps: '45 s', rest: '10 s' },
+      advanced: { variant: 'Bounce, shake and swing', sets: 2, reps: '45 s', rest: '10 s' },
+    },
+    steps: ['Stand with soft knees and let your arms hang completely loose.', 'Bounce gently through your knees.', 'Let your arms flop and swing on their own, like they’re dead weight.', 'Roll and shake the shoulders now and then.'],
+    cues: ['Don’t hold your arms at all', 'Let the bounce do the moving', 'Relax your face and jaw'],
+    mistakes: ['Moving the arms on purpose', 'Tense shoulders'],
+    breathing: 'Let a long breath out and keep it relaxed.',
+  },
+  {
+    id: 'golfswing', name: 'Golf swings', emoji: '🏌️', group: 'mobility', muscles: 'Waist, hips, shoulders', equipment: 'None',
+    log: { type: 'mobility', sec: true },
+    levels: {
+      beginner: { variant: 'Small swings, hips stay still', sets: 1, reps: '30 s', rest: '10 s' },
+      intermediate: { variant: 'Full swings side to side', sets: 1, reps: '45 s', rest: '10 s' },
+      advanced: { variant: 'Fuller swings, pivot the back foot', sets: 2, reps: '45 s', rest: '10 s' },
+    },
+    steps: ['Stand with feet wider than your hips, hands clasped together in front.', 'Swing your hands down and across to one side, turning your body.', 'Swing through to the other side, like a slow golf swing.', 'Let your back heel lift and pivot as you turn.'],
+    cues: ['Turn your hips and chest together', 'Hands go only as high as feels easy', 'Smooth and loose'],
+    mistakes: ['Swinging with the arms only', 'Twisting the knees'],
+    breathing: 'Breathe out as you swing through.',
+  },
+  {
+    id: 'march', name: 'Marches', emoji: '🥁', group: 'mobility', muscles: 'Hips, legs, heart and lungs', equipment: 'None',
+    log: { type: 'mobility', sec: true },
+    levels: {
+      beginner: { variant: 'Slow march, knees low', sets: 1, reps: '30 s', rest: '10 s' },
+      intermediate: { variant: 'March, knees to hip height', sets: 1, reps: '45 s', rest: '10 s' },
+      advanced: { variant: 'Brisk march, big arm swings', sets: 2, reps: '60 s', rest: '10 s' },
+    },
+    steps: ['Stand tall.', 'Lift one knee, then the other, marching on the spot.', 'Swing the opposite arm with each knee.', 'Keep a steady, comfortable pace.'],
+    cues: ['Tall posture', 'Land softly', 'Opposite arm, opposite knee'],
+    mistakes: ['Leaning back', 'Stomping'],
+    breathing: 'Steady breathing in time with your steps.',
+  },
+  {
+    id: 'balletsquat', name: 'Ballet squats', emoji: '🩰', group: 'mobility', muscles: 'Inner thighs, glutes, hips', equipment: 'None',
+    log: { type: 'mobility', sec: true },
+    levels: {
+      beginner: { variant: 'Shallow squats, hand on a chair', sets: 1, reps: '30 s', rest: '10 s' },
+      intermediate: { variant: 'Squats to a comfortable depth', sets: 1, reps: '45 s', rest: '10 s' },
+      advanced: { variant: 'Deep, slow squats with a rise onto the toes', sets: 2, reps: '45 s', rest: '10 s' },
+    },
+    steps: ['Stand with feet wide, toes turned out.', 'Keep your back straight and lower your hips straight down.', 'Let your knees open out over your toes.', 'Press back up and squeeze your glutes at the top.'],
+    cues: ['Knees follow the toes', 'Chest up, back straight', 'Go only as low as feels good'],
+    mistakes: ['Knees caving in', 'Leaning forward'],
+    breathing: 'Breathe in going down, out coming up.',
+  },
+  {
+    id: 'horsestance', name: 'Horseback stance', emoji: '🐎', group: 'mobility', muscles: 'Thighs, glutes, hips, core', equipment: 'None',
+    log: { type: 'mobility', sec: true },
+    levels: {
+      beginner: { variant: 'High stance, shorter hold', sets: 1, reps: '20 s', rest: '15 s' },
+      intermediate: { variant: 'Half-squat hold', sets: 1, reps: '30–45 s', rest: '15 s' },
+      advanced: { variant: 'Low hold', sets: 2, reps: '45–60 s', rest: '15 s' },
+    },
+    steps: ['Stand with feet about twice shoulder-width apart, toes forward or slightly out.', 'Sink into a half squat, like sitting on a horse.', 'Keep your back straight and your hands together in front of your chest.', 'Hold still and breathe.'],
+    cues: ['Knees pushed out over the toes', 'Tall spine, tailbone down', 'Relax your shoulders'],
+    mistakes: ['Knees caving in', 'Leaning forward', 'Holding your breath'],
+    breathing: 'Slow, deep breaths through the hold.',
+  },
 ]
 
 // How each exercise helps, in plain words
 const WHY = {
+  lymphhops: 'Gentle bouncing that wakes the whole body up and gets the blood moving, with very little impact.',
+  bodywave: 'Moves your spine one section at a time, which loosens a stiff back and chest.',
+  trunktwist: 'Loosens the spine and waist, and the arm swings relax tight shoulders.',
+  armwave: 'Moves every joint of the arm gently, from shoulder to fingertips.',
+  deadarms: 'Shakes out tension in the shoulders and arms, the opposite of tensing up.',
+  golfswing: 'Turns the hips and spine together, which keeps you easy to twist and reach.',
+  march: 'Warms up the hips and legs and gently raises your heart rate.',
+  balletsquat: 'Works the inner thighs and glutes and opens the hips.',
+  horsestance: 'A martial-arts hold that builds leg strength and steadiness without moving.',
   squat: 'Builds the legs and glutes you use to stand, climb and carry. Big muscles, so it burns more than most moves.',
   goblet: 'A squat with load: stronger legs and core, and it teaches you to stay upright.',
   lunge: 'Works one leg at a time, which evens out strength and improves balance.',
@@ -1023,6 +1151,15 @@ export const PLANS = [
     ],
   },
   {
+    id: 'flow', name: 'Morning loosen-up', emoji: '🌊', days: 5, mins: 10, level: 'All levels', kit: 'none', focus: 'mobility', mobility: true,
+    blurb: 'Nine gentle moves, about 10 minutes: bounce, wave, twist and squat. Good on its own, or as a warm-up before any workout.',
+    why: 'Moving every joint gently wakes the body up, loosens stiffness from sitting and gets the blood flowing. It’s easy enough to do most days.',
+    next: 'Keep it as your warm-up, and add a strength plan on the other days.',
+    sessions: [
+      { name: 'The flow', items: ['lymphhops', 'bodywave', 'trunktwist', 'armwave', 'deadarms', 'golfswing', 'march', 'balletsquat', 'horsestance'] },
+    ],
+  },
+  {
     id: 'full', name: 'Full body dumbbell', emoji: '💪', days: 3, mins: 35, level: 'All levels', kit: 'dumbbells', focus: 'strength',
     blurb: 'Every major muscle, three days a week, with a pair of dumbbells. Three sessions that rotate.',
     why: 'Working each muscle three times a week is a well-proven way to build strength, and to hold on to muscle while losing weight.',
@@ -1129,6 +1266,7 @@ export function exerciseMinutes(ex, level, tweaks) {
 export function toWorkout(ex, level, kg, tweaks) {
   const L = doseFor(ex, level, tweaks)
   const w = ex.group !== 'cardio' && kg > 0 && ex.kg ? ` @ ${kg} kg${ex.one ? '' : ' each'}` : ''
+  if (ex.group === 'mobility') return { type: 'mobility', min: Math.max(1, Math.round(exerciseMinutes(ex, level, tweaks))), label: ex.name, note: `${L.sets > 1 ? `${L.sets} × ` : ''}${L.reps}` }
   if (ex.group === 'cardio') {
     const each = /each/.test(L.reps) ? 2 : 1
     return { type: ex.log.type, sets: L.sets, reps: (parseInt(L.reps, 10) || 10) * each, label: ex.name }
@@ -1140,8 +1278,8 @@ export function toWorkout(ex, level, kg, tweaks) {
 // Circuits rest only between rounds, so they use fixed lengths per level.
 const CIRCUIT_MIN = { beginner: 15, intermediate: 20, advanced: 25 }
 export function toSession(plan, session, level, tweaks) {
-  const mins = plan.circuit ? CIRCUIT_MIN[level] : Math.round(5 + session.items.reduce((a, id) => a + exerciseMinutes(exerciseById[id], level, tweaks), 0))
-  return { type: plan.circuit ? 'circuit' : 'strength', min: mins, label: `${plan.name}: ${session.name}`, note: `${session.items.length} exercises · ${mins} min` }
+  const mins = plan.circuit ? CIRCUIT_MIN[level] : Math.round((plan.mobility ? 0 : 5) + session.items.reduce((a, id) => a + exerciseMinutes(exerciseById[id], level, tweaks), 0))
+  return { type: plan.circuit ? 'circuit' : plan.mobility ? 'mobility' : 'strength', min: mins, label: `${plan.name}: ${session.name}`, note: `${session.items.length} exercises · ${mins} min` }
 }
 
 // ───────── Your own exercises and your routine ─────────
@@ -1159,7 +1297,7 @@ const REST_MET = 2.0 // standing around between hard sets
 export function routineFromExercise(ex, level, kg, tweaks) {
   const L = doseFor(ex, level, tweaks)
   const n = parseInt(L.reps, 10) || 10
-  const met = ex.group === 'cardio' ? (WORKOUTS.find((w) => w.id === ex.log.type)?.met ?? 8) : 3.5
+  const met = ex.group === 'cardio' ? (WORKOUTS.find((w) => w.id === ex.log.type)?.met ?? 8) : ex.group === 'mobility' ? 2.8 : 3.5
   return {
     id: `r${Date.now().toString(36)}`, ex: ex.id, name: ex.name, emoji: ex.emoji,
     kind: ex.log.sec ? 'time' : 'reps', sets: L.sets, reps: ex.log.sec ? undefined : n, sec: ex.log.sec ? n : undefined,
@@ -1211,6 +1349,9 @@ export function myWorkouts(profile, todaysWorkouts = []) {
 
 // Extra words people type for each exercise or activity
 const EX_WORDS = {
+  lymphhops: 'bounce rebound shake lymph warm up mobility', bodywave: 'wave roll spine dance mobility', trunktwist: 'twist rotation spine waist mobility',
+  armwave: 'wave shoulder arm mobility', deadarms: 'shake loose relax shoulders mobility', golfswing: 'swing rotation twist hips mobility',
+  march: 'marching on the spot knees warm up', balletsquat: 'plie sumo squat wide inner thigh', horsestance: 'horse stance horse riding stance qigong kung fu hold squat',
   squat: 'squats legs thighs', goblet: 'squat dumbbell legs', lunge: 'lunges legs', rdl: 'deadlift hamstrings', bridge: 'glute hips bum',
   pushup: 'push ups press up chest', press: 'bench chest dumbbell', shoulder: 'overhead press arms', row: 'back dumbbell', curl: 'biceps arms dumbbell bicep',
   hang: 'bar grip', plank: 'core abs', deadbug: 'core abs', jacks: 'jumping cardio', burpee: 'burpees cardio',
