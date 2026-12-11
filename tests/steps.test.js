@@ -21,3 +21,9 @@ test('keys are stored as a hash, never as themselves', () => {
   assert.equal(hashKey('abc').length, 64)
   assert.notEqual(hashKey('abc'), 'abc')
 })
+
+test('dead notification addresses become quoted Firestore field paths', async () => {
+  const { deadPath } = await import('../api/push.js')
+  assert.equal(deadPath('k3j9x2a1'), 'push.`k3j9x2a1`')
+  assert.equal(deadPath('9abc`x'), 'push.`9abcx`')
+})

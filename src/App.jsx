@@ -14,10 +14,11 @@ import WorkoutSheet from './screens/WorkoutSheet'
 import Swipeable from './Swipeable'
 import ErrorBoundary from './ErrorBoundary'
 import { applyUpdate, onUpdateReady } from './update'
-import { myWorkouts, partnerWorkouts, sameDose, withMoreSets } from './training'
+import { WEEKDAYS, myWorkouts, partnerWorkouts, sameDose, withMoreSets } from './training'
+import { personalLine } from './motivation'
 
 const DEMO = import.meta.env.MODE === 'demo'
-import { burnShare, weekBalance, vacationOn, partnerProgress, dailyBudget, dayKey, earned, fmt, isBedtime, isBirthday, isWindDown, logicalDayKey, streak, streakInfo, describeWorkout, DEFAULT_BED, workoutKcal, WORKOUTS } from './calc'
+import { fmtSleep, sleepHours, weighInReport, goalProgress, startOf, weekSummary, burnShare, weekBalance, vacationOn, partnerProgress, dailyBudget, dayKey, earned, fmt, isBedtime, isBirthday, isWindDown, logicalDayKey, streak, streakInfo, describeWorkout, DEFAULT_BED, workoutKcal, WORKOUTS } from './calc'
 import { useDailyWords } from './quotes'
 import { MorningCard, DayResult, WelcomeBack } from './screens/DailyCards'
 import { Tour } from './screens/Guide'
@@ -31,6 +32,8 @@ import { oneThing, weekTicks } from './habits'
 import { PLANS } from './training'
 import Character from './Character'
 import AddSheet from './screens/AddSheet'
+import { QuickSleep, QuickWeight } from './screens/QuickLog'
+import { WeighSheet } from './screens/WeighIn'
 import SignIn from './screens/SignIn'
 import Onboarding from './screens/Onboarding'
 import { play } from './sound'
@@ -119,7 +122,7 @@ function Bank({ user }) {
   }, [])
   const today = logicalDayKey(profile ?? {})
   const todays = useMemo(() => entries.filter((e) => e.day === today), [entries, today])
-  const words = useDailyWords(today)
+  const words0 = useDailyWords(today)
   const seenKey = `bankcal:morning:${user.uid}:${today}`
   const [morning, setMorning] = useState(() => { try { return !localStorage.getItem(seenKey) } catch { return false } })
   useEffect(() => { try { setMorning(!localStorage.getItem(seenKey)) } catch { /* ignore */ } }, [seenKey])
@@ -150,6 +153,7 @@ function Bank({ user }) {
   const [newVersion, setNewVersion] = useState(false)
   useEffect(() => onUpdateReady(setNewVersion), [])
   const [working, setWorking] = useState(false) // Log a workout, from +
+  const [quick, setQuick] = useState(null) // 'weight' or 'sleep', from +; 'weighed' shows the check-in after saving
   const showM = replay || (morning && profile?.morningCard !== false)
   // One time after the share update: show the morning welcome again so the new Share button is seen
   const SHARE_INTRO = `bankcal:intro-share:${user.uid}`
@@ -276,6 +280,27 @@ function Bank({ user }) {
   const yKey = (() => { const [y, m, d] = today.split('-').map(Number); return dayKey(new Date(y, m - 1, d - 1)) })()
   const yEntries = entries.filter((e) => e.day === yKey)
   const yesterday = yEntries.length && budgetFor(yKey) != null ? { net: budgetFor(yKey) - yEntries.reduce((a, e) => a + e.kcal, 0) } : null
+  // the morning words: a line about what you've actually been doing, taking turns with the day's saying
+  const words = useMemo(() => {
+    const saying = words0.motivation ? { ...words0.motivation, text: words0.motivation.text.replaceAll('{name}', pf.name || 'Your buddy') } : null
+    const dayN = (k) => Math.round(new Date(k + 'T12:00').getTime() / 864e5)
+    const logged = [...new Set(entries.map((e) => e.day))].sort()
+    const before = logged.filter((k) => k < today)
+    const wk = weekSummary({ entries, profile: pf, budgetFor, todayKey: today })
+    const start = startOf(pf), g = goalProgress(pf, pf.weight)
+    const tp = pf.trainPlan
+    const facts = logged.length ? {
+      name: pf.name, streakDays, weekday: new Date(today + 'T12:00').getDay(),
+      daysIn: dayN(today) - dayN(logged[0]) + 1, daysLogged: logged.length,
+      away: before.length && !todays.length ? dayN(today) - dayN(before.at(-1)) - 1 : 0,
+      yNet: yesterday ? Math.round(yesterday.net) : null, ySteps: +pf.days?.[yKey]?.steps || 0, yWorkouts: pf.days?.[yKey]?.workouts?.length ?? 0,
+      weekLogged: wk.logged, weekWithin: wk.within, weekWorkouts: wk.workouts,
+      lostKg: start && pf.goal !== 'maintain' ? Math.round((start.w - pf.weight) * 10) / 10 : 0,
+      goalPct: g == null ? 0 : Math.round(g * 100), goalLeft: g != null && +pf.targetWeight > 0 ? Math.round((pf.weight - pf.targetWeight) * 10) / 10 : 0,
+      trainToday: !!tp?.id && tp.last !== today && (tp.weekdays ?? []).includes(WEEKDAYS[(new Date(today + 'T12:00').getDay() + 6) % 7]),
+    } : null
+    return { ...words0, saying, motivation: personalLine(facts, today) ?? saying }
+  }, [words0.verse?.text, words0.motivation?.text, today, entries.length, streakDays, pf.name, pf.weight, pf.targetWeight, pf.goal, pf.trainPlan?.id, pf.trainPlan?.last, todays.length === 0]) // eslint-disable-line react-hooks/exhaustive-deps
   // Log a food for today; the same food again in the same meal bumps that line's quantity instead
   const logFood = (e) => {
     const base = (nm) => String(nm).replace(/\s×\d+$/, '')
@@ -395,12 +420,16 @@ function Bank({ user }) {
       {plus && (
         <div className="plus-menu" role="menu">
           {!heldPlus && <p className="plus-tip">Tip: hold + to go straight to Log food</p>}
+          <div className="plus-pair">
+            <button role="menuitem" onClick={() => { setPlus(false); setQuick('weight') }}><span>⚖️</span><b>Weight</b></button>
+            <button role="menuitem" onClick={() => { setPlus(false); setQuick('sleep') }}><span>😴</span><b>Sleep</b></button>
+          </div>
           <button role="menuitem" className="plus-check" onClick={() => { setPlus(false); setAdding({ peek: true }) }}><span>🔍</span><b>Check a food</b><small>See its calories, nothing logged</small></button>
           <button role="menuitem" onClick={() => { setPlus(false); setWorking(true) }}><span>💪</span><b>Log a workout</b><small>Deposit calories</small></button>
           <button role="menuitem" onClick={() => { setPlus(false); setAdding(true) }}><span>🍽️</span><b>Log food</b><small>Spend calories</small></button>
         </div>
       )}
-      <button className={`fab holdable ${plus ? 'open' : ''}`} {...fabHold} onClick={() => setPlus((x) => !x)} aria-label={plus ? 'Close menu' : 'Log food or a workout'} aria-expanded={plus}>
+      <button className={`fab holdable ${plus ? 'open' : ''}`} {...fabHold} onClick={() => setPlus((x) => !x)} aria-label={plus ? 'Close menu' : 'Log food, a workout, weight or sleep'} aria-expanded={plus}>
         <IconPlus size={30} />
       </button>
       {working && (
@@ -475,6 +504,9 @@ function Bank({ user }) {
       )}
       {!showM && helloOn && profile.onboarded && <WelcomeBack leaving={leaving} profile={profile} left={budget != null ? budget - spent : null} onDone={doneHello}
         onSkipNext={() => { store.updateProfile({ helloMode: 'never' }); notify('Got it, you’ll go straight in next time. Change it in Settings → Your day.') ; doneHello() }} />}
+      {quick === 'weight' && <QuickWeight profile={profile} dayLog={dayLog} onClose={() => setQuick(null)} onSave={(w) => { store.setDay(today, { weight: w }); store.updateProfile({ weight: w }); setQuick('weighed') }} />}
+      {quick === 'weighed' && (() => { const r = +dayLog.weight > 0 ? weighInReport(profile, today) : null; return r ? <WeighSheet r={r} profile={profile} today={today} onClose={() => setQuick(null)} /> : null })()}
+      {quick === 'sleep' && <QuickSleep profile={profile} dayLog={dayLog} onClose={() => setQuick(null)} onSave={(sl) => { store.setDay(today, { sleep: sl }); setQuick(null); const h = sleepHours(sl); notify(`😴 ${fmtSleep(h)} of sleep saved`) }} />}
       {showM && <MorningCard notify={notify} isNew={shareNew} focus={focus} leaving={leaving} profile={profile} budget={budget} sleep={dayLog.sleep} onSleep={(sl) => store.setDay(today, { sleep: sl })} words={words} yesterday={yesterday} streakDays={streakDays} birthday={isBirthday(profile, today)} onClose={closeMorning} />}
       {tour && !showM && !helloOn && <Tour setTab={setTab} onDone={endTour} profile={profile} />}
       {result && <DayResult guest={guest} guestLeft={guestLeft} notify={notify} profile={profile} budget={budget} spent={spent} earn={earn} week={weekBalance(entries, budgetFor, today)} logged={todays.length} streakDays={streak(entries, budgetFor, today, true, isBreak)} today={today} onClose={() => setResult(false)} />}

@@ -329,7 +329,8 @@ h1, h2, p { margin: 0; }
 .plan-note { margin-top: 10px; padding: 14px 16px; font-size: 14px; font-weight: 600; color: var(--muted); background: var(--soft); box-shadow: none; }
 .plan-note b { color: var(--ink); }
 .plan-note.warn { background: color-mix(in srgb, var(--neg) 12%, var(--card)); }
-.link-btn { display: block; margin-top: 8px; color: var(--accent); font-weight: 850; font-size: 16px; }
+.link-btn { display: block; margin-top: 8px; color: var(--accent); font-weight: 850; font-size: 16px; position: relative; }
+.link-btn::after { content: ''; position: absolute; inset: -9px -6px; } /* text links are short: give the thumb a bigger target without moving anything */
 
 /* ───────── Food search + AI ───────── */
 .photo { position: relative; }
@@ -577,6 +578,7 @@ body, .screen, .card, .tabbar, .fab, .tab, .ring-fill { transition: background-c
 .w-reflect { margin: 0 14px; padding: 14px 0 16px; border-top: 1px solid var(--line); font-size: 16px; line-height: 1.62; font-weight: 500; color: color-mix(in srgb, var(--ink) 80%, var(--muted)); text-wrap: pretty; opacity: 0; transform: translateY(-4px); transition: opacity 0.35s, transform 0.45s var(--ease); }
 .w-fold.open .w-reflect { opacity: 1; transform: none; transition-delay: 0.08s; }
 .w-motive { margin: 0 6px 6px; padding: 12px 10px 10px; border-radius: 14px; background: var(--soft); font-size: 14px; line-height: 1.45; font-weight: 600; color: color-mix(in srgb, var(--ink) 70%, var(--muted)); font-style: italic; text-wrap: pretty; }
+.w-motive.mine { font-style: normal; font-weight: 700; color: var(--ink); }
 .w-motive span { font-style: normal; font-weight: 700; white-space: nowrap; color: var(--muted); }
 .daily-card .words { margin-top: 14px; text-align: left; }
 .daily-card .w-verse { padding: 0; }
@@ -2686,3 +2688,43 @@ input, textarea, [contenteditable] { -webkit-user-select: text; user-select: tex
 .ss-btns .link-btn { margin: 0; width: auto; color: var(--muted); }
 .kg-pair { display: grid; grid-template-columns: 1fr 1fr; margin: 10px 0 0; }
 .kg-pair button { min-height: 40px; text-align: center; }
+
+/* Guided workout: where you are in the session, and how to do the move */
+.sp-prog { height: 6px; border-radius: 99px; background: var(--line); overflow: hidden; margin: 0 0 12px; }
+.sp-prog i { display: block; height: 100%; border-radius: 99px; background: var(--accent); transition: width 0.3s ease; }
+.sp-variant { margin: -10px 0 14px; font-size: 14px; font-weight: 700; color: var(--muted); }
+.sp-how { text-align: left; margin: 0 0 16px; padding: 12px 14px; border-radius: 16px; background: var(--soft); }
+.sp-how ol { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 14px; line-height: 1.4; font-weight: 600; }
+.sp-how p { margin: 10px 0 0; font-size: 13px; line-height: 1.4; font-weight: 700; color: var(--muted); }
+.sp-how-btn { display: block; margin: 0 auto 14px; min-height: 36px; }
+.sp-skip { display: block; margin: 12px auto 0; min-height: 36px; }
+.sp-ring.ready .fg { stroke: var(--line); }
+.sp-ring.ready b { font-size: 64px; }
+.sp-ring.paused { opacity: 0.6; }
+.ex-move.tiny { max-width: 150px; margin: -6px auto 10px; }
+.pc-did { width: 100%; margin-top: 10px; }
+.ex-do { margin-bottom: 10px; }
+@media (prefers-reduced-motion: reduce) { .sp-prog i { transition: none; } }
+
+/* + menu: weight and sleep sit side by side above the bigger actions */
+.plus-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; min-width: 230px; }
+.plus-menu .plus-pair button { min-width: 0; grid-template-columns: 36px auto; grid-template-rows: auto; column-gap: 8px; padding: 10px 14px 10px 10px; }
+.plus-menu .plus-pair button span { grid-row: auto; width: 36px; height: 36px; font-size: 18px; border-radius: 12px; }
+.plus-menu .plus-pair button b { font-size: 15px; }
+/* Quick weight and sleep */
+.quick-log { text-align: center; }
+.quick-log .sheet-head { text-align: left; }
+.ql-dial { display: grid; grid-template-columns: 64px 1fr 64px; align-items: center; gap: 10px; margin: 6px 0 10px; }
+.ql-dial > button { width: 64px; height: 64px; border-radius: 22px; background: var(--soft); font-size: 30px; font-weight: 800; color: var(--ink); touch-action: manipulation; }
+.ql-dial > button:active { transform: scale(0.95); }
+.ql-dial label { display: flex; align-items: baseline; justify-content: center; gap: 6px; padding: 10px 8px; border-radius: 22px; background: var(--bg); }
+.ql-dial input { width: 4.2ch; min-width: 0; border: 0; background: none; text-align: center; font: inherit; font-size: 44px; font-weight: 900; font-variant-numeric: tabular-nums; color: var(--ink); padding: 0; }
+.ql-dial label span { font-size: 16px; font-weight: 800; color: var(--muted); }
+.ql-big { margin: 4px 0 0; font-size: 44px; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.ql-note { margin: 4px 0 16px; font-size: 14px; font-weight: 700; color: var(--muted); min-height: 20px; }
+.ql-hours { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 0 0 14px; }
+.ql-hours .chip { min-height: 44px; padding: 0 4px; justify-content: center; }
+.ql-times { margin-bottom: 16px; text-align: left; }
+
+/* A celebration never sits on top of a sheet's buttons: while a sheet is open it floats at the top */
+body:has(.sheet-wrap) .buddy-cheer { bottom: auto; top: calc(env(safe-area-inset-top, 0px) + 10px); }

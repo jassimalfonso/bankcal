@@ -5,7 +5,7 @@ import { IconClose } from '../icons'
 import { useEscape, useSheetDrag, useSideFit } from '../motion'
 import Move, { WatchHow, hasMove } from '../Moves'
 import { EXERCISES, GROUPS, LEVELS, PLANS, TRAIN_DAYS, WEEKDAYS, doseFor, exerciseWords, mySessions, nextSessionIndex, levelFor, recommendPlan, myWorkouts, partnerExercises, exerciseById, routineFromCustom, routineFromExercise, routineWorkout, toSession, toWorkout, weightRange } from '../training'
-import { CustomSheet, RoutineCard } from './Routine'
+import { CustomSheet, RoutineCard, SetPlayer } from './Routine'
 
 const range = (r) => (r ? `${r[0]}–${r[1]} kg` : null)
 
@@ -57,6 +57,19 @@ export default function Train(props) {
     const kcal = ws.reduce((a, w) => a + workoutKcal(w, profile.weight), 0)
     celebrate(session ? `Workout done! +${fmt(kcal)} kcal 💪` : `${exs[0].name} logged, +${fmt(kcal)} kcal`)
   }
+  // Guided: go through the session one exercise at a time, with the how-to and a timer
+  const [run, setRun] = useState(null) // { key: which session, at: which exercise }
+  const [doing, setDoing] = useState(null) // one exercise from the library, done now
+  const guide = (ex) => {
+    const L = doseFor(ex, level, tweaks)
+    return {
+      it: routineFromExercise(ex, level, kgFor(ex), tweaks),
+      how: { steps: ex.steps, cues: ex.cues, variant: L.variant, dose: ex.log.sec ? L.reps : `${L.reps} reps`, verb: ex.group === 'mobility' || ex.group === 'cardio' ? 'Keep moving' : 'Hold' },
+    }
+  }
+  const runList = session ? session.items.map((id) => exerciseById[id]).filter(Boolean) : []
+  const runAt = run && run.key === viewIdx ? Math.min(run.at, runList.length - 1) : 0
+  const stepOn = () => { if (runAt + 1 < runList.length) setRun({ key: viewIdx, at: runAt + 1, open: true }); else { setRun(null); finishSession() } }
   const finishSession = () => {
     log(null, toSession(active, session, level, tweaks))
     setView(null)
@@ -217,8 +230,10 @@ export default function Train(props) {
             </div>
           ) : (
             <>
-              <p className="fine warmup">Warm up first: 5 minutes of brisk walking or jumping jacks, then a few easy reps of the first move.</p>
-              <button className="btn-primary" disabled={!session.items.length} onClick={finishSession}>I did this workout · +{fmt(workoutKcal(toSession(active, session, level, tweaks), profile.weight))} kcal</button>
+              {!active.mobility && <p className="fine warmup">Warm up first: 5 minutes of brisk walking or jumping jacks, then a few easy reps of the first move.</p>}
+              <button className="btn-primary" disabled={!runList.length} onClick={() => setRun({ key: viewIdx, at: runAt, open: true })}>{run && run.key === viewIdx && runAt > 0 ? `▶ Carry on · exercise ${runAt + 1} of ${runList.length}` : '▶ Start · guide me through it'}</button>
+              <button className="btn-soft pc-did" disabled={!session.items.length} onClick={() => { setRun(null); finishSession() }}>I did this workout · +{fmt(workoutKcal(toSession(active, session, level, tweaks), profile.weight))} kcal</button>
+              <p className="fine">Guided shows each move, counts your sets and runs the timer for rests and timed moves.</p>
               {changed && <p className="fine pc-nextup">Your own sessions, made from this plan.</p>}
             </>
           )}
@@ -295,8 +310,15 @@ export default function Train(props) {
       {open && (
         <ExerciseSheet key={open.id} ex={open} level={level} tweak={tweaks[open.id]} onTweak={(patch) => setTweak(open.id, patch)} profile={profile} kg={kgFor(open)} fav={favs.includes(open.id)}
           onFav={() => toggleFav(open.id)} onKg={(v) => setLift(open.id, v)} onLog={() => { log([open]); setOpen(null) }} onClose={() => setOpen(null)}
-          inRoutine={inRoutine(open.id)} onRoutine={() => addRoutine(routineFromExercise(open, level, kgFor(open), tweaks))} />
+          inRoutine={inRoutine(open.id)} onRoutine={() => addRoutine(routineFromExercise(open, level, kgFor(open), tweaks))}
+          onDo={() => { setDoing(open); setOpen(null) }} />
       )}
+      {doing && (() => { const g = guide(doing); return <SetPlayer key={'d' + doing.id} it={g.it} how={g.how} onClose={() => setDoing(null)} onDone={() => { log([doing]); setDoing(null) }} /> })()}
+      {run?.open && runList[runAt] && (() => {
+        const ex = runList[runAt], g = guide(ex)
+        return <SetPlayer key={`r${viewIdx}-${runAt}`} it={g.it} how={g.how} step={{ n: runAt + 1, of: runList.length, next: runList[runAt + 1]?.name }}
+          onClose={() => setRun({ ...run, at: runAt, open: false })} onDone={stepOn} onSkip={stepOn} />
+      })()}
       {picking && session && <PickSheet session={session} level={level} tweaks={tweaks} onToggle={toggleInSession} onClose={() => setPicking(false)} />}
       {custom && (
         <CustomSheet initial={custom === 'new' ? null : custom} key={custom === 'new' ? 'new' : custom.id ?? custom.name} weight={profile.weight}
@@ -366,7 +388,7 @@ function ExRow({ ex, level, tweaks, profile, kg, onOpen, fav }) {
   )
 }
 
-function ExerciseSheet({ ex, level, tweak, onTweak, profile, kg, fav, onFav, onKg, onLog, onClose, inRoutine, onRoutine }) {
+function ExerciseSheet({ ex, level, tweak, onTweak, profile, kg, fav, onFav, onKg, onLog, onClose, inRoutine, onRoutine, onDo }) {
   const drag = useSheetDrag(onClose)
   useEscape(onClose)
   const mine = tweak ? { [ex.id]: tweak } : null
@@ -445,6 +467,7 @@ function ExerciseSheet({ ex, level, tweak, onTweak, profile, kg, fav, onFav, onK
           {harder && <p><span>Harder</span>{ex.levels[harder].variant} <button className="use-lv" onClick={() => useLevel(harder)}>Use this</button></p>}
         </div>
 
+        {onDo && <button className="btn-soft ex-routine ex-do" onClick={onDo}>▶ Do it now, {ex.log.sec ? 'with a timer' : 'set by set'}</button>}
         <button className="btn-soft ex-routine" disabled={inRoutine} onClick={onRoutine}>{inRoutine ? '✓ In my routine' : '＋ Add to my routine'}</button>
         <div className="ex-actions">
           <button className={`btn-ghost ${fav ? 'on' : ''}`} onClick={onFav} aria-pressed={fav}>{fav ? '★ Favourite' : '☆ Favourite'}</button>

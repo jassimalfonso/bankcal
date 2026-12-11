@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { arrayUnion, deleteDoc, deleteField, doc, getDoc, increment, onSnapshot, setDoc, updateDoc } from 'firebase/firestore'
 import { auth, db, leaving } from './firebase'
+import { firstTime } from './keyboard'
 import { myWorkouts } from './training'
 import { catOf } from './foodCats'
 export { usualFoods } from './calc'
@@ -83,6 +84,8 @@ export function usePartners({ enabled, uid, profile, updateProfile, summary, not
     const who = { kind: c.kind || shares[from]?.character, acc: c.acc ?? shares[from]?.acc ?? null } // their buddy pops up, not yours
     const text = c.msg && c.msg !== '👏' ? `${c.s ? c.s + ' ' : ''}${c.name}: ${c.msg}` : `👏 ${c.name} cheered you on`
     if (celebrate) celebrate(text, null, false, who); else notify(text)
+    // the first time a cheer is found waiting in the app (not on the phone), say how to get them right away
+    if (push.supported && !push.on && typeof Notification !== 'undefined' && Notification.permission !== 'denied' && firstTime('push-tip')) setTimeout(() => notify('Tip: turn on “Notify me” in Settings → Partner to get cheers on your phone the moment they’re sent.'), 4200)
   }, [mineShare?.cheers]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // my pending invite: when the partner accepts, link them here too
@@ -120,18 +123,26 @@ export function usePartners({ enabled, uid, profile, updateProfile, summary, not
   const removePartner = useCallback((p) => updateProfile({ partners: partners.filter((x) => x !== p) }), [partners.join(','), updateProfile]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // A cheer, or a short note with a sticker (s)
+  // Resolves to { notified }: how many of their phones got a notification (null if that's unknown),
+  // so the sender can be told whether it buzzed their phone or waits for them in the app.
   const cheer = useCallback(async (p, msg = '👏', sticker = '') => {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) throw Object.assign(new Error('offline'), { code: 'offline' })
     const at = Date.now()
     const m = String(msg).trim().slice(0, 120) || '👏'
     const st = String(sticker).slice(0, 8)
     const k = `cheers.${uid}`
     await updateDoc(doc(db, 'shares', p), { [`${k}.at`]: at, [`${k}.name`]: profile.name, [`${k}.kind`]: profile.character ?? null, [`${k}.acc`]: profile.accessory ?? null, [`${k}.msg`]: m, [`${k}.s`]: st, [`${k}.count`]: increment(1), [`${k}.log`]: arrayUnion(st ? { at, msg: m, s: st } : { at, msg: m }) })
     // ping their phone too (only if they've turned notifications on); never blocks the cheer
-    auth.currentUser?.getIdToken().then((t) => fetch('/api/push', { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${t}` }, body: JSON.stringify({ to: p, msg: m, s: st, kind: profile.character }) })).catch(() => {})
+    const ping = auth.currentUser?.getIdToken()
+      .then((t) => fetch('/api/push', { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${t}` }, body: JSON.stringify({ to: p, msg: m, s: st, kind: profile.character }) }))
+      .then((r) => (r.ok ? r.json() : null)).then((j) => (j && typeof j.sent === 'number' ? j.sent : null)).catch(() => null)
+    // wait a moment for the answer, but never hold the cheer up for it
+    const notified = await Promise.race([ping ?? null, new Promise((r) => setTimeout(() => r(null), 2500))])
+    return { notified }
   }, [uid, profile?.name, profile?.character, profile?.accessory])
 
   // Notifications on this phone
-  const push = usePush(enabled, uid)
+  const push = usePush(enabled, uid, mineShare ? mineShare.push?.[deviceId()] ?? null : undefined)
 
   return { partners, shares, me: uid, received: mineShare?.cheers ?? {}, createInvite, acceptInvite, removePartner, cheer, push }
 }
@@ -147,13 +158,34 @@ const deviceId = () => {
 }
 const b64ToBytes = (b) => { const s = atob((b + '='.repeat((4 - (b.length % 4)) % 4)).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(s, (c) => c.charCodeAt(0)) }
 
-function usePush(enabled, uid) {
+// `saved` is the address BankCal holds for this phone: undefined while loading, null if none.
+function usePush(enabled, uid, saved) {
   const supported = typeof window !== 'undefined' && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window
   const [on, setOn] = useState(false)
   useEffect(() => {
     if (!supported || !enabled) return
     navigator.serviceWorker.ready.then((r) => r.pushManager.getSubscription()).then((sub) => setOn(!!sub && Notification.permission === 'granted')).catch(() => {})
   }, [supported, enabled])
+  // Keep notifications working without anyone noticing: phones quietly change or drop their
+  // notification address now and then. If this phone's address isn't the one BankCal holds,
+  // save the new one; if the phone lost it but notifications are still allowed, sign up again.
+  const healed = useRef(false)
+  useEffect(() => {
+    if (!supported || !enabled || saved === undefined || healed.current || Notification.permission !== 'granted') return
+    healed.current = true
+    ;(async () => {
+      const reg = await navigator.serviceWorker.ready
+      let sub = await reg.pushManager.getSubscription()
+      if (!sub && saved) {
+        const k = await fetch('/api/push', { cache: 'no-store' }).then((r) => r.json())
+        if (!k.key) return
+        sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(k.key) })
+      }
+      if (!sub) return
+      if (saved?.endpoint !== sub.endpoint) await setDoc(doc(db, 'shares', uid), { push: { [deviceId()]: JSON.parse(JSON.stringify(sub)) } }, { merge: true })
+      setOn(true)
+    })().catch(() => {})
+  }, [supported, enabled, saved === undefined, uid]) // eslint-disable-line react-hooks/exhaustive-deps
   const turnOn = useCallback(async () => {
     if (!supported) throw new Error('Add BankCal to your Home Screen first, then open it from there and turn this on.')
     if ((await Notification.requestPermission()) !== 'granted') throw new Error('Notifications are blocked. Allow them for BankCal in your phone’s settings.')

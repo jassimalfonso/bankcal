@@ -92,10 +92,16 @@ export function PartnerCard({ partner, today, notify, profile, myTicks = 0, stre
   if (team) team.done = team.ticks >= team.target
   const send = async (id, name, msg = '👏', sticker = '') => {
     try {
-      await cheer(id, msg, sticker)
+      const r = await cheer(id, msg, sticker)
       setJustSent(id); setTimeout(() => setJustSent((x) => (x === id ? null : x)), 1800)
-      notify(msg === '👏' ? `Cheer sent to ${name}` : `${sticker || '💌'} Note sent to ${name}`)
-    } catch { notify('Couldn’t send that. Check your connection.') }
+      const what = msg === '👏' ? 'Cheer' : `${sticker || '💌'} Note`
+      // say where it landed: on their phone right now, or waiting for them in BankCal
+      notify(r?.notified > 0 ? `${what} sent. ${name}’s phone just buzzed 📲` : r?.notified === 0 ? `${what} sent. ${name} will see it when they open BankCal.` : `${what} sent to ${name}`)
+    } catch (e) {
+      notify(e?.code === 'offline' ? 'You’re offline. Send it again when you’re connected.'
+        : e?.code === 'permission-denied' ? `${name} hasn’t finished linking with you yet. Ask them to open BankCal, then try again.`
+        : 'Couldn’t send that. Check your connection.')
+    }
   }
   const today_ = (s) => {
     const fresh = s.day === today
@@ -390,7 +396,7 @@ export function PartnerSettings({ partner, profile, updateProfile }) {
           <div className="ps-code">
             <span>Your code</span>
             <b>{profile.inviteCode}</b>
-            <small>Ask your partner to enter it under Settings → Partner. You’ll link automatically.</small>
+            <small>Send this code to your partner or a friend. They enter it under Settings → Partner, and you link automatically.</small>
           </div>
         ) : (
           <button className="btn-soft" disabled={busy} onClick={() => run(createInvite)}>Get a code to share</button>
@@ -415,6 +421,7 @@ export function PartnerSettings({ partner, profile, updateProfile }) {
           <input type="checkbox" className="switch" checked={!!profile.shareWeight} onChange={(e) => updateProfile({ shareWeight: e.target.checked })} />
         </label>
       </div>
+      <p className="fine">Link up to 5 people: a partner, family or friends. Anyone you link can send you cheers and notes, and you can send them back.</p>
       <p className="fine">Partners always see your streak, habits ticked, whether you moved today, and how many of the last 7 days were on budget. Plus your saved foods and workouts if that’s ticked. Never your daily calories, what you ate, actual weight or journal.</p>
     </>
   )

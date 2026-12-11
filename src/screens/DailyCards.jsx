@@ -1,7 +1,7 @@
 import { createPortal } from 'react-dom'
 import { weekSummary, deficitDays, fmt, KCAL_PER_KG, fmtSleep, sleepHours, SLEEP_TARGET, DEFAULT_BED, DEFAULT_WAKE } from '../calc'
 import { GOOD_REFS, OVER_REFS, pick, useVerse } from '../quotes'
-import { BIG_DAY_TITLES, GOOD_DAY, pickBy } from '../motivation'
+import { BIG_DAY_TITLES, goodDayLine, pickBy } from '../motivation'
 import { GuestLine } from './GuestSave'
 import { useEffect, useRef, useState } from 'react'
 import ShareSheet from './ShareSheet'
@@ -73,8 +73,9 @@ export function Words({ words, compact = false, acts = null }) {
       )}
       {words.motivation && (
         <div className="w-motive-wrap">
-          <p className="w-motive">“{words.motivation.text}”{words.motivation.by ? <span> — {words.motivation.by}</span> : null}</p>
-          <Acts it={items.motivation} acts={acts} />
+          {words.motivation.personal
+            ? <p className="w-motive mine">{words.motivation.text}</p>
+            : <><p className="w-motive">“{words.motivation.text}”{words.motivation.by ? <span> — {words.motivation.by}</span> : null}</p><Acts it={items.motivation} acts={acts} /></>}
         </div>
       )}
     </div>
@@ -107,7 +108,7 @@ export function MorningCard({ profile, words, yesterday, streakDays, birthday, o
         <IconShare size={18} /><span>Share</span>{isNew && <i>New</i>}
       </button>
       {sharing && <ShareSheet kind="morning" title="Share my morning" file="my-morning.png" buddies={[profile.character]} notify={notify}
-        data={{ words, name: profile.name, greeting: helloFor(), streakDays }} onClose={() => setSharing(false)} />}
+        data={{ words: { ...words, motivation: words.saying ?? words.motivation }, name: profile.name, greeting: helloFor(), streakDays }} onClose={() => setSharing(false)} />}
       {birthday && <div className="confetti" aria-hidden="true">{Array.from({ length: 18 }, (_, i) => <i key={i} style={{ '--i': i }} />)}</div>}
 
       {step === 0 ? (
@@ -176,7 +177,7 @@ export function DayResult({ profile, budget, spent, earn, streakDays, today, wee
   const net = budget - spent
   const good = net >= 0
   const verse = useVerse(pick(good ? GOOD_REFS : OVER_REFS, today), today)
-  const quote = good ? pickBy(GOOD_DAY, today) : null // a big day needs no pep talk
+  const quote = good ? goodDayLine({ net, budget, moved: earn.total, streakDays, week, name: profile.name }, today) : null // a big day needs no pep talk
   return createPortal(
     <div className="sheet-wrap center" onClick={onClose}>
       <div className={`daily-card result ${good ? 'good' : 'over'}`} onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Today's result">

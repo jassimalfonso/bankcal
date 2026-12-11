@@ -6,44 +6,58 @@ import { useEscape, useSheetDrag } from '../motion'
 import { useRepeat } from '../Hold'
 import Move, { WatchHow, hasMove } from '../Moves'
 import { EFFORTS, kgLabel, kgText, routineWorkout } from '../training'
+import { play } from '../sound'
 
 const uid = () => crypto.randomUUID?.() ?? String(Math.random())
 
 // Doing an exercise now: one set at a time, with a quiet countdown for each rest (and for holds).
 // Timed from the clock, so it stays right if the phone dims or the app is in the background.
-function SetPlayer({ it, onClose, onDone }) {
+// In a guided session it also gets `step` ({ n, of, next }: where you are) and `how`
+// ({ steps, cues, variant, dose, verb }: how to do the move), plus onSkip to pass on a move.
+export function SetPlayer({ it, onClose, onDone, step = null, how = null, onSkip = null }) {
   const drag = useSheetDrag(onClose)
   useEscape(onClose)
   const sets = +it.sets || 1, rest = it.rest ?? 60, timed = it.kind === 'time'
   const [set, setSet] = useState(1)
-  const [phase, setPhase] = useState('work') // work → (hold) → rest → work …
+  const [phase, setPhase] = useState('work') // work → (ready → hold) → rest → work …
   const [end, setEnd] = useState(0) // when the running countdown finishes
   const [left, setLeft] = useState(0)
+  const [paused, setPaused] = useState(false)
+  const [showHow, setShowHow] = useState(true)
   const span = useRef(1)
-  const run = (seconds, next) => { span.current = Math.max(1, seconds); setEnd(Date.now() + seconds * 1000); setLeft(seconds); setPhase(next) }
+  const run = (seconds, next) => { span.current = Math.max(1, seconds); setEnd(Date.now() + seconds * 1000); setLeft(seconds); setPaused(false); setPhase(next) }
+  const ping = (pattern) => { try { navigator.vibrate?.(pattern) } catch { /* ignore */ } }
   const afterSet = () => {
-    if (set >= sets) { try { navigator.vibrate?.([20, 60, 20]) } catch { /* ignore */ } onDone(); return }
+    if (set >= sets) { ping([20, 60, 20]); onDone(); return }
     if (rest > 0) run(rest, 'rest'); else { setSet(set + 1); setPhase('work') }
   }
   useEffect(() => {
-    if (phase === 'work') return
+    if (phase === 'work' || paused) return
     const t = setInterval(() => {
       const s = Math.max(0, Math.ceil((end - Date.now()) / 1000))
       setLeft(s)
       if (s > 0) return
       clearInterval(t)
-      try { navigator.vibrate?.(30) } catch { /* ignore */ }
-      if (phase === 'hold') afterSet(); else { setSet((n) => n + 1); setPhase('work') }
+      ping(phase === 'ready' ? 60 : 30)
+      if (phase === 'ready') { play('pop'); run(+it.sec || 30, 'hold') } // go!
+      else if (phase === 'hold') { play('tick'); afterSet() }
+      else { play('pop'); setSet((n) => n + 1); setPhase('work') }
     }, 200)
     return () => clearInterval(t)
-  }, [phase, end]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [phase, end, paused]) // eslint-disable-line react-hooks/exhaustive-deps
+  const pause = () => { setPaused(true); setLeft(Math.max(1, Math.ceil((end - Date.now()) / 1000))) }
+  const resume = () => { setEnd(Date.now() + left * 1000); setPaused(false) }
   // keep the screen awake while training, where the phone allows it
   useEffect(() => {
     let lock = null
-    navigator.wakeLock?.request('screen').then((l) => { lock = l }).catch(() => {})
-    return () => { lock?.release?.().catch(() => {}) }
+    const ask = () => navigator.wakeLock?.request('screen').then((l) => { lock = l }).catch(() => {})
+    ask()
+    const back = () => { if (document.visibilityState === 'visible') ask() } // phones drop the lock when you switch apps
+    document.addEventListener('visibilitychange', back)
+    return () => { document.removeEventListener('visibilitychange', back); lock?.release?.().catch(() => {}) }
   }, [])
-  const dose = timed ? `${it.sec} seconds` : `${it.reps} reps${it.each ? ' each side' : ''}`
+  const dose = how?.dose ?? (timed ? `${it.sec} seconds` : `${it.reps} reps${it.each ? ' each side' : ''}`)
+  const verb = how?.verb ?? 'Hold'
   const mm = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`
   const R = 54, C = 2 * Math.PI * R
   return createPortal(
@@ -51,30 +65,46 @@ function SetPlayer({ it, onClose, onDone }) {
       <div className="sheet set-player" style={drag.style} onClick={(e) => e.stopPropagation()} role="dialog" aria-label={`Doing ${it.name}`}>
         <div className="grabber-zone" {...drag.handle}><div className="grabber" /></div>
         <div className="sheet-head">
-          <div><p className="muted">Set {Math.min(set, sets)} of {sets}</p><h2>{it.emoji} {it.name}</h2></div>
+          <div><p className="muted">{step ? `Exercise ${step.n} of ${step.of} · ` : ''}Set {Math.min(set, sets)} of {sets}</p><h2>{it.emoji} {it.name}</h2></div>
           <button className="icon-btn" onClick={onClose} aria-label="Close"><IconClose /></button>
         </div>
+        {step && <div className="sp-prog" role="img" aria-label={`Exercise ${step.n} of ${step.of}`}><i style={{ width: `${((step.n - 1 + (Math.min(set, sets) - 1 + (phase === 'rest' ? 1 : 0)) / sets) / step.of) * 100}%` }} /></div>}
         <div className="sp-dots" aria-hidden="true">{Array.from({ length: sets }, (_, i) => <i key={i} className={i + 1 < set || (i + 1 === set && phase === 'rest') ? 'done' : i + 1 === set ? 'now' : ''} />)}</div>
         {phase === 'work' ? (
           <>
             {hasMove(it.ex) && <div className="ex-move slim"><Move id={it.ex} label={`How ${it.name} moves`} /></div>}
             <p className="sp-dose"><b>{dose}</b>{it.kg ? ` · ${kgText(it)}` : ''}</p>
+            {how?.variant && <p className="sp-variant">{how.variant}</p>}
+            {how?.steps?.length > 0 && (showHow ? (
+              <div className="sp-how">
+                <ol>{how.steps.map((x) => <li key={x}>{x}</li>)}</ol>
+                {how.cues?.length > 0 && <p>✅ {how.cues.join(' · ')}</p>}
+              </div>
+            ) : <button className="link-btn sp-how-btn" onClick={() => setShowHow(true)}>Show me how again</button>)}
             {timed
-              ? <button className="btn-primary" onClick={() => run(+it.sec || 30, 'hold')}>Start {it.sec} s</button>
-              : <button className="btn-primary" onClick={afterSet}>{set >= sets ? 'Finish · log it' : rest > 0 ? `Done · rest ${rest} s` : 'Done · next set'}</button>}
+              ? <button className="btn-primary" onClick={() => { play('pop'); setShowHow(false); run(3, 'ready') }}>▶ Start {it.sec} s timer</button>
+              : <button className="btn-primary" onClick={() => { setShowHow(false); afterSet() }}>{set >= sets ? (step && step.n < step.of ? 'Done · next exercise' : step ? 'Done · finish workout' : 'Finish · log it') : rest > 0 ? `Done · rest ${rest} s` : 'Done · next set'}</button>}
+            {onSkip && <button className="link-btn sp-skip" onClick={onSkip}>Skip this exercise</button>}
+            {step?.next && <p className="fine sp-next">Up next: {step.next}</p>}
           </>
         ) : (
           <>
-            <div className={`sp-ring ${phase}`} role="timer" aria-live="off" aria-label={`${phase === 'rest' ? 'Rest' : 'Hold'}: ${left} seconds left`}>
+            <div className={`sp-ring ${phase} ${paused ? 'paused' : ''}`} role="timer" aria-live="off" aria-label={`${phase === 'rest' ? 'Rest' : phase === 'ready' ? 'Get ready' : verb}: ${left} seconds left`}>
               <svg viewBox="0 0 128 128" aria-hidden="true"><circle className="bg" cx="64" cy="64" r={R} /><circle className="fg" cx="64" cy="64" r={R} strokeDasharray={C} strokeDashoffset={C * (1 - Math.min(1, left / span.current))} /></svg>
-              <div><b>{mm}</b><small>{phase === 'rest' ? 'Rest' : 'Hold'}</small></div>
+              <div><b>{phase === 'ready' ? left : mm}</b><small>{paused ? 'Paused' : phase === 'rest' ? 'Rest' : phase === 'ready' ? 'Get ready' : verb}</small></div>
             </div>
+            {phase === 'hold' && hasMove(it.ex) && <div className="ex-move slim tiny"><Move id={it.ex} label={`How ${it.name} moves`} /></div>}
             {phase === 'rest' ? (
               <div className="sp-btns">
-                <button className="btn-soft" onClick={() => { span.current += 15; setEnd(end + 15000) }}>+15 s</button>
+                <button className="btn-soft" onClick={() => { span.current += 15; if (paused) setLeft(left + 15); else setEnd(end + 15000) }}>+15 s</button>
                 <button className="btn-soft" onClick={() => { setSet(set + 1); setPhase('work') }}>Skip rest</button>
               </div>
-            ) : <div className="sp-btns"><button className="btn-soft" onClick={afterSet}>Stop early</button></div>}
+            ) : phase === 'hold' ? (
+              <div className="sp-btns">
+                <button className="btn-soft" onClick={paused ? resume : pause}>{paused ? '▶ Resume' : 'Pause'}</button>
+                <button className="btn-soft" onClick={afterSet}>Done early</button>
+              </div>
+            ) : <div className="sp-btns"><button className="btn-soft" onClick={() => setPhase('work')}>Cancel</button></div>}
             {phase === 'rest' && <p className="fine sp-next">Next: set {set + 1} of {sets} · {dose}</p>}
           </>
         )}

@@ -425,3 +425,50 @@ test('weights: a pair of dumbbells is the weight of one, single weights are just
   assert.match(t.doseOf(old), /· 5 kg$/) // made before the choice existed: no guess
   assert.match(t.routineWorkout(mine).note, /@ 5 kg each$/)
 })
+
+test('weight check: daily weigh-ins losing exactly what the deficit predicts read as on track', async () => {
+  const { weightCheck, breakdown, dayKey } = await import('../src/calc.js')
+  const base = { sex: 'm', weight: 84, height: 173, age: 32, goal: 'lose05' }
+  const today = '2026-11-29'
+  const key = (ago) => { const d = new Date(today + 'T12:00'); d.setDate(d.getDate() - ago); return dayKey(d) }
+  const tdee = breakdown(base).tdee
+  // eats 550 under maintenance every day for 28 days, and weighs in daily, losing 550/7700 kg a day
+  const entries = Array.from({ length: 29 }, (_, i) => ({ day: key(i), kcal: tdee - 550 }))
+  const days = Object.fromEntries(Array.from({ length: 29 }, (_, i) => [key(i), { weight: Math.round((84 + (i * 550) / 7700) * 100) / 100 }]))
+  const r = weightCheck({ profile: { ...base, days }, entries, todayKey: today })
+  assert.equal(r.ready, true)
+  assert.equal(r.status, 'on-track')
+  assert.ok(Math.abs(r.gap) < 0.1, `gap ${r.gap}`)
+  assert.equal(r.suggest, 0) // no budget correction when the scale matches the maths
+})
+
+test('goal progress is the same everywhere, and follows a start weight you set', () => {
+  const p = { sex: 'm', height: 173, age: 32, goal: 'lose05', targetWeight: 80, weight: 86, days: { '2026-11-01': { weight: 88 }, '2026-11-10': { weight: 86 } } }
+  assert.equal(c.goalProgress(p, 86), 0.25) // 88 → 86 of 88 → 80
+  assert.equal(c.weighInReport(p, '2026-11-10').done, 0.25)
+  const q = { ...p, startWeight: 90, startWeightDate: '2026-10-01' }
+  assert.equal(c.goalProgress(q, 86), 0.4) // 90 → 86 of 90 → 80
+  assert.equal(c.weighInReport(q, '2026-11-10').done, 0.4)
+  assert.equal(c.weighInReport(q, '2026-11-10').total, -4)
+  assert.equal(c.partnerProgress({ entries: [], profile: { ...q, shareWeight: true }, budgetFor: () => 1800, todayKey: '2026-11-11' }).goalPct, 40)
+  assert.equal(c.goalProgress({ ...p, goal: 'maintain' }, 86), null)
+})
+
+test('macros that add up to more calories than the food are rejected', () => {
+  assert.equal(c.macrosFit({ kcal: 200, p: 10, c: 20, f: 8 }), true) // 192 kcal
+  assert.equal(c.macrosFit({ kcal: 150, p: 1.6, c: 13, f: 0 }), true) // beer: the rest is alcohol
+  assert.equal(c.macrosFit({ kcal: 100, p: 30, c: 40, f: 20 }), false) // 460 kcal of macros in a 100 kcal food
+  assert.equal(c.macrosFit({ kcal: 100 }), true) // no macros at all is fine
+  assert.deepEqual(c.sumMacros([{ p: 10.4, c: 20.4, f: 5.4 }, { p: 10.4, c: 20.4, f: 5.4 }, { kcal: 50 }]), { p: 21, c: 41, f: 11, n: 2, of: 3 })
+  assert.deepEqual(c.macrosOf({ p: 30, c: 60, f: 12 }, 0.5), { p: 15, c: 30, f: 6 })
+})
+
+test('losing fast is flagged past 1 kg a week, or past 1% a week after the first fortnight', () => {
+  const mk = (ws, extra = {}) => ({ sex: 'f', height: 160, age: 32, goal: 'lose05', targetWeight: 50, ...extra, days: Object.fromEntries(ws.map((w, i) => [`2026-11-${String(i + 1).padStart(2, '0')}`, { weight: w }])) })
+  // 60 kg, losing 0.8 kg a week (1.3%) for three weeks
+  const fast = c.weighInReport(mk(Array.from({ length: 22 }, (_, i) => Math.round((60 - (i * 0.8) / 7) * 10) / 10)), '2026-11-22')
+  assert.match(fast.headline, /quickly/)
+  // 60 kg, losing 0.3 kg a week: healthy
+  const ok = c.weighInReport(mk(Array.from({ length: 22 }, (_, i) => Math.round((60 - (i * 0.3) / 7) * 10) / 10)), '2026-11-22')
+  assert.match(ok.headline, /working|going down/)
+})

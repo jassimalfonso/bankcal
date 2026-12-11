@@ -1,6 +1,6 @@
 // Client for /api/food (Gemini on the server). Needs internet + a signed-in user.
 import { auth } from './firebase'
-import { macrosOf } from './calc'
+import { macrosFit, macrosOf } from './calc'
 
 // switched on from Settings: lookups then also ask for protein, carbs and fat
 let wantMacros = false
@@ -69,6 +69,7 @@ export function cleanFoods(list, limit = 6) {
   return list
     .map((x) => ({ ...macrosOf(x), ...(Number(x?.per100) > 0 && Number(x.per100) <= 900 ? { per100: Math.round(Number(x.per100)) } : {}), ...(['size', 'style', 'brand'].includes(x?.group) ? { group: x.group } : {}), ...(x?.barcode === true ? { barcode: true } : {}), ...(['meal', 'fruit', 'snack', 'drink', 'side'].includes(x?.cat) ? { cat: x.cat } : {}), name: txt(x?.name).slice(0, 120), portion: txt(x?.portion).slice(0, 60), kcal: x?.kcal == null || x.kcal === '' ? NaN : Math.round(Number(String(x.kcal).replace(/[^\d.]/g, '') || NaN)) }))
     .filter((x) => x.name && Number.isFinite(x.kcal) && x.kcal >= 0 && x.kcal < 6000)
+    .map((x) => { if (macrosFit(x)) return x; const { p: _p, c: _c, f: _f, ...rest } = x; return rest }) // macros that can't be right are dropped
     .slice(0, limit)
 }
 

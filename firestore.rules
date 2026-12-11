@@ -23,9 +23,12 @@ service cloud.firestore {
     match /shares/{uid} {
       allow read: if me() == uid || (me() != null && me() in resource.data.partners);
       allow create, delete: if me() == uid;
+      // A partner may change one thing only: their own entry under `cheers` (cheers.<their id>).
+      // They can't touch anyone else's cheers or notes, or anything else in the summary.
       allow update: if me() == uid
         || (me() != null && me() in resource.data.partners
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['cheers']));
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['cheers'])
+            && request.resource.data.cheers.diff(resource.data.get('cheers', {})).affectedKeys().hasOnly([me()]));
     }
 
     // Pairing codes: fetched one at a time by code (no listing), accepted once.

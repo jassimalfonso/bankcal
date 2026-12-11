@@ -35,7 +35,7 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
-        globIgnores: ['push-sw.js'],
+        globIgnores: ['push-sw.js', '**/nunito-cyrillic*', '**/nunito-vietnamese*'], // those alphabets load only if a name needs them
         importScripts: ['push-sw.js'], // cheer notifications
         navigateFallbackDenylist: [/^\/__\//, /^\/api\//], // let Firebase sign-in pages through
       },

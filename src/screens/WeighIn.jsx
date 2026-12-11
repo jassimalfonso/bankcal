@@ -66,7 +66,7 @@ export function WeighCard({ profile, dayLog, today, setDay, updateProfile }) {
   )
 }
 
-function WeighSheet({ r, profile, today, onClose }) {
+export function WeighSheet({ r, profile, today, onClose }) {
   const wins = recentWins(profile, today, 14)
   const drag = useSheetDrag(onClose)
   useEscape(onClose)
@@ -97,7 +97,7 @@ function WeighSheet({ r, profile, today, onClose }) {
         <div className="ws-grid">
           {r.sincePrev != null && <div><span>Since last weigh-in</span><b>{signed(r.sincePrev)}</b></div>}
           {r.count > 2 && <div><span>7-day trend</span><b>{r.trend.toFixed(1)} kg</b></div>}
-          {r.total != null && <div><span>Since {prettyDate(r.since)}</span><b className={r.total < 0 && !r.ms ? 'pos' : ''}>{signed(r.total)}</b></div>}
+          {r.total != null && <div><span>{r.since ? `Since ${prettyDate(r.since)}` : 'Since you started'}</span><b className={r.total < 0 && !r.ms ? 'pos' : ''}>{signed(r.total)}</b></div>}
           {r.perWeek != null && <div><span>Pace</span><b>{signed(r.perWeek, ' kg/wk')}</b></div>}
           {r.bmi && <div><span>BMI</span><b>{r.bmi.bmi}<small> {r.bmi.cat}</small></b></div>}
           {r.budget != null && <div><span>Today’s budget</span><b>{fmt(r.budget)}<small> kcal</small></b></div>}

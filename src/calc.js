@@ -438,7 +438,8 @@ export function weighInReport(profile, todayKey) {
   const prev = pts.at(-2) ?? null, first = pts[0]
   const r1 = (n) => Math.round(n * 10) / 10
   const sincePrev = prev ? r1(now.w - prev.w) : null
-  const total = pts.length > 1 ? r1(now.trend - first.trend) : null
+  const start = startOf(profile) ?? { w: first.w, k: first.k }
+  const total = pts.length > 1 || start.w !== first.w ? r1(now.trend - start.w) : null
   // pace from the trend over the last 2–4 weeks (needs at least 7 days of history)
   const base = pts.find((p) => p.t >= now.t - 28 * DAY)
   const span = (now.t - base.t) / DAY
@@ -446,8 +447,7 @@ export function weighInReport(profile, todayKey) {
   const maintaining = profile.goal === 'maintain'
   const target = !maintaining && +profile.targetWeight > 0 ? +profile.targetWeight : null
   const toGo = target ? r1(Math.max(0, now.w - target)) : null
-  const startW = first.w
-  const done = target && startW > target ? Math.min(1, Math.max(0, (startW - now.w) / (startW - target))) : null
+  const done = target ? goalProgress(profile, now.w) : null
   const eta = target && toGo > 0 && perWeek != null && perWeek < -0.05 ? dayKey(new Date(now.t + (toGo / -perWeek) * 7 * DAY)) : null
   const ms = maintainStatus({ ...profile, weight: now.w })
   const bmi = bmiInfo(now.w, profile.height, profile.bmiStandard ?? 'who')
@@ -469,7 +469,7 @@ export function weighInReport(profile, todayKey) {
   } else if (perWeek == null) {
     headline = sincePrev <= 0 ? 'Off to a good start.' : 'Early days. One number means very little.'
     tip = profile.weighFreq === 'weekly' ? 'See you at next week’s weigh-in. Your pace appears after a couple of weeks.' : 'Keep weighing in each morning. Your trend and pace appear after a week.'
-  } else if (pctWeek > 1 && -perWeek > 1) {
+  } else if (-perWeek > 1 || (pctWeek > 1 && span >= 14)) { // over 1 kg a week, or over 1% a week once the first-fortnight water loss has passed
     headline = 'You’re losing quickly.'
     tip = 'Faster isn’t better. Eat up to your budget, include protein at each meal, and keep your strength sessions so you lose fat, not muscle.'
     tone = 'care'
@@ -485,7 +485,7 @@ export function weighInReport(profile, todayKey) {
     tip = 'No need to make up for it. Log everything for the next three days, including drinks and bites, and the picture usually becomes clear.'
     tone = 'care'
   }
-  return { w: now.w, trend: now.trend, count: pts.length, prevW: prev?.w ?? null, sincePrev, total, since: first.k, perWeek, target, toGo, done, eta, ms, bmi, headline, tip, tone, budget: dailyBudget({ ...profile, weight: now.w }) }
+  return { w: now.w, trend: now.trend, count: pts.length, prevW: prev?.w ?? null, sincePrev, total, since: start.k ?? null, perWeek, target, toGo, done, eta, ms, bmi, headline, tip, tone, budget: dailyBudget({ ...profile, weight: now.w }) }
 }
 
 // What a linked partner can see. Effort always; weight progress only if you switch it on,
@@ -496,9 +496,9 @@ export function partnerProgress({ entries, profile, budgetFor, todayKey }) {
   if (profile.shareWeight) {
     const pts = weightTrend(Object.entries(profile.days ?? {}).filter(([, d]) => +d?.weight > 0).map(([k, d]) => ({ k, t: parseDay(k).getTime(), w: +d.weight })).sort((a, b) => a.t - b.t))
     if (pts.length > 1) {
-      const first = pts[0], last = pts.at(-1), target = profile.goal !== 'maintain' ? +profile.targetWeight : 0
-      out.kgChange = Math.round((last.trend - first.trend) * 10) / 10
-      out.goalPct = target > 0 && first.w > target ? Math.round(Math.min(1, Math.max(0, (first.w - last.w) / (first.w - target))) * 100) : null
+      const last = pts.at(-1), start = startOf(profile) ?? pts[0], g = goalProgress(profile, last.w)
+      out.kgChange = Math.round((last.trend - start.w) * 10) / 10
+      out.goalPct = g == null ? null : Math.round(g * 100)
     }
   }
   return out
@@ -538,8 +538,12 @@ export function weightCheck({ profile, entries, todayKey, windowDays = 42 }) {
   const span = Math.round((pts.at(-1).t - pts[0].t) / DAY)
   if (span < need.days) return { ready: false, weighIns: pts.length, span, need }
   const avg = (xs) => xs.reduce((a, p) => a + p.w, 0) / xs.length
-  const first = avg(pts.filter((p) => p.t < pts[0].t + 7 * DAY))
-  const last = avg(pts.filter((p) => p.t > pts.at(-1).t - 7 * DAY))
+  const firstPts = pts.filter((p) => p.t < pts[0].t + 7 * DAY), lastPts = pts.filter((p) => p.t > pts.at(-1).t - 7 * DAY)
+  const first = avg(firstPts), last = avg(lastPts)
+  // each average sits at the middle of its weigh-ins, so the change between them happened over
+  // the days between those two middles (not the whole span, which would expect too much loss)
+  const mid = (xs) => xs.reduce((a, p) => a + p.t, 0) / xs.length
+  const between = Math.max(1, (mid(lastPts) - mid(firstPts)) / DAY)
   // the deficit over the same days (first weigh-in up to the day before the last)
   const keys = Array.from({ length: span }, (_, i) => dayKey(new Date(pts[0].t + i * DAY)))
   const rows = deficitDays({ entries, profile, keys, todayKey }) ?? []
@@ -547,13 +551,13 @@ export function weightCheck({ profile, entries, todayKey, windowDays = 42 }) {
   const coverage = keys.length ? known.length / keys.length : 0
   if (coverage < 0.5) return { ready: false, weighIns: pts.length, span, coverage, need, reason: 'logging' }
   const perDay = known.reduce((a, r) => a + r.deficit, 0) / known.length // days not logged are assumed average
-  const expected = (perDay * span) / KCAL_PER_KG
+  const expected = (perDay * between) / KCAL_PER_KG
   const actual = first - last
   const gap = actual - expected // + = losing faster than expected
   const close = Math.abs(gap) <= Math.max(0.3, Math.abs(expected) * 0.3)
   // suggest a correction only with enough evidence, and not again within 2 weeks of the last one
   const recent = profile.tdeeAdjustAt && t(todayKey) - t(profile.tdeeAdjustAt) < 14 * DAY
-  const shift = Math.round(((gap * KCAL_PER_KG) / span) / 10) * 10
+  const shift = Math.round(((gap * KCAL_PER_KG) / between) / 10) * 10
   const suggest = !close && !recent && span >= 21 && coverage >= 0.7 && Math.abs(shift) >= 80
     ? Math.max(-400, Math.min(400, shift)) : 0
   return {
@@ -569,6 +573,14 @@ export function startOf(profile) {
   if (+profile.startWeight > 0) return { w: +profile.startWeight, k: profile.startWeightDate ?? null }
   const first = Object.entries(profile.days ?? {}).filter(([, d]) => +d?.weight > 0).sort(([a], [b]) => (a < b ? -1 : 1))[0]
   return first ? { w: +first[1].weight, k: first[0] } : null
+}
+
+// How far along the goal you are, the same everywhere it's shown: from your starting weight
+// (the one you set, or your first weigh-in) to the target. null when there's no loss goal.
+export function goalProgress(profile, nowKg) {
+  const start = startOf(profile), target = profile.goal !== 'maintain' ? +profile.targetWeight : 0
+  if (!start || !(target > 0) || !(start.w > target) || !(nowKg > 0)) return null
+  return Math.min(1, Math.max(0, (start.w - nowKg) / (start.w - target)))
 }
 
 // ───────── Weigh-in schedule ─────────
@@ -735,6 +747,13 @@ export function macrosOf(x, k = 1) {
     out[m] = Math.round(v * k * 10) / 10
   }
   return out
+}
+// Protein and carbs carry 4 kcal a gram, fat 9. Macros can add up to less than the food's calories
+// (alcohol, fibre), but never to clearly more: those are wrong, so they're better left out.
+export function macrosFit(x) {
+  const m = macrosOf(x), kcal = Number(x?.kcal)
+  if (!('p' in m) || !(kcal >= 0)) return true
+  return m.p * 4 + m.c * 4 + m.f * 9 <= kcal * 1.3 + 25
 }
 // A day's totals, and how many of its foods carried macros at all
 export function sumMacros(entries) {

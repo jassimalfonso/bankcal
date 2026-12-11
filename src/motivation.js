@@ -1,3 +1,5 @@
+const fmt = (n) => Math.round(n).toLocaleString('en-US')
+
 // Short, well-known motivational sayings with their usual attribution.
 // One shows each day on the morning card; the close-day screen picks from
 // the "good" or "bounce back" lists.
@@ -5,154 +7,158 @@ export const MOTIVATION = [
   { text: 'The journey of a thousand miles begins with one step.', by: 'Lao Tzu' },
   { text: 'Well done is better than well said.', by: 'Benjamin Franklin' },
   { text: 'Little by little, one travels far.', by: 'Spanish proverb' },
-  { text: 'Discipline is the bridge between goals and accomplishment.', by: 'Jim Rohn' },
   { text: 'Take care of your body. It’s the only place you have to live.', by: 'Jim Rohn' },
   { text: 'Success is the sum of small efforts, repeated day in and day out.', by: 'Robert Collier' },
   { text: 'The best time to plant a tree was 20 years ago. The second best time is now.', by: 'Chinese proverb' },
   { text: 'Motivation is what gets you started. Habit is what keeps you going.', by: 'Jim Ryun' },
-  { text: 'Don’t watch the clock; do what it does. Keep going.', by: 'Sam Levenson' },
   { text: 'A year from now you may wish you had started today.', by: 'Karen Lamb' },
-  { text: 'He who has health has hope; and he who has hope has everything.', by: 'Arabian proverb' },
-  { text: 'Patience is the key to relief.', by: 'Arabic proverb' },
   { text: 'Start where you are. Use what you have. Do what you can.', by: 'Arthur Ashe' },
-  { text: 'You don’t have to be great to start, but you have to start to be great.', by: 'Zig Ziglar' },
   { text: 'Nothing will work unless you do.', by: 'Maya Angelou' },
-  { text: 'Small daily improvements over time lead to stunning results.', by: 'Robin Sharma' },
-  { text: 'Do something today that your future self will thank you for.', by: 'Sean Patrick Flanery' },
   { text: 'We are what we repeatedly do. Excellence, then, is not an act, but a habit.', by: 'Will Durant' },
-  { text: 'Energy and persistence conquer all things.', by: 'Benjamin Franklin' },
-  { text: 'Slow and steady wins the race.', by: 'Aesop' },
-  { text: 'Rome wasn’t built in a day.', by: 'Proverb' },
-  { text: 'Well begun is half done.', by: 'Greek proverb' },
-  { text: 'Many a little makes a mickle.', by: 'Scottish proverb' },
-  { text: 'Constant dripping hollows out a stone.', by: 'Latin proverb' },
-  { text: 'Little strokes fell great oaks.', by: 'Benjamin Franklin' },
-  { text: 'Diligence is the mother of good luck.', by: 'Benjamin Franklin' },
   { text: 'Great things are done by a series of small things brought together.', by: 'Vincent van Gogh' },
-  { text: 'Nothing great was ever achieved without enthusiasm.', by: 'Ralph Waldo Emerson' },
   { text: 'The man who moves a mountain begins by carrying away small stones.', by: 'Chinese proverb' },
+  { text: 'Constant dripping hollows out a stone.', by: 'Latin proverb' },
   { text: 'Patience is bitter, but its fruit is sweet.', by: 'Proverb' },
-  // BankCal's own lines (no author shown)
-  { text: 'Small steps still count as steps.', by: '' },
-  { text: 'You showed up. That’s the hard part done.', by: '' },
-  { text: 'One good choice is enough to start a good day.', by: '' },
-  { text: 'Progress is quiet. Keep listening for it.', by: '' },
-  { text: 'Today doesn’t have to be perfect to be good.', by: '' },
-  { text: 'Drink some water. Future you says thanks.', by: '' },
+  // BankCal’s own lines (no author shown). {name} is the buddy.
+  { text: 'Eat the cake at the party. Log the cake. Enjoy the cake. That’s the whole system.', by: '' },
+  { text: 'Nobody ever finished a walk and said “well, that was a mistake.”', by: '' },
+  { text: 'Protein at breakfast is a favour to 4 pm you.', by: '' },
+  { text: 'Your body keeps the receipts for sleep. Pay it tonight.', by: '' },
+  { text: 'The fridge light is not a sunrise. Go back to bed.', by: '' },
+  { text: 'A banana is fast food. Technically.', by: '' },
+  { text: 'You can’t out-run your fork, but you can out-walk a bad mood.', by: '' },
+  { text: 'Water first. Then decide if you’re hungry or just bored.', by: '' },
+  { text: 'Rice is not the enemy. The third scoop is negotiable.', by: '' },
+  { text: 'The best workout is the one that happens. Even the 10-minute one.', by: '' },
+  { text: 'Hungry at 10 pm? Breakfast is only a sleep away.', by: '' },
+  { text: 'Put the fork down between bites. Old trick. Still works.', by: '' },
+  { text: 'You’re not “being good” or “being bad”. You’re just eating. Relax.', by: '' },
+  { text: 'Half the plate vegetables, the other half whatever makes you happy.', by: '' },
+  { text: 'Take the stairs once today. Your legs love a surprise.', by: '' },
+  { text: 'A 10-minute walk after dinner does more than it has any right to.', by: '' },
+  { text: 'One plate, sitting down, no phone. Food tastes better when you notice it.', by: '' },
+  { text: 'A frappé is a dessert wearing a coffee costume. Allowed. Just know what you ordered.', by: '' },
+  { text: 'Muscles are built while you sleep. That’s not lazy, that’s efficient.', by: '' },
+  { text: 'Weigh the rice once. You’ll never guess wrong again.', by: '' },
+  { text: 'The scale weighs your dinner, your water and your mood. Give it a week before you believe it.', by: '' },
+  { text: 'Future you opens the fridge tomorrow. Leave them something good.', by: '' },
+  { text: 'If you’re going to snack, put it on a plate. Bags have no bottom.', by: '' },
+  { text: 'Shawarma days happen. So do salad days. The average is what counts.', by: '' },
+  { text: 'Friday brunch is a marathon, not a sprint. Pace yourself and enjoy it.', by: '' },
+  { text: 'Karak is a hug in a cup. Count it, then enjoy it.', by: '' },
+  { text: 'Too hot outside? Mall laps count. So do the stairs at home.', by: '' },
+  { text: 'Dates are nature’s sweets. Two is a snack. Ten is a decision.', by: '' },
+  { text: 'Adobo and rice is not a setback. It’s dinner.', by: '' },
+  { text: 'Food isn’t a prize and moving isn’t a punishment. Both are just good for you.', by: '' },
+  { text: 'Drink water like it’s your job. Clock in.', by: '' },
+  { text: 'A short night makes everything look like a snack. Go easy on yourself today.', by: '' },
+  { text: 'Chew slowly. Your stomach texts your brain on a very slow connection.', by: '' },
+  { text: 'Five minutes of stretching is still stretching.', by: '' },
+  { text: 'Logging the “oops” foods is the real flex.', by: '' },
+  { text: 'Don’t compare your week two with someone else’s year two.', by: '' },
+  { text: 'You can’t ruin a day. There’s only ever the next meal.', by: '' },
+  { text: 'Motivation is a visitor. Routine lives here.', by: '' },
+  { text: 'Carrying the groceries is a farmer’s walk with snacks at the end.', by: '' },
+  { text: 'Dance while the rice cooks. Nobody’s watching. Probably.', by: '' },
+  { text: 'Hunger comes in waves. Have a glass of water and see if this one passes.', by: '' },
+  { text: 'You have never once regretted a workout. Check the records.', by: '' },
+  { text: 'Walking is free, legal and available immediately.', by: '' },
+  { text: 'Small plate, big flavour.', by: '' },
   { text: 'A short walk beats a long excuse.', by: '' },
-  { text: 'You’re building something, one ordinary day at a time.', by: '' },
-  { text: 'Slow progress is still progress.', by: '' },
-  { text: 'Be the person your buddy thinks you are.', by: '' },
-  { text: 'Consistency beats intensity, every week of the year.', by: '' },
-  { text: 'Your pace is the right pace.', by: '' },
-  { text: 'The scale tells one small part of the story.', by: '' },
-  { text: 'Look how far you’ve come, not only how far is left.', by: '' },
-  { text: 'Kind to yourself and still moving forward: both are allowed.', by: '' },
-  { text: 'A good day is made of small, boring, brilliant choices.', by: '' },
+  { text: 'Change is a slow cooker, not a microwave.', by: '' },
+  { text: 'Every step counts, including the ones to the fridge and back.', by: '' },
+  { text: 'Hunger is information, not an emergency.', by: '' },
+  { text: 'Be patient with the mirror. It reports late.', by: '' },
+  { text: 'The stairs are free. Just saying.', by: '' },
+  { text: 'Vegetables: surprisingly good once you get to know them.', by: '' },
+  { text: '{name} believes in you. {name} also believes in snacks.', by: '' },
+  { text: 'Take the walk. Thoughts sort themselves out at walking speed.', by: '' },
+  { text: 'Eat the rainbow. The real one, not the sweets. Mostly.', by: '' },
+  { text: 'A plan you enjoy beats a perfect plan you dread.', by: '' },
+  { text: 'Food is fuel, and also joy. Both count.', by: '' },
+  { text: 'The best plan is the one you’ll still be following in June.', by: '' },
   { text: 'You don’t need a fresh start. You need the next step.', by: '' },
   { text: 'Rest is part of the plan.', by: '' },
   { text: 'Habits do the heavy lifting so willpower doesn’t have to.', by: '' },
-  { text: 'Logging it is already a win.', by: '' },
-  { text: 'Do it for the you who wakes up tomorrow.', by: '' },
-  { text: 'Food is fuel, and also joy. Both count.', by: '' },
-  { text: 'Nobody ever regretted a glass of water and a short walk.', by: '' },
-  { text: 'A little better than last month is a lot better than giving up.', by: '' },
-  { text: 'Sleep is a superpower. Use it tonight.', by: '' },
   { text: 'Bodies change slowly, then suddenly.', by: '' },
-  { text: 'Your streak started with one day. So does everything.', by: '' },
-  { text: 'Show up on the dull days. That’s where the change happens.', by: '' },
-  { text: 'There’s no finish line today, only a next step.', by: '' },
-  { text: 'You’re doing better than you think.', by: '' },
-  { text: 'Easy does it. Easy keeps doing it.', by: '' },
-  { text: 'The best plan is the one you’ll still follow in June.', by: '' },
-  { text: 'Vegetables: surprisingly good once you get to know them.', by: '' },
-  { text: 'A calm day is a successful day.', by: '' },
-  { text: 'Every meal is a new page.', by: '' },
-  { text: 'Good things take as long as they take.', by: '' },
   { text: 'You can’t rush a sunrise either.', by: '' },
-  { text: 'Strong is a habit.', by: '' },
-  { text: 'Move a little. Then a little more, if you feel like it.', by: '' },
-  { text: 'What you do most days matters more than what you do some days.', by: '' },
-  { text: 'Patience looks a lot like nothing happening, until it doesn’t.', by: '' },
-  { text: 'Aim for steady, not spotless.', by: '' },
   { text: 'Treat yourself like someone you’re looking after.', by: '' },
-  { text: 'One day at a time is still the fastest way through.', by: '' },
-  { text: 'Your future self is quietly cheering.', by: '' },
-  { text: 'The stairs are free. Just saying.', by: '' },
-  { text: 'Energy comes back to those who spend it.', by: '' },
-  { text: 'Celebrate the small stuff. It’s most of the stuff.', by: '' },
-  { text: 'You’ve done hard things before. This is just a Thursday.', by: '' },
-  { text: 'Keep it simple: eat well, move a bit, sleep enough.', by: '' },
-  { text: 'Trust the boring basics.', by: '' },
-  { text: 'Change is a slow cooker, not a microwave.', by: '' },
-  { text: 'Every step counts, including the ones to the fridge and back.', by: '' },
-  { text: 'Feeling good is a fine reason to keep going.', by: '' },
-  { text: 'Notice one thing your body did well today.', by: '' },
-  { text: 'Hunger is information, not an emergency.', by: '' },
-  { text: 'Breakfast, lunch, dinner: three chances to be kind to yourself.', by: '' },
-  { text: 'The goal is a life you like living on the way there.', by: '' },
-  { text: 'Steady wins. It always has.', by: '' },
-  { text: 'Do today’s bit. Leave tomorrow’s for tomorrow.', by: '' },
-  { text: 'You are allowed to enjoy this.', by: '' },
-  { text: 'A deep breath is a decent place to begin.', by: '' },
-  { text: 'Your buddy believes in you. Your buddy also believes in snacks.', by: '' },
-  { text: 'Keep going. You’re closer than yesterday.', by: '' },
-  { text: 'Little wins pile up when you’re not looking.', by: '' },
-  { text: 'Tired is not the same as stuck.', by: '' },
-  { text: 'Take the walk. Thoughts sort themselves out at walking speed.', by: '' },
-  { text: 'Nothing dramatic needed today. Just the usual good stuff.', by: '' },
-  { text: 'Momentum is built on easy days.', by: '' },
-  { text: 'The person who started is proud of the person who continued.', by: '' },
-  { text: 'Make the next choice a kind one.', by: '' },
-  { text: 'It’s a long game. You’re playing it well.', by: '' },
-  { text: 'Stretch. Sip. Smile. Carry on.', by: '' },
-  { text: 'Good sleep makes tomorrow’s choices easier.', by: '' },
-  { text: 'Some days you fly, some days you stroll. Both go forward.', by: '' },
   { text: 'You don’t have to feel motivated. You only have to begin.', by: '' },
   { text: 'There’s no behind. There’s only where you are.', by: '' },
-  { text: 'Health is a thousand small yeses.', by: '' },
-  { text: 'Eat the rainbow. The real one, not the sweets. Mostly.', by: '' },
-  { text: 'Whatever today brings, you’ve handled days before.', by: '' },
-  { text: 'A plan you enjoy beats a perfect plan you dread.', by: '' },
-  { text: 'Be patient with the mirror. It reports late.', by: '' },
-  { text: 'Today’s effort is tomorrow’s easier.', by: '' },
-  { text: 'Keep the promises you make to yourself, especially the small ones.', by: '' },
-  { text: 'Enjoy your food. Slowly, if you can.', by: '' },
+  { text: 'Tired is not the same as stuck.', by: '' },
+  { text: 'The person who started is proud of the person who continued.', by: '' },
+  { text: 'Kind to yourself and still moving forward: both are allowed.', by: '' },
+  { text: 'Today doesn’t have to be perfect to be good.', by: '' },
+  { text: 'Logging it is already a win.', by: '' },
+  { text: 'The scale tells one small part of the story.', by: '' },
+  { text: 'A little better than last month is a lot better than giving up.', by: '' },
+  { text: 'Patience looks a lot like nothing happening, until it doesn’t.', by: '' },
+  { text: 'Stretch. Sip. Smile. Carry on.', by: '' },
   { text: 'You’re not starting over. You’re carrying on.', by: '' },
-  { text: 'Fresh air is underrated.', by: '' },
-  { text: 'Quiet consistency is loud in the long run.', by: '' },
-  { text: 'Walk like you’ve got somewhere good to be.', by: '' },
-  { text: 'A good routine is a gift you keep opening.', by: '' },
-  { text: 'Enough is a lovely amount.', by: '' },
-  { text: 'Go gently, but go.', by: '' },
   { text: 'Your body is on your team.', by: '' },
-  { text: 'Trust the process. It’s working even when it’s quiet.', by: '' },
-  { text: 'One more glass of water never hurt anyone’s day.', by: '' },
-  { text: 'Showing up counts double on days you didn’t feel like it.', by: '' },
-  { text: 'Better, not perfect.', by: '' },
-  { text: 'Look after today, and the weeks look after themselves.', by: '' },
-  { text: 'You’re allowed to be proud of small things.', by: '' },
-  { text: 'Keep it light. Keep it going.', by: '' },
+  { text: 'The goal is a life you like living on the way there.', by: '' },
+  { text: 'Nothing dramatic needed today. Just the usual good stuff.', by: '' },
+  { text: 'Cook once, eat twice. Tomorrow’s lunch is already sorted.', by: '' },
+  { text: 'Sauces count. So does the joy they bring. Log both. (Only one has a field.)', by: '' },
+  { text: 'Stand up and stretch. Right now is fine. {name} will wait.', by: '' },
+  { text: 'Soup is a hug you can eat, and it fills you up for very little.', by: '' },
+  { text: 'Fruit in the bowl gets eaten. Fruit in the drawer gets forgotten.', by: '' },
+  { text: 'Nobody plans a perfect week. Plan a decent Tuesday.', by: '' },
+  { text: 'Bedtime is a meal plan too: tired people eat more the next day.', by: '' },
+  { text: 'Park a little further away. Free steps, free parking drama.', by: '' },
+  { text: 'You are allowed to leave food on the plate. The plate won’t mind.', by: '' },
+  { text: 'Slow weeks still count. The body keeps working when the scale doesn’t show it.', by: '' },
+  { text: 'Order what you actually want, then enjoy every bite of it.', by: '' },
+  { text: 'Taste it properly. The first three bites are the best ones anyway.', by: '' },
+  { text: 'Breakfast like you mean it. Lunch like you planned it. Dinner like you enjoyed it.', by: '' },
+  { text: 'The gym doesn’t check your outfit. Go anyway.', by: '' },
+  { text: 'Sip the coffee before you sweeten it. You might already like it.', by: '' },
+  { text: 'A handful of nuts is a snack. The jar is a lifestyle.', by: '' },
+  { text: 'Your phone has a step counter. Surprise it today.', by: '' },
+  { text: 'Leftovers are a gift from yesterday’s you.', by: '' },
+  { text: 'Yawning at 3 pm? Try water and a short walk before the vending machine.', by: '' },
+  { text: 'Eating slowly is the cheapest upgrade a meal can get.', by: '' },
+  { text: 'Keep the fruit where you can see it, and the biscuits where you need a chair to reach them.', by: '' },
+  { text: 'One glass of water before each meal. Simple. Oddly effective.', by: '' },
+  { text: 'Stretch like a cat that has nowhere to be.', by: '' },
+  { text: 'Grilled, baked or air-fried: same chicken, lighter landing.', by: '' },
+  { text: 'You’re allowed a favourite food. You’re allowed it this week, too.', by: '' },
+  { text: 'A week is seven tries. You only need most of them.', by: '' },
+  { text: 'Morning sunlight helps you sleep at night. Step outside for five minutes.', by: '' },
+  { text: 'The hardest rep is putting your shoes on.', by: '' },
+  { text: 'Share the dessert. Half the sugar, double the fun.', by: '' },
+  { text: 'Ordering in? Pick the thing you love and add something green.', by: '' },
+  { text: 'Your knees like every kilo you put down. They told {name}.', by: '' },
+  { text: 'Salad is better with something crunchy on top. So is life.', by: '' },
 ]
 
 export const GOOD_DAY = [
   { text: 'Success is the sum of small efforts, repeated day in and day out.', by: 'Robert Collier' },
   { text: 'Well done is better than well said.', by: 'Benjamin Franklin' },
-  { text: 'Small daily improvements over time lead to stunning results.', by: 'Robin Sharma' },
-  { text: 'Motivation is what gets you started. Habit is what keeps you going.', by: 'Jim Ryun' },
-  { text: 'That’s a good day in the bank.', by: '' },
-  { text: 'Nicely done. Quietly brilliant.', by: '' },
-  { text: 'Another solid day. They add up.', by: '' },
-  { text: 'Today went well. Sleep on that.', by: '' },
-  { text: 'Tidy work. See you tomorrow.', by: '' },
-  { text: 'A good day, start to finish.', by: '' },
-  { text: 'You and your buddy make a good team.', by: '' },
-  { text: 'Days like this are how it happens.', by: '' },
-  { text: 'Well played today.', by: '' },
-  { text: 'That’s how it’s done. Rest up.', by: '' },
-  { text: 'Smooth day. Keep that feeling.', by: '' },
-  { text: 'One more good day on the pile.', by: '' },
+  { text: 'That’s a good day in the bank. Sleep on it. Literally.', by: '' },
+  { text: 'Ate well, stayed in budget, still had fun. That’s the trick, and you just did it.', by: '' },
+  { text: 'Today you were the person you were hoping to be this morning.', by: '' },
+  { text: 'Tidy work. {name} is doing a tiny victory lap.', by: '' },
+  { text: 'One more good day on the pile. The pile is getting tall.', by: '' },
+  { text: 'Days like this are exactly how it happens.', by: '' },
+  { text: 'Nothing fancy, nothing forced. Just a good day done.', by: '' },
+  { text: 'Kitchen’s closed, budget’s safe, {name} is proud. Good night.', by: '' },
+  { text: 'You made a hundred small choices today. Enough of them were good ones.', by: '' },
+  { text: 'That’s a wrap. Tomorrow’s budget is already warming up.', by: '' },
 ]
+
+// A line for closing the day on budget that fits what actually happened today
+const STREAK_MARKS = [3, 5, 7, 10, 14, 21, 30, 50, 75, 100, 150, 200, 365]
+export function goodDayLine({ net = 0, budget = 0, moved = 0, streakDays = 0, week = null, name = 'Your buddy' }, dayKey) {
+  const say = (list) => ({ text: pickBy(list, dayKey).replaceAll('{name}', name), by: '' })
+  if (STREAK_MARKS.includes(streakDays)) return say([`${streakDays} days in a row. That’s not luck any more, that’s you.`, `${streakDays} in a row. {name} is telling everyone.`])
+  if (budget > 0 && net > budget * 0.4) return say(['Lots left in the bank today. Make sure you’re eating enough: tomorrow, enjoy your full budget.', 'A very light day. Fine once in a while, but your budget is there to be used. Eat well tomorrow.'])
+  if (moved > 0 && net >= 0) return say(['On budget and you moved. That’s the double.', 'You ate well and you moved today. {name} can’t think of anything to add.', 'Food sorted, body moved. A complete day.'])
+  if (net < 60) return say(['Landed it with almost nothing to spare. Precision work.', 'Right on the line. A perfectly spent budget is a thing of beauty.'])
+  if (week?.days >= 5 && week.net > 0) return say([`Another one on budget, and your week is ${fmt(week.net)} kcal under. Tidy.`, `Good day, good week: ${fmt(week.net)} kcal under across the last ${week.days} days.`])
+  const q = pickBy(GOOD_DAY, dayKey)
+  return { ...q, text: q.text.replaceAll('{name}', name) }
+}
 
 export const BOUNCE_BACK = [
   { text: 'Patience is the key to relief.', by: 'Arabic proverb' },
@@ -215,3 +221,44 @@ export function dailyMotivation(dayKey, list = MOTIVATION, store = typeof localS
   } catch { return pickBy(list, dayKey) }
 }
 
+
+// ───────── A line about you ─────────
+// The morning words react to what you've actually been doing: your streak, yesterday, your week,
+// your weight so far. Facts take turns day by day, with the day's saying getting a turn as well,
+// so it never reads the same two mornings running. Never mentions a miss: a bigger day is just a
+// fresh budget. Returns null when it's the saying's turn (or there's nothing to say yet).
+const TREATS = [[90, 'a banana'], [140, 'a can of cola'], [230, 'a chocolate bar'], [300, 'a slice of pizza'], [450, 'a shawarma'], [550, 'a burger']]
+const CARRIED = [[0.5, 'a football'], [1, 'a litre of water'], [2, 'a laptop'], [3, 'a big bag of rice'], [5, 'a 5-litre water jug'], [7, 'a bowling ball'], [10, 'a packed carry-on bag'], [15, 'a mountain bike']]
+const under = (table, v) => table.filter(([n]) => n <= v).at(-1)?.[1]
+const kg1 = (v) => (Math.round(v * 10) / 10).toFixed(1).replace(/\.0$/, '')
+export function personalLine(f, dayKey) {
+  if (!f) return null
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dayKey))
+  const n = m ? Math.floor(Date.UTC(+m[1], +m[2] - 1, +m[3]) / 86400000) : 0
+  const one = (list) => list[n % list.length]
+  const done = (text) => ({ text: text.replaceAll('{name}', f.name || 'Your buddy'), by: '', personal: true })
+  // moments that only come once: these always get the morning
+  if (f.daysIn >= 1 && f.daysIn <= 3) return done(one([`Day ${f.daysIn}. The only job this week is to log what you eat. That’s it.`, `Day ${f.daysIn}. No rules to learn yet: eat normally, log it, see what you notice.`]))
+  if (f.away >= 3) return done(one(['Good to see you. No catching up needed: today is just today.', '{name} kept your seat warm. Nothing to make up for, just carry on from here.']))
+  if (STREAK_MARKS.includes(f.streakDays)) return done(one([`${f.streakDays} days in a row on budget. {name} has started bragging about you.`, `${f.streakDays} days in a row. At this point it’s just who you are.`]))
+  if ([7, 30, 50, 100, 150, 200, 365].includes(f.daysIn)) return done(`Day ${f.daysIn} with {name}. You’ve logged on ${f.daysLogged} of them. That’s the habit that does the work.`)
+  if (f.goalLeft > 0 && f.goalLeft <= 1) return done(`Only ${kg1(f.goalLeft)} kg to your goal. You can see it from here.`)
+  // everything else takes turns
+  const c = []
+  if (f.streakDays >= 2) c.push(one([`${f.streakDays} days in a row on budget. Today could be ${f.streakDays + 1}.`, `You’re on a ${f.streakDays}-day run. {name} is quietly impressed.`, `${f.streakDays} in a row and counting. Same again today?`]))
+  if (f.yNet != null && f.yNet >= 90) c.push(one([`Yesterday closed ${fmt(f.yNet)} kcal under budget. That’s about ${under(TREATS, f.yNet)} left in the bank.`, `You finished yesterday with ${fmt(f.yNet)} kcal to spare. Nicely judged.`]))
+  else if (f.yNet != null && f.yNet >= 0) c.push(one(['Yesterday landed right on budget. Neatly done.', 'You spent yesterday’s budget almost to the calorie. Precision work.']))
+  else if (f.yNet != null) c.push(one(['Yesterday was a well-fed day. Today’s budget is brand new and doesn’t know a thing about it.', 'Fresh budget, clean slate. Yesterday has already forgotten itself.', '{name} enjoyed yesterday. Today is a normal day, and normal days are the whole plan.']))
+  if (f.ySteps >= 8000) c.push(one([`${fmt(f.ySteps)} steps yesterday. Your shoes would like a word of thanks.`, `You walked ${fmt(f.ySteps)} steps yesterday. That’s roughly ${Math.round(f.ySteps / 1300)} km on foot.`]))
+  if (f.yWorkouts > 0) c.push(one(['You trained yesterday. Whatever feels a bit sore today is proof.', 'Yesterday’s workout is still working for you this morning. Muscles rebuild while you rest.']))
+  if (f.weekLogged >= 4 && f.weekWithin >= f.weekLogged - 1) c.push(one([`${f.weekWithin} of your last ${f.weekLogged} logged days on budget. That’s a pattern, not luck.`, `This week: ${f.weekWithin} days out of ${f.weekLogged} on budget. Whatever you’re doing, keep doing it.`]))
+  if (f.weekWorkouts >= 3) c.push(one([`${f.weekWorkouts} workouts in the last week. Strong is becoming a habit.`, `${f.weekWorkouts} workouts this week. {name} is getting tired just watching.`]))
+  if (f.lostKg >= 0.5) c.push(one([`${kg1(f.lostKg)} kg down since you started. That’s like putting down ${under(CARRIED, f.lostKg)}.`, `You’re carrying ${kg1(f.lostKg)} kg less than when you started. Your knees have noticed.`]))
+  if (f.goalPct >= 25 && f.goalPct < 100) c.push(`${f.goalPct}% of the way to your goal. ${f.goalPct >= 75 ? 'The home stretch.' : f.goalPct >= 50 ? 'More behind you than ahead.' : 'A proper chunk already done.'}`)
+  if (f.trainToday) c.push(one(['It’s one of your training days. Even the short version counts.', 'Training day. Ten minutes is a real workout. So is the full session.']))
+  if (f.weekday === 5) c.push('It’s Friday. Enjoy the weekend food, log it anyway, and let the week’s average do its job.')
+  if (f.weekday === 1) c.push('Monday. Nothing to fix from the weekend. Just a normal breakfast and off you go.')
+  if (!c.length) return null
+  const i = n % (c.length + 1) // the last turn belongs to the day's saying
+  return i < c.length ? done(c[i]) : null
+}

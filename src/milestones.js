@@ -1,6 +1,6 @@
 // Milestones: small wins on the way to the big goal. They reward showing up and effort
 // as much as the scale. Once earned they stay earned (until you start fresh).
-import { weightTrend } from './calc.js'
+import { goalProgress, startOf, weightTrend } from './calc.js'
 
 export const MILESTONES = [
   { id: 'first-log', emoji: '🍽️', label: 'First meal logged', hint: 'Log your first meal' },
@@ -33,10 +33,9 @@ export function reached({ entries, profile, streakDays }) {
   const ticks = vals.reduce((a, d) => a + Object.values(d.habits ?? {}).filter(Boolean).length, 0)
   const notes = vals.filter((d) => d.journal?.text?.trim() || d.journal?.mood).length
   const pts = weightTrend(Object.entries(days).filter(([, d]) => +d?.weight > 0).map(([k, d]) => ({ k, t: new Date(k + 'T12:00').getTime(), w: +d.weight })).sort((a, b) => a.t - b.t))
-  const lost = pts.length > 1 ? pts[0].trend - pts.at(-1).trend : 0
-  const target = profile.goal !== 'maintain' ? +profile.targetWeight : 0
-  const start = pts[0]?.w, now = pts.at(-1)?.w
-  const frac = target > 0 && start > target ? (start - now) / (start - target) : 0
+  const start = startOf(profile)?.w ?? pts[0]?.w, now = pts.at(-1)?.w
+  const lost = pts.length > 1 ? start - pts.at(-1).trend : 0
+  const frac = pts.length ? goalProgress(profile, now) ?? 0 : 0
   const on = {
     'first-log': logged >= 1, 'log-3': logged >= 3, 'log-7': logged >= 7,
     'streak-3': streakDays >= 3, 'streak-7': streakDays >= 7, 'streak-14': streakDays >= 14,

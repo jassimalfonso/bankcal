@@ -5,6 +5,10 @@
 // The partner's notification address is read from shares/{to} *with the caller's own sign-in*,
 // so Firestore's rules decide: only a linked partner can read it, so only a partner can notify.
 import { createRemoteJWKSet, jwtVerify } from 'jose'
+import { accessToken } from './admin.js'
+
+// push.<device id> as a Firestore field path (ids can start with a digit, so they're quoted)
+export const deadPath = (id) => `push.\`${String(id).replace(/[`\\]/g, '')}\``
 
 const PROJECT = 'bankcal-2d763'
 const JWKS = createRemoteJWKSet(new URL('https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com'))
@@ -53,7 +57,8 @@ export default async function handler(req, res) {
   if (!r.ok) return res.status(r.status === 404 ? 404 : 403).json({ error: 'Not linked with this partner.' })
   const fields = Object.fromEntries(Object.entries((await r.json()).fields ?? {}).map(([k, v]) => [k, plain(v)]))
   if (!(fields.partners ?? []).includes(me)) return res.status(403).json({ error: 'Not linked with this partner.' })
-  const subs = Object.values(fields.push ?? {}).filter((s) => s?.endpoint && s?.keys?.p256dh && s?.keys?.auth)
+  const devices = Object.entries(fields.push ?? {}).filter(([, s]) => s?.endpoint && s?.keys?.p256dh && s?.keys?.auth)
+  const subs = devices.map(([, s]) => s)
   if (!subs.length) return res.json({ sent: 0 }) // they haven't turned notifications on
 
   const from = fields.cheers?.[me]?.name || 'Your partner'
@@ -69,5 +74,15 @@ export default async function handler(req, res) {
   const webpush = await import('web-push') // loaded only when sending
   webpush.setVapidDetails('https://bankcal.vercel.app', pub, priv)
   const out = await Promise.allSettled(subs.map((s) => webpush.sendNotification(s, payload, { TTL: 12 * 3600, urgency: 'normal' })))
-  return res.json({ sent: out.filter((x) => x.status === 'fulfilled').length })
+  // A phone that was reset or had BankCal removed leaves a dead address behind (the push service
+  // answers 404 or 410). Clear those out so they aren't tried on every cheer.
+  const dead = devices.filter((_, i) => out[i].status === 'rejected' && [404, 410].includes(out[i].reason?.statusCode)).map(([id]) => id)
+  if (dead.length && process.env.FIREBASE_SERVICE_ACCOUNT) {
+    try {
+      const at = await accessToken(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT))
+      await fetch(`${FS}:commit`, { method: 'POST', headers: { authorization: `Bearer ${at}`, 'content-type': 'application/json' },
+        body: JSON.stringify({ writes: [{ update: { name: `projects/${PROJECT}/databases/(default)/documents/shares/${to}`, fields: {} }, updateMask: { fieldPaths: dead.map(deadPath) }, currentDocument: { exists: true } }] }) })
+    } catch { /* tidying up is optional */ }
+  }
+  return res.json({ sent: out.filter((x) => x.status === 'fulfilled').length, devices: subs.length })
 }
