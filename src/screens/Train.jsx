@@ -424,9 +424,9 @@ function ExerciseSheet({ ex, level, tweak, onTweak, profile, kg, fav, onFav, onK
           <div className="ex-grid">
             <div><span>Sets</span>
               <div className="dose-step">
-                <button onClick={() => onTweak({ sets: Math.max(1, L.sets - 1) })} aria-label="One set fewer">−</button>
-                <b>{L.sets}</b>
-                <button onClick={() => onTweak({ sets: Math.min(8, L.sets + 1) })} aria-label="One set more">+</button>
+                <button className="pm minus" disabled={L.sets <= 1} onClick={() => onTweak({ sets: Math.max(1, L.sets - 1) })} aria-label="One set fewer" />
+                <b aria-live="polite">{L.sets}</b>
+                <button className="pm plus" disabled={L.sets >= 8} onClick={() => onTweak({ sets: Math.min(8, L.sets + 1) })} aria-label="One set more" />
               </div>
             </div>
             <label><span>Reps</span><input className="dose-reps" value={reps} aria-label={`Reps for ${ex.name}`} onChange={(e) => { setReps(e.target.value); onTweak({ reps: e.target.value.trim() || null }) }} /></label>

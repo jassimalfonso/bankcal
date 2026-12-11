@@ -420,11 +420,11 @@ function Bank({ user }) {
       {plus && (
         <div className="plus-menu" role="menu">
           {!heldPlus && <p className="plus-tip">Tip: hold + to go straight to Log food</p>}
-          <div className="plus-pair">
-            <button role="menuitem" onClick={() => { setPlus(false); setQuick('weight') }}><span>⚖️</span><b>Weight</b></button>
-            <button role="menuitem" onClick={() => { setPlus(false); setQuick('sleep') }}><span>😴</span><b>Sleep</b></button>
+          <div className="plus-quick">
+            <button role="menuitem" onClick={() => { setPlus(false); setAdding({ peek: true }) }} aria-label="Check a food: see its calories, nothing logged"><span>🔍</span><b>Check</b></button>
+            <button role="menuitem" onClick={() => { setPlus(false); setQuick('weight') }} aria-label="Log your weight"><span>⚖️</span><b>Weight</b></button>
+            <button role="menuitem" onClick={() => { setPlus(false); setQuick('sleep') }} aria-label="Log last night’s sleep"><span>😴</span><b>Sleep</b></button>
           </div>
-          <button role="menuitem" className="plus-check" onClick={() => { setPlus(false); setAdding({ peek: true }) }}><span>🔍</span><b>Check a food</b><small>See its calories, nothing logged</small></button>
           <button role="menuitem" onClick={() => { setPlus(false); setWorking(true) }}><span>💪</span><b>Log a workout</b><small>Deposit calories</small></button>
           <button role="menuitem" onClick={() => { setPlus(false); setAdding(true) }}><span>🍽️</span><b>Log food</b><small>Spend calories</small></button>
         </div>

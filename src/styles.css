@@ -940,12 +940,12 @@ button.hello-back, .hello-back { animation: fade 0.5s var(--ease) both; }
 .ex-levels span { display: inline-block; min-width: 64px; font-weight: 850; color: var(--accent); }
 .ex-levels .use-lv { margin-left: 4px; padding: 4px 2px; color: var(--accent); font-size: 14px; font-weight: 850; }
 /* your own sets and reps in the exercise sheet */
-.dose-step { display: flex; align-items: center; gap: 12px; margin-top: 2px; }
-.dose-step b { min-width: 20px; text-align: center; }
+.dose-step { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; }
+.dose-step b { flex: 1; min-width: 20px; text-align: center; font-size: 20px; font-variant-numeric: tabular-nums; }
 /* in the sheet: sets and rest side by side, reps full width below so "10–12 each arm" fits and is easy to type */
 .ex-grid:has(> label) { grid-template-columns: 1fr 1fr; }
 .ex-grid:has(> label) > label { grid-column: 1 / -1; grid-row: 2; }
-.dose-step button { width: 32px; height: 32px; border-radius: 99px; background: var(--soft); color: var(--accent); font-size: 21px; font-weight: 850; line-height: 1; }
+
 .ex-grid > label { display: block; padding: 10px; border-radius: 12px; background: var(--card); }
 .dose-reps { width: 100%; margin-top: 2px; padding: 4px 0; border: 0; border-bottom: 2px solid var(--line); background: transparent; color: var(--ink); font: inherit; font-size: 16px; font-weight: 850; }
 .dose-reps:focus { outline: none; border-bottom-color: var(--accent); }
@@ -2706,17 +2706,25 @@ input, textarea, [contenteditable] { -webkit-user-select: text; user-select: tex
 .ex-do { margin-bottom: 10px; }
 @media (prefers-reduced-motion: reduce) { .sp-prog i { transition: none; } }
 
-/* + menu: weight and sleep sit side by side above the bigger actions */
-.plus-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; min-width: 230px; }
-.plus-menu .plus-pair button { min-width: 0; grid-template-columns: 36px auto; grid-template-rows: auto; column-gap: 8px; padding: 10px 14px 10px 10px; }
-.plus-menu .plus-pair button span { grid-row: auto; width: 36px; height: 36px; font-size: 18px; border-radius: 12px; }
-.plus-menu .plus-pair button b { font-size: 15px; }
+/* + menu: the two main actions are big cards; the three quick ones share one slim row above them */
+.plus-quick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; min-width: 230px; padding: 6px; border-radius: 22px; background: var(--card); box-shadow: 0 14px 34px -12px rgba(30, 20, 60, 0.35); animation: plus-in 0.32s var(--spring) both; }
+.plus-menu .plus-quick button { min-width: 0; display: grid; grid-template-columns: 1fr; grid-template-rows: auto auto; justify-items: center; row-gap: 2px; padding: 8px 4px 6px; border-radius: 16px; background: none; box-shadow: none; animation: none; text-align: center; }
+.plus-menu .plus-quick button + button { box-shadow: -1px 0 0 var(--line); border-radius: 0 16px 16px 0; }
+.plus-menu .plus-quick button span { grid-row: auto; width: auto; height: auto; background: none; font-size: 22px; line-height: 1.2; }
+.plus-menu .plus-quick button b { font-size: 13px; font-weight: 800; color: var(--muted); }
+.plus-menu .plus-quick button:active { background: var(--soft); transform: none; }
+/* − and + drawn as bars, so they sit dead centre in their circle on every phone and font */
+.pm { position: relative; flex: none; display: block; padding: 0; width: 40px; height: 40px; border-radius: 99px; background: var(--soft); color: var(--accent); font-size: 0; touch-action: manipulation; transition: transform 0.12s, opacity 0.15s; }
+.pm::before, .pm.plus::after { content: ''; position: absolute; left: 50%; top: 50%; width: 14px; height: 2.6px; margin: -1.3px 0 0 -7px; border-radius: 2px; background: currentColor; }
+.pm.plus::after { transform: rotate(90deg); }
+.pm:active { transform: scale(0.9); }
+.pm:disabled { opacity: 0.35; }
 /* Quick weight and sleep */
 .quick-log { text-align: center; }
 .quick-log .sheet-head { text-align: left; }
 .ql-dial { display: grid; grid-template-columns: 64px 1fr 64px; align-items: center; gap: 10px; margin: 6px 0 10px; }
-.ql-dial > button { width: 64px; height: 64px; border-radius: 22px; background: var(--soft); font-size: 30px; font-weight: 800; color: var(--ink); touch-action: manipulation; }
-.ql-dial > button:active { transform: scale(0.95); }
+.ql-dial > .pm { width: 64px; height: 64px; border-radius: 22px; color: var(--ink); }
+.ql-dial > .pm::before, .ql-dial > .pm.plus::after { width: 20px; height: 3.2px; margin: -1.6px 0 0 -10px; }
 .ql-dial label { display: flex; align-items: baseline; justify-content: center; gap: 6px; padding: 10px 8px; border-radius: 22px; background: var(--bg); }
 .ql-dial input { width: 4.2ch; min-width: 0; border: 0; background: none; text-align: center; font: inherit; font-size: 44px; font-weight: 900; font-variant-numeric: tabular-nums; color: var(--ink); padding: 0; }
 .ql-dial label span { font-size: 16px; font-weight: 800; color: var(--muted); }

@@ -30,9 +30,9 @@ export function QuickWeight({ profile, dayLog, onSave, onClose }) {
           <button type="button" className="icon-btn" onClick={onClose} aria-label="Close"><IconClose /></button>
         </div>
         <div className="ql-dial">
-          <button type="button" className="holdable" {...less} aria-label="0.1 kg less">−</button>
+          <button type="button" className="holdable pm minus" {...less} aria-label="0.1 kg less" />
           <label><input inputMode="decimal" value={v} onFocus={(e) => e.target.select()} onChange={(e) => setV(e.target.value.replace(',', '.').replace(/[^\d.]/g, '').slice(0, 5))} aria-label="Weight in kg" /><span>kg</span></label>
-          <button type="button" className="holdable" {...more} aria-label="0.1 kg more">+</button>
+          <button type="button" className="holdable pm plus" {...more} aria-label="0.1 kg more" />
         </div>
         <p className="ql-note">{!ok ? 'Type your weight in kg.' : diff === 0 ? `Starts at your last weigh-in (${last.toFixed(1)} kg). Tap − or +, or hold to go faster.` : `${diff > 0 ? '+' : '−'}${Math.abs(diff).toFixed(1)} kg from your last weigh-in.`}</p>
         <button className="btn-primary" disabled={!ok}>Save</button>
