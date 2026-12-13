@@ -73,9 +73,9 @@ export function Words({ words, compact = false, acts = null }) {
       )}
       {words.motivation && (
         <div className="w-motive-wrap">
-          {words.motivation.personal
-            ? <p className="w-motive mine">{words.motivation.text}</p>
-            : <><p className="w-motive">“{words.motivation.text}”{words.motivation.by ? <span> — {words.motivation.by}</span> : null}</p><Acts it={items.motivation} acts={acts} /></>}
+          <blockquote className="w-motive"><p>“{words.motivation.text}”</p>{words.motivation.by ? <cite>{words.motivation.by}</cite> : null}</blockquote>
+          <Acts it={items.motivation} acts={acts} />
+          {words.forYou && <p className="w-foryou">{words.forYou}</p>}
         </div>
       )}
     </div>
@@ -108,7 +108,7 @@ export function MorningCard({ profile, words, yesterday, streakDays, birthday, o
         <IconShare size={18} /><span>Share</span>{isNew && <i>New</i>}
       </button>
       {sharing && <ShareSheet kind="morning" title="Share my morning" file="my-morning.png" buddies={[profile.character]} notify={notify}
-        data={{ words: { ...words, motivation: words.saying ?? words.motivation }, name: profile.name, greeting: helloFor(), streakDays }} onClose={() => setSharing(false)} />}
+        data={{ words, name: profile.name, greeting: helloFor(), streakDays }} onClose={() => setSharing(false)} />}
       {birthday && <div className="confetti" aria-hidden="true">{Array.from({ length: 18 }, (_, i) => <i key={i} style={{ '--i': i }} />)}</div>}
 
       {step === 0 ? (

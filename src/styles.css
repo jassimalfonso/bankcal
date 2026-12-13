@@ -578,8 +578,11 @@ body, .screen, .card, .tabbar, .fab, .tab, .ring-fill { transition: background-c
 .w-reflect { margin: 0 14px; padding: 14px 0 16px; border-top: 1px solid var(--line); font-size: 16px; line-height: 1.62; font-weight: 500; color: color-mix(in srgb, var(--ink) 80%, var(--muted)); text-wrap: pretty; opacity: 0; transform: translateY(-4px); transition: opacity 0.35s, transform 0.45s var(--ease); }
 .w-fold.open .w-reflect { opacity: 1; transform: none; transition-delay: 0.08s; }
 .w-motive { margin: 0 6px 6px; padding: 12px 10px 10px; border-radius: 14px; background: var(--soft); font-size: 14px; line-height: 1.45; font-weight: 600; color: color-mix(in srgb, var(--ink) 70%, var(--muted)); font-style: italic; text-wrap: pretty; }
-.w-motive.mine { font-style: normal; font-weight: 700; color: var(--ink); }
-.w-motive span { font-style: normal; font-weight: 700; white-space: nowrap; color: var(--muted); }
+.w-motive p { margin: 0; font-style: normal; font-size: 15.5px; line-height: 1.45; font-weight: 700; color: var(--ink); text-wrap: balance; }
+.w-motive cite { display: block; margin-top: 6px; font-style: normal; font-size: 13px; font-weight: 800; color: var(--muted); }
+.w-motive cite::before { content: '— '; }
+.w-foryou { margin: 8px 8px 4px; font-size: 13.5px; line-height: 1.45; font-weight: 700; color: var(--muted); }
+.w-foryou::before { content: '✨ '; }
 .daily-card .words { margin-top: 14px; text-align: left; }
 .daily-card .w-verse { padding: 0; }
 .daily-card .w-reflect { margin: 0; }

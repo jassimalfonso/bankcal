@@ -127,3 +127,19 @@ test('the ring line reads the day: time, meals, what is left, steps', async () =
   assert.match(afterLog({ kind: 'steps', steps: 6500 }), /5\.0 km/)
   assert.equal(afterLog({ kind: 'spend', left: null, budget: null }), '')
 })
+
+test('quotes are spread out: no theme two days running, no author twice in a fortnight', async () => {
+  const { spread, MOTIVATION: M } = await import('../src/motivation.js')
+  assert.ok(M.filter((m) => m.by).length >= 70) // mostly real quotes
+  assert.equal(new Set(M.map((m) => m.text)).size, M.length) // no duplicates
+  for (let run = 0; run < 20; run++) {
+    const order = M.map((_, i) => i).sort(() => Math.random() - 0.5)
+    const out = spread(order, M)
+    assert.deepEqual([...out].sort((a, b) => a - b), M.map((_, i) => i)) // every line used exactly once
+    const first = out.slice(0, 90) // the first three months, before the leftovers at the tail
+    for (let i = 1; i < first.length; i++) {
+      assert.notEqual(M[first[i]].t, M[first[i - 1]].t, `same theme two days running at day ${i}`)
+      if (M[first[i]].by) assert.ok(!first.slice(Math.max(0, i - 14), i).some((j) => M[j].by === M[first[i]].by), `${M[first[i]].by} twice in a fortnight`)
+    }
+  }
+})

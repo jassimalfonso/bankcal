@@ -303,7 +303,7 @@ function Bank({ user }) {
       goalPct: g == null ? 0 : Math.round(g * 100), goalLeft: g != null && +pf.targetWeight > 0 ? Math.round((pf.weight - pf.targetWeight) * 10) / 10 : 0,
       trainToday: !!tp?.id && tp.last !== today && (tp.weekdays ?? []).includes(WEEKDAYS[(new Date(today + 'T12:00').getDay() + 6) % 7]),
     } : null
-    return { ...words0, saying, motivation: personalLine(facts, today) ?? saying }
+    return { ...words0, motivation: saying, forYou: personalLine(facts, today)?.text ?? null }
   }, [words0.verse?.text, words0.motivation?.text, today, entries.length, streakDays, pf.name, pf.weight, pf.targetWeight, pf.goal, pf.trainPlan?.id, pf.trainPlan?.last, todays.length === 0]) // eslint-disable-line react-hooks/exhaustive-deps
   // Log a food for today; the same food again in the same meal bumps that line's quantity instead
   const logFood = (e) => {
