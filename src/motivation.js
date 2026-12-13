@@ -262,3 +262,58 @@ export function personalLine(f, dayKey) {
   const i = n % (c.length + 1) // the last turn belongs to the day's saying
   return i < c.length ? done(c[i]) : null
 }
+
+// ───────── Lines that do some work ─────────
+// The line under the ring isn't decoration: it reads the day so far (the time, what's logged,
+// what's left, steps, training) and says the most useful true thing, with real numbers.
+// It changes through the day. Never a telling-off: a bigger day keeps its light lines.
+const LIGHT_IDEAS = [[400, 'a proper plate: grilled chicken, rice and veg'], [250, 'eggs on toast or a bowl of soup'], [150, 'yoghurt and fruit'], [80, 'a banana or a boiled egg'], [0, 'a cup of tea']]
+const ideaFor = (kcal) => LIGHT_IDEAS.find(([n]) => kcal >= n)[1]
+const dayNum = (dayKey) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dayKey)); return m ? Math.floor(Date.UTC(+m[1], +m[2] - 1, +m[3]) / 86400000) : 0 }
+const round10 = (n) => Math.round(n / 10) * 10
+
+export function ringLine(c, dayKey) {
+  const { name = 'Your buddy', budget, spent = 0, week = null, hour = 12, meals = [], steps = 0, stepsGoal = 8000, burned = 0, workouts = 0, closed = false } = c
+  if (budget == null) return `${name} is asleep until you set a daily budget.`
+  const left = budget - spent, n = dayNum(dayKey)
+  const say = (list) => list[(n + Math.floor(hour / 4)) % list.length].replaceAll('{name}', name)
+  // above budget is no big deal: a light line, plus the week for perspective
+  if (left < 0) return `${pickBy(left < -0.3 * budget ? FOOD_COMA : BIG_DAY, dayKey).replaceAll('{name}', name)}${week?.days > 1 && week.net >= 0 ? ` Your week is still ${fmt(week.net)} kcal under.` : ''}`
+  if (closed) return say([`Day closed with ${fmt(left)} kcal in the bank. {name} is off duty.`, `All done for today, ${fmt(left)} kcal to spare. See you in the morning.`])
+  const has = (m) => meals.includes(m)
+  if (spent === 0) {
+    if (hour < 11) return pickBy(RING_LINES.full, dayKey).replaceAll('{name}', name)
+    if (hour < 16) return say(['Nothing logged yet. If you’ve eaten, add it now while you remember what it was.', '{name} hasn’t seen any food today. Had breakfast? Pop it in.'])
+    return say([`The whole ${fmt(budget)} is still here. Add what you’ve had today and {name} will do the maths.`, 'A quiet log today. Even a rough entry beats a blank page.'])
+  }
+  const c2 = []
+  const share = left / budget
+  if (share < 0.15) {
+    c2.push(`${fmt(left)} kcal left 😅 That’s ${ideaFor(left)}.`)
+  } else {
+    // what's left, split over the meals still to come
+    if (hour < 11 && !has('lunch') && !has('dinner')) c2.push(`${fmt(left)} left for lunch and dinner: about ${fmt(round10(left * 0.45))} and ${fmt(round10(left * 0.55))}.`)
+    else if (hour < 17 && !has('dinner')) c2.push(share > 0.45 ? `${fmt(left)} left for dinner and a snack. Comfortable.` : `${fmt(left)} left for dinner. That’s ${ideaFor(left)}.`)
+    else if (hour >= 17 && hour < 21 && !has('dinner')) c2.push(share > 0.4 ? `Plenty for dinner: ${fmt(left)} kcal. Eat properly, you’ve got the room.` : `${fmt(left)} kcal for dinner. That’s ${ideaFor(left)}.`)
+    else if (hour >= 21) c2.push(share > 0.35 ? `${fmt(left)} kcal still unspent. If you’re hungry, eat. If not, close the day and bank it.` : `Kitchen’s nearly closed with ${fmt(left)} to spare. Close the day whenever you’re ready.`)
+    if (!c2.length) c2.push(pickBy(share < 0.5 ? RING_LINES.half : RING_LINES.light, dayKey)) // nothing specific to say: a friendly one
+  }
+  if (burned >= 80) c2.push(workouts > 0 ? `You trained today: ${fmt(burned)} kcal moved. {name} felt that.` : `${fmt(burned)} kcal burned just by moving around today.`)
+  if (hour >= 14 && hour < 22 && steps >= stepsGoal * 0.6 && steps < stepsGoal) c2.push(`${fmt(stepsGoal - steps)} steps to your ${fmt(stepsGoal)}. About ${Math.max(1, Math.round((stepsGoal - steps) / 110))} minutes of walking.`)
+  if (week?.days >= 3 && week.net > 0 && hour >= 12) c2.push(`Your week is ${fmt(week.net)} kcal under so far. Today is adding to it.`)
+  return say(c2)
+}
+
+// One more line on the slip that pops up after logging: what that entry means for the rest of the day
+export function afterLog({ kind, left = null, budget = null, kcal = 0, hour = 12, steps = 0, name = 'Your buddy' }, key = 0) {
+  const one = (list) => list[Math.abs(Math.round(key)) % list.length].replaceAll('{name}', name)
+  if (kind === 'steps') return steps > 0 ? `About ${(steps / 1300).toFixed(1)} km on foot today.` : ''
+  if (kind === 'deposit') return one(['Tonight’s sleep just got better.', '{name} felt that one.', 'Done is better than perfect. And that’s done.', 'That’s one for the body and one for the mood.'])
+  if (kind !== 'spend' || left == null || !budget) return ''
+  if (left < 0) return one(['A bigger day. No big deal.', '{name} enjoyed that too.'])
+  if (left < budget * 0.15) return `Enough left for ${ideaFor(left)}.`
+  if (kcal >= budget * 0.45) return one(['A proper feast. Go lighter on the next one and you’re fine.', 'Big one. Plenty of day left to balance it.'])
+  if (hour < 11) return `About ${fmt(round10(left * 0.45))} for lunch and ${fmt(round10(left * 0.55))} for dinner.`
+  if (hour < 17) return left > budget * 0.45 ? 'Plenty left for dinner.' : `Dinner idea: ${ideaFor(left * 0.9)}.`
+  return left > budget * 0.25 ? 'Still room if you’re hungry later.' : 'Nicely judged for the evening.'
+}

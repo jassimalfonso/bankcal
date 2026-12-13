@@ -2736,3 +2736,6 @@ input, textarea, [contenteditable] { -webkit-user-select: text; user-select: tex
 
 /* A celebration never sits on top of a sheet's buttons: while a sheet is open it floats at the top */
 body:has(.sheet-wrap) .buddy-cheer { bottom: auto; top: calc(env(safe-area-inset-top, 0px) + 10px); }
+
+/* the slip after logging: one more line on what it means for the rest of the day */
+.receipt .rc-text em { font-style: normal; font-size: 13.5px; font-weight: 750; color: var(--ink); margin-top: 2px; }

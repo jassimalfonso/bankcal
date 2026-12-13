@@ -108,3 +108,22 @@ test('motivation: a big pool with no duplicates, and no repeats until the list h
   assert.equal(dailyMotivation('2026-01-05', MOTIVATION, { getItem: () => JSON.stringify({ day: '2026-01-05', order: [3], at: 0, n: MOTIVATION.length }), setItem() {} }), MOTIVATION[3]) // same all day
   assert.notEqual(pickBy(RING_LINES.full, '2026-11-30'), pickBy(RING_LINES.full, '2026-12-01')) // changes across a month end too
 })
+
+test('the ring line reads the day: time, meals, what is left, steps', async () => {
+  const { ringLine, afterLog } = await import('../src/motivation.js')
+  const base = { name: 'Egg', budget: 1800 }
+  const day = '2026-12-14'
+  assert.match(ringLine({ ...base, spent: 400, hour: 9, meals: ['breakfast'] }, day), /1,400 left for lunch and dinner: about 630 and 770/)
+  assert.match(ringLine({ ...base, spent: 0, hour: 13 }, day), /logged|food today/i)
+  assert.match(ringLine({ ...base, spent: 1650, hour: 19, meals: ['breakfast', 'lunch', 'dinner'] }, day), /150 kcal left|😅/)
+  assert.match(ringLine({ ...base, spent: 2100, hour: 20 }, day), /./) // a bigger day still gets a light line
+  // every line through a whole day stays kind, with no leftover placeholders
+  for (let h = 5; h < 24; h++) for (const spent of [0, 300, 900, 1500, 1750, 2400]) {
+    const t = ringLine({ ...base, spent, hour: h, meals: spent ? ['breakfast'] : [], steps: 6000, burned: 120, week: { days: 4, net: 500 } }, day)
+    assert.ok(t.length > 8 && !/\{name\}|undefined|NaN/.test(t), t)
+    assert.doesNotMatch(t, /fail|cheat|guilt|burn it off|make up for|too much|over budget/i, t)
+  }
+  assert.match(afterLog({ kind: 'spend', left: 1300, budget: 1800, kcal: 500, hour: 8 }), /590 for lunch and 720 for dinner/)
+  assert.match(afterLog({ kind: 'steps', steps: 6500 }), /5\.0 km/)
+  assert.equal(afterLog({ kind: 'spend', left: null, budget: null }), '')
+})

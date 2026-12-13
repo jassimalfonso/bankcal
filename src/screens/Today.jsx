@@ -19,19 +19,7 @@ import { WeighCard } from './WeighIn'
 import { weekTicks } from '../habits'
 import Activity from './Activity'
 import { WordsCard } from './DailyCards'
-import { BIG_DAY, FOOD_COMA, RING_LINES, pickBy } from '../motivation'
-
-function message(name, budget, spent, week) {
-  if (budget == null) return `${name} is asleep until you set a daily budget.`
-  const left = budget - spent
-  // above budget is no big deal: a light line, plus the week for perspective
-  if (left < 0) return `${pickBy(left < -0.3 * budget ? FOOD_COMA : BIG_DAY, dayKey()).replaceAll('{name}', name)}${week?.days > 1 && week.net >= 0 ? ` Your week is still ${fmt(week.net)} kcal under.` : ''}`
-  const say = (k) => pickBy(RING_LINES[k], dayKey()).replaceAll('{name}', name)
-  if (spent === 0) return say('full')
-  if (left / budget < 0.15) return say('low')
-  if (left / budget < 0.5) return say('half')
-  return say('light')
-}
+import { ringLine } from '../motivation'
 
 export function Ring({ value, size = 190, stroke = 18, children }) {
   const r = (size - stroke) / 2
@@ -170,7 +158,7 @@ export default function Today(props) {
           <div className="hero-setup">
             <p className="hero-msg">{(() => {
               const m = missingFor(profile)
-              if (!m.length) return message(profile.name, budget, spent)
+              if (!m.length) return ringLine({ name: profile.name, budget, spent }, props.today)
               const list = m.length > 1 ? `${m.slice(0, -1).join(', ')} and ${m.at(-1)}` : m[0]
               return `${profile.name} is asleep. Add ${list} so BankCal can work out your daily budget.`
             })()}</p>
@@ -182,7 +170,7 @@ export default function Today(props) {
               <b>{fmt(shownLeft ?? 0)}</b>
               <span>{party ? 'kcal enjoyed' : over ? 'kcal extra today' : 'kcal left'}</span>
             </div>
-            <p className="hero-msg">{party ? `${profile.name} is celebrating with you. Enjoy every bite.` : message(profile.name, budget, spent, props.week)}</p>
+            <p className="hero-msg">{party ? `${profile.name} is celebrating with you. Enjoy every bite.` : ringLine({ name: profile.name, budget, spent, week: props.week, hour: new Date().getHours(), meals: [...new Set(todays.map((e) => e.meal))], steps: +props.dayLog?.steps || 0, stepsGoal: +profile.stepsGoal || 8000, burned: earn?.total ?? 0, workouts: props.dayLog?.workouts?.length ?? 0, closed: !!props.dayLog?.closed }, props.today)}</p>
             {props.focus && <button className="focus-chip" onClick={() => props.focus.go === 'train' ? props.goTab('train') : props.focus.go === 'habits' ? goSetup('habits') : null}><span>One thing today</span>{props.focus.emoji} {props.focus.text}</button>}
             {todays.length > 0 && (props.closed
               ? <p className="day-closed">🌙 Day closed <button className="link-btn" onClick={props.reopenDay}>Reopen</button></p>

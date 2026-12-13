@@ -15,7 +15,7 @@ import Swipeable from './Swipeable'
 import ErrorBoundary from './ErrorBoundary'
 import { applyUpdate, onUpdateReady } from './update'
 import { WEEKDAYS, myWorkouts, partnerWorkouts, sameDose, withMoreSets } from './training'
-import { personalLine } from './motivation'
+import { afterLog, personalLine } from './motivation'
 
 const DEMO = import.meta.env.MODE === 'demo'
 import { fmtSleep, sleepHours, weighInReport, goalProgress, startOf, weekSummary, burnShare, weekBalance, vacationOn, partnerProgress, dailyBudget, dayKey, earned, fmt, isBedtime, isBirthday, isWindDown, logicalDayKey, streak, streakInfo, describeWorkout, DEFAULT_BED, workoutKcal, WORKOUTS } from './calc'
@@ -232,12 +232,14 @@ function Bank({ user }) {
     clearTimeout(receiptTimer.current)
     const left0 = budgetRef.current
     const left = left0 == null ? null : kind === 'spend' ? left0 - kcal : left0 + kcal
-    setReceiptMsg({ kind, what, kcal, left, undo, key: Date.now() })
+    const more = afterLog({ kind, left, budget: budgetNow.current, kcal, hour: new Date().getHours(), steps: kind === 'steps' ? +(String(what).match(/([\d,]+) (?:steps )?today/)?.[1] ?? '0').replace(/,/g, '') : 0, name: nameRef.current }, Date.now() / 1000)
+    setReceiptMsg({ kind, what, kcal, left, undo, more, key: Date.now() })
     receiptTimer.current = setTimeout(() => setReceiptMsg(null), 4500)
     if (id) { setFresh(id); setTimeout(() => setFresh((f) => (f === id ? null : f)), 2200) }
     try { navigator.vibrate?.(kind === 'spend' ? 12 : [10, 40, 10]) } catch { /* not allowed yet */ }
   }
   const budgetRef = useRef(null)
+  const budgetNow = useRef(null), nameRef = useRef('')
   const notify = (text, undo) => {
     clearTimeout(toastTimer.current)
     setToast({ text, undo, key: Date.now() })
@@ -273,6 +275,8 @@ function Bank({ user }) {
   const budgetFor = (key) => { if (pf.days?.[key]?.party) return null; const b = key === today ? base : (pf.days?.[key]?.base ?? base); return b != null ? b + Math.round(earned(pf.days?.[key], pf.weight).total * share) : null }
   const spent = todays.reduce((a, e) => a + e.kcal, 0)
   budgetRef.current = budget != null && !party ? budget - spent : null
+  budgetNow.current = budget != null && !party ? budget : null
+  nameRef.current = pf.name
   const closed = !!dayLog.closed
   const isBreak = (k) => !!pf.days?.[k]?.vac || !!pf.days?.[k]?.party
   const sInfo = streakInfo(entries, budgetFor, today, closed, isBreak)
@@ -492,6 +496,7 @@ function Bank({ user }) {
           <span className="rc-text">
             <b>{receiptMsg.kind === 'spend' ? `Spent ${fmt(receiptMsg.kcal)} kcal` : receiptMsg.kind === 'deposit' ? (share === 1 ? `Deposited +${fmt(receiptMsg.kcal)} kcal` : share === 0 ? `Burned ${fmt(receiptMsg.kcal)} kcal 💪` : `Burned ${fmt(receiptMsg.kcal)} · +${fmt(Math.round(receiptMsg.kcal * share))} kcal added`) : receiptMsg.kind === 'steps' ? 'Steps saved' : receiptMsg.kind === 'add' ? 'Added' : 'Changes saved'}</b>
             <small>{receiptMsg.what}{receiptMsg.left != null && receiptMsg.kind !== 'edit' && receiptMsg.kind !== 'steps' && receiptMsg.kind !== 'add' ? ` · ${fmt(receiptMsg.left)} kcal left` : ''}</small>
+            {receiptMsg.more && <em>{receiptMsg.more}</em>}
           </span>
           {receiptMsg.undo && <button onClick={() => { receiptMsg.undo(); setReceiptMsg(null) }}>Undo</button>}
         </Swipeable>
