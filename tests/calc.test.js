@@ -113,7 +113,8 @@ test('strength sessions count rests (Compendium whole-session values)', async ()
   assert.equal(Math.round(t.exerciseMinutes(g, 'intermediate') * 10) / 10, 5.7)
   const w = t.toWorkout(g, 'intermediate', 12)
   assert.equal(w.type, 'strength')
-  assert.equal(c.workoutKcal(w, 84), 21) // (3.5−1) × 84 × 6/60
+  assert.equal(w.min, 5.7) // not rounded to whole minutes
+  assert.equal(c.workoutKcal(w, 84), 20) // (3.5−1) × 84 × 5.7/60
   const plan = t.PLANS.find((p) => p.id === 'dumbbell')
   const s = t.toSession(plan, plan.sessions[0], 'intermediate')
   assert.ok(s.min >= 25 && s.min <= 45, `session ${s.min} min`)
@@ -199,11 +200,21 @@ test('routine items: honest calories from time and effort', async () => {
   // more sets → more calories; heavier weight alone → same
   assert.ok(c.workoutKcal(t.routineWorkout({ ...curl, sets: 5 }), 84) > 16)
   assert.equal(c.workoutKcal(t.routineWorkout({ ...curl, kg: 12 }), 84), 16)
-  // very hard custom exercise: work at 8 MET, rests at 2 MET
+  // very hard custom exercise: work at 8 MET, rests at 3 MET (recovering)
   const hard = t.routineWorkout({ id: 'x', name: 'Sprints', kind: 'time', sets: 4, sec: 30, rest: 60, met: 8 })
-  assert.equal(hard.min, 6); assert.equal(hard.met, 4) // (8×120 + 2×240) ÷ 360
-  assert.equal(c.workoutKcal(hard, 84), 25)
-  assert.equal(c.earned({ workouts: [w, hard] }, 84).work, 41)
+  assert.equal(hard.min, 6); assert.equal(hard.met, 4.67) // (8×120 + 3×240) ÷ 360
+  assert.equal(c.workoutKcal(hard, 84), 31)
+  assert.equal(c.earned({ workouts: [w, hard] }, 84).work, 47)
+  // the same sets never count for less at a harder effort, whatever the rests
+  for (const rest of [30, 60, 120, 240]) {
+    const k = (met) => c.workoutKcal(t.routineWorkout({ ...curl, rest, met }), 84)
+    assert.ok(k(2.8) < k(3.8) && k(3.8) <= k(6) && k(6) <= k(8), `rest ${rest}: ${[2.8, 3.8, 6, 8].map(k)}`)
+  }
+  assert.ok(c.workoutKcal(t.routineWorkout({ ...curl, met: 6 }), 84) > c.workoutKcal(t.routineWorkout({ ...curl, met: 3.8 }), 84)) // with normal rests, Hard counts for more
+  // the quick Dumbbells form matches the same sets done from the library (whole time at 3.5, 60 s rests)
+  assert.equal(c.workoutKcal({ type: 'dumbbells', sets: 3, reps: 10, kg: 5, rest: 60 }, 84), 16)
+  assert.equal(c.workoutKcal({ type: 'dumbbells', sets: 3, reps: 10, kg: 20, rest: 60 }, 84), 16)
+  assert.equal(c.workoutKcal({ type: 'dumbbells', sets: 3, reps: 10, kg: 10 }, 84), 11) // logged before: unchanged
 })
 
 

@@ -215,15 +215,20 @@ export function workoutMinutes(w) {
   if (!def) return 0
   if (def.kind === 'min') return +w.min || 0
   if (def.kind === 'sec') return ((+w.sec || 0) * (+w.sets || 1)) / 60
-  return ((+w.sets || 1) * (+w.reps || 0) * def.secPerRep) / 60
+  // weight training counts the rests between sets too (see workoutKcal)
+  const rest = def.kind === 'weights' && +w.rest > 0 ? (+w.sets || 1) * +w.rest : 0
+  return ((+w.sets || 1) * (+w.reps || 0) * def.secPerRep + rest) / 60
 }
 
 export function workoutKcal(w, weightKg) {
   const def = WORKOUTS.find((x) => x.id === w.type)
   if (!def) return 0
-  // heavier dumbbells = harder effort (vigorous weight training ≈ 6 MET)
-  // an entry can carry its own effort level (custom exercises and routine items)
-  const met = +w.met > 0 ? +w.met : def.id === 'dumbbells' ? (+w.kg >= 10 ? 6.0 : +w.kg >= 5 ? 5.0 : 3.5) : def.met
+  // An entry can carry its own effort level (custom exercises and routine items).
+  // Dumbbells from the quick form: like every other weighted workout, the whole time counts,
+  // rests included, at the Compendium's 3.5 MET for resistance training (these carry `rest`).
+  // Entries logged before that was unified keep their old sum (work time only, graded by the
+  // weight), so past days don't change.
+  const met = +w.met > 0 ? +w.met : def.id === 'dumbbells' && !(+w.rest > 0) ? (+w.kg >= 10 ? 6.0 : +w.kg >= 5 ? 5.0 : 3.5) : def.met
   return Math.round(Math.max(0, met - 1) * (+weightKg || 70) * (workoutMinutes(w) / 60))
 }
 

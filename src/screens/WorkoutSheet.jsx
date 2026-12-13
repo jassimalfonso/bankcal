@@ -88,7 +88,7 @@ export default function WorkoutSheet({ profile, mine = [], theirs = [], logged =
   useEscape(() => { if (own && !start) setOwn(null); else if (type) setType(null); else onClose() })
   const [f, setF] = useState({ min: '', sec: '', sets: '1', reps: '', kg: '' })
   const def = WORKOUTS.find((w) => w.id === type)
-  const entry = def ? { type, min: +f.min, sec: +f.sec, sets: +f.sets || 1, reps: +f.reps, kg: +f.kg, ...(type === 'custom' && aiAct ? { met: aiAct.met } : {}) } : null
+  const entry = def ? { type, min: +f.min, sec: +f.sec, sets: +f.sets || 1, reps: +f.reps, kg: +f.kg, ...(def.kind === 'weights' ? { rest: 60 } : {}), ...(type === 'custom' && aiAct ? { met: aiAct.met } : {}) } : null
   const kcal = entry ? workoutKcal(entry, profile.weight) : 0
   const mins = entry ? workoutMinutes(entry) : 0
   const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.value.replace(/[^\d.]/g, '') }))
@@ -235,7 +235,7 @@ export default function WorkoutSheet({ profile, mine = [], theirs = [], logged =
             </div>
             <p className="earn-line">
               <b className="pos">+{fmt(kcal)} kcal</b> earned
-              {mins > 0 && <span> · about {mins < 1 ? `${Math.round(mins * 60)} s` : `${Math.round(mins)} min`} of effort</span>}
+              {mins > 0 && <span> · about {mins < 1 ? `${Math.round(mins * 60)} s` : `${Math.round(mins)} min`} {def.kind === 'weights' ? 'with 1-minute rests' : 'of effort'}</span>}
             </p>
             <button className="btn-primary" disabled={kcal <= 0 && mins <= 0} onClick={() => onSave({ ...entry, kcal, ...(type === 'custom' && (aiAct || q.trim()) ? { label: aiAct?.name ?? q.trim().replace(/^./, (c) => c.toUpperCase()) } : {}) })}>
               {kcal > 0 ? `Deposit ${fmt(kcal)} kcal` : 'Log it'}

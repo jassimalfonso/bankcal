@@ -1271,7 +1271,8 @@ export function toWorkout(ex, level, kg, tweaks) {
     const each = /each/.test(L.reps) ? 2 : 1
     return { type: ex.log.type, sets: L.sets, reps: (parseInt(L.reps, 10) || 10) * each, label: ex.name }
   }
-  return { type: 'strength', min: Math.max(1, Math.round(exerciseMinutes(ex, level, tweaks))), label: ex.name, note: `${L.sets} × ${L.reps}${w}` }
+  // to a tenth of a minute, the same as your routine, so one set isn't rounded up or down to whole minutes
+  return { type: 'strength', min: Math.max(0.5, Math.round(exerciseMinutes(ex, level, tweaks) * 10) / 10), label: ex.name, note: `${L.sets} × ${L.reps}${w}` }
 }
 
 // A whole session as one Deposits entry, with a 5-minute warm-up.
@@ -1291,7 +1292,8 @@ export const EFFORTS = [
   { id: 'hard', label: 'Hard', met: 6.0, hint: 'Heavy lifting or short rests; you’re out of breath' },
   { id: 'cardio', label: 'Very hard', met: 8.0, hint: 'Fast cardio like burpees, skipping, sprints' },
 ]
-const REST_MET = 2.0 // standing around between hard sets
+const REST_MET = 3.0 // catching your breath between hard sets: the body is still working well above rest
+const MODERATE_MET = 3.8
 
 // A routine item from a library exercise at your level.
 export function routineFromExercise(ex, level, kg, tweaks) {
@@ -1322,13 +1324,15 @@ export function routineFromCustom(c) {
 
 // Minutes and effort for a routine item. Up to moderate effort the whole time counts at that
 // level, rests included (how the Compendium rates weight training). For harder efforts only the
-// working time counts at the high level and the rests count as light standing.
+// working time counts at the high level and the rests count as recovery (3 MET), and the result
+// is never lower than moderate effort for the same sets.
 export function routineWorkout(item) {
   const sets = +item.sets || 1
   const work = sets * (item.kind === 'time' ? (+item.sec || 0) : (+item.reps || 0) * 3 * (item.each ? 2 : 1))
   const rest = sets * (+item.rest || 60)
   const total = work + rest
-  const met = item.met <= 3.8 ? item.met : total > 0 ? (item.met * work + REST_MET * rest) / total : item.met
+  // a harder effort never counts for less than the same sets done at moderate effort
+  const met = item.met <= MODERATE_MET ? item.met : total > 0 ? Math.max(MODERATE_MET, (item.met * work + REST_MET * rest) / total) : item.met
   const dose = item.kind === 'time' ? `${sets} × ${item.sec} s` : `${sets} × ${item.reps}${item.each ? ' each side' : ''}`
   // `item` keeps the sets/reps/kg so the logged workout can be edited later
   const keep = Object.fromEntries(Object.entries({ name: item.name, emoji: item.emoji, kind: item.kind, sets, reps: item.reps, sec: item.sec, kg: item.kg, pair: item.pair, ex: item.ex, each: item.each, rest: item.rest, met: item.met }).filter(([, v]) => v !== undefined && v !== null))
