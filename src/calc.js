@@ -534,8 +534,13 @@ export function weightCheck({ profile, entries, todayKey, windowDays = 42 }) {
   const DAY = 86400000
   const t = (k) => new Date(k + 'T12:00').getTime()
   const start0 = t(todayKey) - windowDays * DAY
+  // The first week of eating less sheds water as well as fat (often a kilo or more), which says
+  // nothing about how much you burn. Counting it would make it look like you burn more than you
+  // do, and suggest a bigger budget. So the check starts a week after your very first weigh-in.
+  const firstEver = Object.entries(profile.days ?? {}).filter(([, d]) => +d?.weight > 0).map(([k]) => t(k)).sort((a, b) => a - b)[0]
+  const from = Math.max(start0, firstEver != null ? firstEver + 7 * DAY : start0)
   const pts = Object.entries(profile.days ?? {})
-    .filter(([k, d]) => +d?.weight > 0 && t(k) >= start0 && t(k) <= t(todayKey))
+    .filter(([k, d]) => +d?.weight > 0 && t(k) >= from && t(k) <= t(todayKey))
     .map(([k, d]) => ({ k, t: t(k), w: +d.weight }))
     .sort((a, b) => a.t - b.t)
   const need = { weighIns: 2, days: 10 }
@@ -564,7 +569,7 @@ export function weightCheck({ profile, entries, todayKey, windowDays = 42 }) {
   const recent = profile.tdeeAdjustAt && t(todayKey) - t(profile.tdeeAdjustAt) < 14 * DAY
   const shift = Math.round(((gap * KCAL_PER_KG) / between) / 10) * 10
   const suggest = !close && !recent && span >= 21 && coverage >= 0.7 && Math.abs(shift) >= 80
-    ? Math.max(-400, Math.min(400, shift)) : 0
+    ? Math.max(-400, Math.min(250, shift)) : 0 // raising a budget is the riskier mistake, so that side is capped lower
   return {
     ready: true, span, coverage, weighIns: pts.length, from: pts[0].k, to: pts.at(-1).k,
     expected: Math.round(expected * 100) / 100, actual: Math.round(actual * 100) / 100, gap: Math.round(gap * 100) / 100,

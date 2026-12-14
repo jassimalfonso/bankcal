@@ -299,12 +299,16 @@ test('expected vs actual weight, and a suggested correction', async () => {
   // too few weigh-ins
   assert.equal(weightCheck({ profile: { ...base, days }, entries, todayKey: today }).ready, false)
   // scale agrees: 1.8 kg down
-  const w = (map) => { const d = structuredClone(days); for (const [n, v] of Object.entries(map)) d[day(+n)].weight = v; return d }
+  // (a first weigh-in 40 days back: the check skips the week after the very first one)
+  const w = (map) => { const d = structuredClone(days); for (const [n, v] of Object.entries({ 40: 86, ...map })) d[day(+n)] = { ...d[day(+n)], weight: v }; return d }
   let r = weightCheck({ profile: { ...base, days: w({ 28: 85, 0: 83.2 }) }, entries, todayKey: today })
   assert.equal(r.status, 'on-track'); assert.equal(r.suggest, 0)
   // scale shows only 0.6 kg: real maintenance is lower, so a negative correction is suggested
   r = weightCheck({ profile: { ...base, days: w({ 28: 85, 0: 84.4 }) }, entries, todayKey: today })
   assert.equal(r.status, 'slower'); assert.ok(r.suggest < 0 && r.suggest >= -400)
+  // scale shows 3.6 kg: a raise is suggested, but never more than 250
+  r = weightCheck({ profile: { ...base, days: w({ 28: 85, 0: 81.4 }) }, entries, todayKey: today })
+  assert.equal(r.status, 'faster'); assert.equal(r.suggest, 250)
   // and the correction feeds into maintenance
   assert.equal(breakdown({ ...base, tdeeAdjust: -200 }).tdee, tdee - 200)
 })
@@ -482,4 +486,21 @@ test('losing fast is flagged past 1 kg a week, or past 1% a week after the first
   // 60 kg, losing 0.3 kg a week: healthy
   const ok = c.weighInReport(mk(Array.from({ length: 22 }, (_, i) => Math.round((60 - (i * 0.3) / 7) * 10) / 10)), '2026-11-22')
   assert.match(ok.headline, /working|going down/)
+})
+
+test('first-week water loss never reads as "you burn more": no raise suggested', async () => {
+  const { weightCheck, breakdown, dayKey } = await import('../src/calc.js')
+  const today = '2026-12-14'
+  const key = (ago) => { const d = new Date(today + 'T12:00'); d.setDate(d.getDate() - ago); return dayKey(d) }
+  for (const n of [21, 24, 28, 35]) for (const every of [1, 2, 7]) for (const water of [0.8, 1.5, 2]) {
+    const base = { sex: 'f', weight: 80, height: 165, age: 32, goal: 'lose05' }
+    const tdee = breakdown(base).tdee
+    const entries = Array.from({ length: n + 1 }, (_, i) => ({ day: key(i), kcal: tdee - 500 }))
+    const days = {}
+    // true fat loss of 500 kcal a day, plus water that leaves over the first few days
+    for (let d = 0; d <= n; d += every) days[key(n - d)] = { weight: Math.round((80 - (d * 500) / 7700 - water * (1 - Math.exp(-d / 2.5))) * 10) / 10 }
+    const r = weightCheck({ profile: { ...base, days }, entries, todayKey: today })
+    assert.ok(!r.ready || r.suggest <= 0, `n=${n} every=${every} water=${water}: suggest ${r.suggest}`)
+    if (r.ready) assert.ok(Math.abs(r.gap) < 0.3, `gap ${r.gap}`)
+  }
 })

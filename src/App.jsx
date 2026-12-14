@@ -18,7 +18,7 @@ import { WEEKDAYS, myWorkouts, partnerWorkouts, sameDose, withMoreSets } from '.
 import { afterLog, personalLine } from './motivation'
 
 const DEMO = import.meta.env.MODE === 'demo'
-import { fmtSleep, sleepHours, weighInReport, goalProgress, startOf, weekSummary, burnShare, weekBalance, vacationOn, partnerProgress, dailyBudget, dayKey, earned, fmt, isBedtime, isBirthday, isWindDown, logicalDayKey, streak, streakInfo, describeWorkout, DEFAULT_BED, workoutKcal, WORKOUTS } from './calc'
+import { weightCheck, fmtSleep, sleepHours, weighInReport, goalProgress, startOf, weekSummary, burnShare, weekBalance, vacationOn, partnerProgress, dailyBudget, dayKey, earned, fmt, isBedtime, isBirthday, isWindDown, logicalDayKey, streak, streakInfo, describeWorkout, DEFAULT_BED, workoutKcal, WORKOUTS } from './calc'
 import { useDailyWords } from './quotes'
 import { MorningCard, DayResult, WelcomeBack } from './screens/DailyCards'
 import { Tour } from './screens/Guide'
@@ -284,6 +284,21 @@ function Bank({ user }) {
   const yKey = (() => { const [y, m, d] = today.split('-').map(Number); return dayKey(new Date(y, m - 1, d - 1)) })()
   const yEntries = entries.filter((e) => e.day === yKey)
   const yesterday = yEntries.length && budgetFor(yKey) != null ? { net: budgetFor(yKey) - yEntries.reduce((a, e) => a + e.kcal, 0) } : null
+  // One-time re-check. From 11 Dec the weight check could read first-week water loss as "you burn
+  // more than we thought" and offer a bigger budget. Anyone who accepted a raise since then gets it
+  // worked out again with the corrected sum (which skips that first week), once, and is told.
+  const rechecked = useRef(false)
+  useEffect(() => {
+    if (!profile || rechecked.current || DEMO) return
+    if (!(+profile.tdeeAdjust > 0) || !(String(profile.tdeeAdjustAt ?? '') >= '2026-12-11') || profile.tdeeRecheck) return
+    rechecked.current = true
+    const r = weightCheck({ profile: { ...profile, tdeeAdjust: 0, tdeeAdjustAt: '' }, entries, todayKey: today })
+    const next = r.ready ? Math.max(0, Math.min(+profile.tdeeAdjust, r.suggest)) : 0
+    const was = dailyBudget(profile, today), now = dailyBudget({ ...profile, tdeeAdjust: next }, today)
+    store.updateProfile({ tdeeAdjust: next, tdeeAdjustAt: next ? profile.tdeeAdjustAt : '', tdeeRecheck: 1 })
+    if (was != null && now != null && was !== now) setTimeout(() => notify(`We re-checked your budget correction with a better sum: your daily budget is now ${fmt(now)} kcal (it was ${fmt(was)}).`), 1500)
+  }, [profile?.tdeeAdjust, profile?.tdeeAdjustAt, profile?.tdeeRecheck, entries.length]) // eslint-disable-line react-hooks/exhaustive-deps
+
   // the morning words: a line about what you've actually been doing, taking turns with the day's saying
   const words = useMemo(() => {
     const saying = words0.motivation ? { ...words0.motivation, text: words0.motivation.text.replaceAll('{name}', pf.name || 'Your buddy') } : null
