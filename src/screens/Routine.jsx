@@ -5,7 +5,7 @@ import { IconClose } from '../icons'
 import { useEscape, useSheetDrag } from '../motion'
 import { useRepeat } from '../Hold'
 import Move, { WatchHow, hasMove } from '../Moves'
-import { EFFORTS, kgLabel, kgText, routineWorkout } from '../training'
+import { EFFORTS, kgHint, kgLabel, kgText, routineWorkout } from '../training'
 import { play } from '../sound'
 
 const uid = () => crypto.randomUUID?.() ?? String(Math.random())
@@ -113,19 +113,37 @@ export function SetPlayer({ it, onClose, onDone, step = null, how = null, onSkip
   , document.body)
 }
 
-export function Stepper({ label, value, unit, step = 1, min = 0, max = 999, onChange }) {
-  const set = (v) => onChange(Math.max(min, Math.min(max, Math.round(v * 2) / 2)))
+// − number +. The number itself can be tapped and typed (handy for weights like 12.5 or 37),
+// and − or + can be held to keep counting. `hint` is a small line underneath, e.g. what the
+// weight means.
+export function Stepper({ label, value, unit, step = 1, min = 0, max = 999, onChange, hint = '' }) {
+  const whole = step % 1 === 0
+  const clamp = (v) => Math.max(min, Math.min(max, v))
+  const set = (v) => onChange(clamp(Math.round(v * 2) / 2))
+  const [typing, setTyping] = useState(null) // the text while the number is being typed
   // keep − or + pressed and it keeps counting
   const less = useRepeat(() => set(value - step), value <= min)
   const more = useRepeat(() => set(value + step), value >= max)
+  const type = (e) => {
+    const t = e.target.value.replace(',', '.').replace(whole ? /\D/g : /[^\d.]/g, '').replace(/(\..*)\./g, '$1').slice(0, 6)
+    setTyping(t)
+    const n = parseFloat(t)
+    if (Number.isFinite(n)) onChange(clamp(whole ? Math.round(n) : Math.round(n * 100) / 100))
+  }
   return (
-    <div className="stepper">
+    <div className={`stepper ${hint ? 'has-hint' : ''}`}>
       <span>{label}</span>
       <div>
-        <button className="holdable" {...less} disabled={value <= min} aria-label={`Less ${label.toLowerCase()}`}>−</button>
-        <b aria-live="polite">{value}{unit ? <small> {unit}</small> : null}</b>
-        <button className="holdable" {...more} disabled={value >= max} aria-label={`More ${label.toLowerCase()}`}>+</button>
+        <button type="button" className="holdable pm minus" {...less} disabled={value <= min} aria-label={`Less ${label.toLowerCase()}`} />
+        <label className="st-val">
+          <input inputMode={whole ? 'numeric' : 'decimal'} enterKeyHint="done" value={typing ?? String(value)} aria-label={`${label}${unit ? `, in ${unit}` : ''}. Tap to type`}
+            onFocus={(e) => { setTyping(String(value)); const el = e.target; setTimeout(() => el.select(), 0) }} onChange={type} onBlur={() => setTyping(null)}
+            onKeyDown={(e) => { if (e.key === 'Enter') e.target.blur() }} />
+          {unit ? <small>{unit}</small> : null}
+        </label>
+        <button type="button" className="holdable pm plus" {...more} disabled={value >= max} aria-label={`More ${label.toLowerCase()}`} />
       </div>
+      {hint && <p className="st-hint">{hint}</p>}
     </div>
   )
 }
@@ -187,7 +205,7 @@ export function RoutineCard({ profile, updateProfile, dayLog, setDay, today, cel
                     {it.kind === 'time'
                       ? <Stepper label="Seconds" value={it.sec} step={5} min={5} max={600} onChange={(v) => change(it.id, { sec: v })} />
                       : <Stepper label="Reps" value={it.reps} min={1} max={100} onChange={(v) => change(it.id, { reps: v })} />}
-                    {it.kg != null && <Stepper label={kgLabel(it)} unit="kg" value={it.kg} step={0.5} min={0} max={200} onChange={(v) => change(it.id, { kg: v })} />}
+                    {it.kg != null && <Stepper label={kgLabel(it)} unit="kg" value={it.kg} step={0.5} min={0} max={300} hint={kgHint(it)} onChange={(v) => change(it.id, { kg: v })} />}
                     <Stepper label="Rest" unit="s" value={it.rest ?? 60} step={15} min={0} max={300} onChange={(v) => change(it.id, { rest: v })} />
                     <div className="rt-tools">
                       <button onClick={() => move(i, -1)} disabled={i === 0}>↑ Move up</button>
@@ -256,15 +274,15 @@ export function CustomSheet({ initial: given, weight, inRoutine, existing = [], 
           {c.kind === 'time'
             ? <Stepper label="Seconds" value={sec} step={5} min={5} max={600} onChange={(v) => set({ sec: v })} />
             : <Stepper label="Reps" value={reps} min={1} max={100} onChange={(v) => set({ reps: v })} />}
-          {c.kind === 'reps' && c.weighted && <Stepper label={c.pair === false ? 'Weight' : 'Weight per dumbbell'} unit="kg" value={kg} step={0.5} min={0} max={200} onChange={(v) => set({ kg: v })} />}
+          {c.kind === 'reps' && c.weighted && <Stepper label={c.pair === false ? 'Weight' : 'Weight of each dumbbell'} unit="kg" value={kg} step={0.5} min={0} max={300} onChange={(v) => set({ kg: v })} />}
         </div>
         {c.kind === 'reps' && c.weighted && (
           <div className="seg kg-pair" role="radiogroup" aria-label="What the weight means">
-            <button role="radio" aria-checked={c.pair !== false} className={c.pair !== false ? 'on' : ''} onClick={() => set({ pair: true })}>Two dumbbells</button>
-            <button role="radio" aria-checked={c.pair === false} className={c.pair === false ? 'on' : ''} onClick={() => set({ pair: false })}>One weight or machine</button>
+            <button role="radio" aria-checked={c.pair !== false} className={c.pair !== false ? 'on' : ''} onClick={() => set({ pair: true })}>Two dumbbells (each)</button>
+            <button role="radio" aria-checked={c.pair === false} className={c.pair === false ? 'on' : ''} onClick={() => set({ pair: false })}>One weight (total)</button>
           </div>
         )}
-        {c.kind === 'reps' && c.weighted && <p className="fine">{c.pair === false ? 'Type the one weight you lift: a single dumbbell, the bar, or the machine’s stack.' : 'Type the weight of one dumbbell, as printed on it. It shows as “kg each”.'}</p>}
+        {c.kind === 'reps' && c.weighted && <p className="fine">{c.pair === false ? 'Type the total you lift: a single dumbbell, the bar with its plates, or the number on the machine.' : `Type the number printed on one dumbbell. ${kg > 0 ? `${kg} kg each is ${kg * 2} kg in total.` : 'It shows as “kg each”.'}`}</p>}
         <p className="fine">This is what gets logged when you tap it. Did more? Tap <b>+1 set</b> on it in Deposits, or log it again and the sets add up.</p>
 
         <h3 className="ex-h">How hard is it?</h3>

@@ -1257,6 +1257,16 @@ html, body { max-width: 100%; overflow-x: clip; }
 .stepper > div { display: flex; align-items: center; gap: 4px; }
 .stepper b { min-width: 64px; text-align: center; font-size: 18px; font-weight: 900; font-variant-numeric: tabular-nums; }
 .stepper b small { font-size: 12px; font-weight: 800; color: var(--muted); }
+/* the number can be tapped and typed; a faint underline says so */
+.st-val { display: flex; align-items: baseline; justify-content: center; gap: 3px; min-width: 72px; padding: 0 4px; cursor: text; }
+.st-val input { width: 4.2ch; min-width: 0; padding: 4px 0 2px; border: 0; border-bottom: 2px dashed var(--line); border-radius: 0; background: none; text-align: center; font: inherit; font-size: 18px; font-weight: 900; font-variant-numeric: tabular-nums; color: var(--ink); }
+.st-val input:focus { outline: none; border-bottom: 2px solid var(--accent); }
+.st-val small { font-size: 12px; font-weight: 800; color: var(--muted); }
+.stepper.has-hint { flex-wrap: wrap; row-gap: 2px; padding-bottom: 10px; }
+.stepper.has-hint > span { padding-top: 6px; }
+.stepper.has-hint > div { margin-left: auto; }
+.st-hint { flex-basis: 100%; margin: 0; padding-right: 8px; font-size: 12.5px; line-height: 1.4; font-weight: 700; color: var(--muted); }
+.line-hint { margin: -4px 0 8px; }
 .stepper button { width: 44px; height: 44px; border-radius: 13px; background: var(--card); box-shadow: var(--shadow); font-size: 21px; font-weight: 800; color: var(--ink); line-height: 1; transition: transform 0.15s var(--spring); }
 .stepper button:active { transform: scale(0.9); }
 .stepper button:disabled { opacity: 0.3; box-shadow: none; }

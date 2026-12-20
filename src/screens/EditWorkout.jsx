@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { WORKOUTS, fmt, workoutKcal } from '../calc'
 import { IconClose } from '../icons'
 import { useEscape, useSheetDrag } from '../motion'
-import { myWorkouts, routineWorkout } from '../training'
+import { kgHint, kgLabel, myWorkouts, routineWorkout } from '../training'
 import { Stepper } from './Routine'
 
 export default function EditWorkout({ w, profile, onSave, onRemove, onClose }) {
@@ -38,7 +38,7 @@ export default function EditWorkout({ w, profile, onSave, onRemove, onClose }) {
               {it.kind === 'time'
                 ? <Stepper label="Seconds" value={it.sec} step={5} min={5} max={600} onChange={(v) => setIt({ ...it, sec: v })} />
                 : <Stepper label="Reps" value={it.reps} min={1} max={100} onChange={(v) => setIt({ ...it, reps: v })} />}
-              {it.kg != null && <Stepper label="Weight" unit="kg" value={it.kg} step={0.5} min={0} max={200} onChange={(v) => setIt({ ...it, kg: v })} />}
+              {it.kg != null && <Stepper label={kgLabel(it)} unit="kg" value={it.kg} step={0.5} min={0} max={300} hint={kgHint(it)} onChange={(v) => setIt({ ...it, kg: v })} />}
             </>
           ) : def?.kind === 'min' || w.type === 'custom' ? (
             <Stepper label="Minutes" value={+x.min || 0} step={def?.kind === 'min' && +x.min >= 10 ? 5 : 1} min={1} max={600} onChange={(v) => set('min', v)} />
@@ -51,7 +51,7 @@ export default function EditWorkout({ w, profile, onSave, onRemove, onClose }) {
             <>
               <Stepper label="Sets" value={+x.sets || 1} min={1} max={20} onChange={(v) => set('sets', v)} />
               <Stepper label="Reps" value={+x.reps || 0} min={1} max={200} onChange={(v) => set('reps', v)} />
-              {def?.kind === 'weights' && <Stepper label="Weight" unit="kg" value={+x.kg || 0} step={0.5} min={0} max={200} onChange={(v) => set('kg', v)} />}
+              {def?.kind === 'weights' && <Stepper label="Weight of each dumbbell" unit="kg" value={+x.kg || 0} step={0.5} min={0} max={300} hint="The number printed on one dumbbell, whether you hold one or two." onChange={(v) => set('kg', v)} />}
             </>
           )}
         </div>

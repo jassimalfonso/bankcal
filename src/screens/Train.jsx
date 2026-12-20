@@ -4,7 +4,7 @@ import { KCAL_PER_KG, dayKey, fmt, workoutKcal } from '../calc'
 import { IconClose } from '../icons'
 import { useEscape, useSheetDrag, useSideFit } from '../motion'
 import Move, { WatchHow, hasMove } from '../Moves'
-import { EXERCISES, GROUPS, LEVELS, PLANS, TRAIN_DAYS, WEEKDAYS, doseFor, exerciseWords, mySessions, nextSessionIndex, levelFor, recommendPlan, myWorkouts, partnerExercises, exerciseById, routineFromCustom, routineFromExercise, routineWorkout, toSession, toWorkout, weightRange } from '../training'
+import { EXERCISES, GROUPS, LEVELS, PLANS, TRAIN_DAYS, WEEKDAYS, doseFor, exerciseWords, mySessions, nextSessionIndex, levelFor, recommendPlan, myWorkouts, partnerExercises, exerciseById, routineFromCustom, routineFromExercise, routineWorkout, toSession, toWorkout, weightRange, kgText, kgHint, kgUnit, weightKind, WEIGHT_WORDS } from '../training'
 import { CustomSheet, RoutineCard, SetPlayer } from './Routine'
 
 const range = (r) => (r ? `${r[0]}–${r[1]} kg` : null)
@@ -207,7 +207,7 @@ export default function Train(props) {
                 <li key={id}>
                   <button onClick={() => setOpen(ex)}>
                     <span className="ex-emoji">{ex.emoji}</span>
-                    <span className="pc-ex"><b>{ex.name}</b><small>{L.sets} × {L.reps}{w ? ` · ${kgFor(ex)} kg${ex.one ? '' : ' each'}` : ''}{tweaks[id] ? ' · your version' : ''}</small></span>
+                    <span className="pc-ex"><b>{ex.name}</b><small>{L.sets} × {L.reps}{w ? ` · ${kgText({ ex: ex.id }, kgFor(ex))}` : ''}{tweaks[id] ? ' · your version' : ''}</small></span>
                     {!editing && <span className="chev" aria-hidden="true">›</span>}
                   </button>
                   {editing && <span className="pc-tools">
@@ -439,14 +439,14 @@ function ExerciseSheet({ ex, level, tweak, onTweak, profile, kg, fav, onFav, onK
         {w && (
           <div className="ex-weight">
             <div className="ew-top">
-              <div><span>Starting weight</span><b>{range(w)}{ex.one ? '' : ' each'}</b></div>
+              <div><span>Starting weight</span><b>{range(w)}{WEIGHT_WORDS[weightKind({ ex: ex.id })].tail}</b></div>
               <label className="ew-mine">
                 <span>I use</span>
                 <input inputMode="decimal" aria-label={`My weight for ${ex.name}`} value={kg} onChange={(e) => onKg(e.target.value.replace(/[^\d.]/g, ''))} />
-                <span>{ex.one ? 'kg' : 'kg each'}</span>
+                <span>{kgUnit({ ex: ex.id })}</span>
               </label>
             </div>
-            <p className="fine">{ex.one ? '' : 'Each = the weight of one dumbbell, as printed on it. '}Pick a weight where the last 2 reps feel hard but your form stays clean. When you can do the top of the rep range for every set, go up by 1–2 kg next time.</p>
+            <p className="fine"><b>{kgHint({ ex: ex.id }, kg)}</b> Pick a weight where the last 2 reps feel hard but your form stays clean. When you can do the top of the rep range for every set, go up by 1–2 kg next time.</p>
           </div>
         )}
 

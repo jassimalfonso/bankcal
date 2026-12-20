@@ -1265,7 +1265,7 @@ export function exerciseMinutes(ex, level, tweaks) {
 // including rests (how the Compendium rates resistance training); cardio moves keep their own value.
 export function toWorkout(ex, level, kg, tweaks) {
   const L = doseFor(ex, level, tweaks)
-  const w = ex.group !== 'cardio' && kg > 0 && ex.kg ? ` @ ${kg} kg${ex.one ? '' : ' each'}` : ''
+  const w = ex.group !== 'cardio' && kg > 0 && ex.kg ? ` @ ${kgText({ ex: ex.id }, kg)}` : ''
   if (ex.group === 'mobility') return { type: 'mobility', min: Math.max(1, Math.round(exerciseMinutes(ex, level, tweaks))), label: ex.name, note: `${L.sets > 1 ? `${L.sets} × ` : ''}${L.reps}` }
   if (ex.group === 'cardio') {
     const each = /each/.test(L.reps) ? 2 : 1
@@ -1306,17 +1306,34 @@ export function routineFromExercise(ex, level, kg, tweaks) {
     each: /each/.test(L.reps) || undefined, kg: ex.kg && kg > 0 ? +kg : undefined, rest: secs(L.rest) || 60, met,
   }
 }
-// How a weight is counted. Two dumbbells: the weight of one (as printed on it), shown "5 kg each".
-// One dumbbell, a bar, a machine or a cable: that single weight, shown "5 kg".
-// Library moves know which they are (ex.one); your own say so when you make them (c.pair).
-export function isPair(it) {
-  if (!it) return false
-  if (it.pair != null) return !!it.pair
-  const ex = exerciseById[it.ex]
-  return !!(ex?.kg && !ex.one)
+// How a weight is meant, so nobody has to guess what number to type:
+//   pair   two dumbbells: the weight of ONE, as printed on it ("10 kg each", 20 kg in total)
+//   one    a single dumbbell or kettlebell: the number printed on it
+//   bar    a bar: the bar and its plates together ("60 kg total")
+//   stack  a machine or cable: the number on the pin
+//   single anything else of your own: the total you lift
+// Library moves know which they are; your own say so when you make them (c.pair).
+const WEIGHT_KIND = { trapdl: 'bar', cablepress: 'stack', cablerow: 'stack', pulldown: 'stack', pushdown: 'stack', chestfly: 'stack', shoulderm: 'stack' }
+export function weightKind(it) {
+  if (!it) return 'single'
+  const ex = exerciseById[it.ex ?? it.id]
+  if (it.pair != null) return it.pair ? 'pair' : ex?.kg ? (WEIGHT_KIND[ex.id] ?? 'one') : 'single'
+  if (!ex?.kg) return 'single'
+  return WEIGHT_KIND[ex.id] ?? (ex.one ? 'one' : 'pair')
 }
-export const kgText = (it, kg = it?.kg) => (kg ? `${kg} kg${isPair(it) ? ' each' : ''}` : '')
-export const kgLabel = (it) => (isPair(it) ? 'Weight per dumbbell' : 'Weight')
+const kgNum = (n) => String(Math.round(n * 100) / 100)
+export const WEIGHT_WORDS = {
+  pair: { label: 'Weight of each dumbbell', tail: ' each', unit: 'kg each', hint: (kg) => `Two dumbbells: type the number printed on one.${kg > 0 ? ` ${kgNum(kg)} kg each is ${kgNum(kg * 2)} kg in total.` : ''}` },
+  one: { label: 'Dumbbell weight', tail: '', unit: 'kg', hint: () => 'One dumbbell or kettlebell: the number printed on it.' },
+  bar: { label: 'Total on the bar', tail: ' total', unit: 'kg total', hint: () => 'The bar and its plates added together.' },
+  stack: { label: 'Weight on the machine', tail: '', unit: 'kg', hint: () => 'The number next to the pin on the weight stack.' },
+  single: { label: 'Weight', tail: '', unit: 'kg', hint: () => 'The total you lift.' },
+}
+export function isPair(it) { return weightKind(it) === 'pair' }
+export const kgText = (it, kg = it?.kg) => (kg ? `${kg} kg${WEIGHT_WORDS[weightKind(it)].tail}` : '')
+export const kgLabel = (it) => WEIGHT_WORDS[weightKind(it)].label
+export const kgHint = (it, kg = it?.kg) => WEIGHT_WORDS[weightKind(it)].hint(+kg || 0)
+export const kgUnit = (it) => WEIGHT_WORDS[weightKind(it)].unit
 
 export function routineFromCustom(c) {
   return { id: `r${Date.now().toString(36)}`, ex: c.id, name: c.name, emoji: c.emoji ?? '✅', kind: c.kind, sets: +c.sets || 3, reps: c.kind === 'reps' ? (+c.reps || 10) : undefined, sec: c.kind === 'time' ? (+c.sec || 30) : undefined, kg: c.weighted ? (c.kg != null ? +c.kg : 5) : undefined, pair: c.weighted && c.pair != null ? !!c.pair : undefined, rest: 60, met: c.met }

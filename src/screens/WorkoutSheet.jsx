@@ -5,7 +5,7 @@ import { exSeen, keepEx } from '../exLookups'
 import { WORKOUTS, describeWorkout, earned, fmt, workoutKcal, workoutMinutes } from '../calc'
 import { IconClose } from '../icons'
 import { useEscape, useSheetDrag } from '../motion'
-import { doseOf, exerciseIndex, kgLabel, routineWorkout, searchExercises } from '../training'
+import { doseOf, exerciseIndex, kgHint, kgLabel, routineWorkout, searchExercises } from '../training'
 import { useMemo } from 'react'
 import { Stepper } from './Routine'
 import { Hl } from './AddSheet'
@@ -116,7 +116,7 @@ export default function WorkoutSheet({ profile, mine = [], theirs = [], logged =
               {it.kind === 'time'
                 ? <Stepper label="Seconds" value={it.sec} step={5} min={5} max={600} onChange={(v) => setIt({ ...it, sec: v })} />
                 : <Stepper label="Reps" value={it.reps} min={1} max={100} onChange={(v) => setIt({ ...it, reps: v })} />}
-              {it.kg != null && <Stepper label={kgLabel(it)} unit="kg" value={it.kg} step={0.5} min={0} max={200} onChange={(v) => setIt({ ...it, kg: v })} />}
+              {it.kg != null && <Stepper label={kgLabel(it)} unit="kg" value={it.kg} step={0.5} min={0} max={300} hint={kgHint(it)} onChange={(v) => setIt({ ...it, kg: v })} />}
             </div>
             <p className="earn-line"><b className="pos">+{fmt(ownKcal)} kcal</b> earned<span> · about {Math.round(ownW.min)} min with rests</span></p>
             {own.done && <p className="fine center">Already done once today. This logs it again.</p>}
@@ -231,7 +231,8 @@ export default function WorkoutSheet({ profile, mine = [], theirs = [], logged =
               {(def.kind === 'sec' || def.kind === 'reps' || def.kind === 'weights') && <Line label="Sets"><In v={f.sets} on={set('sets')} ph="3" /></Line>}
               {def.kind === 'sec' && <Line label="Seconds per set"><In v={f.sec} on={set('sec')} ph="30" /></Line>}
               {(def.kind === 'reps' || def.kind === 'weights') && <Line label="Reps per set"><In v={f.reps} on={set('reps')} ph="15" /></Line>}
-              {def.kind === 'weights' && <Line label="Weight per dumbbell"><In v={f.kg} on={set('kg')} ph="5" unit="kg" decimal /></Line>}
+              {def.kind === 'weights' && <Line label="Weight of each dumbbell"><In v={f.kg} on={set('kg')} ph="5" unit="kg each" decimal /></Line>}
+              {def.kind === 'weights' && <p className="fine line-hint">{+f.kg > 0 ? `Using two? ${+f.kg} kg each is ${+f.kg * 2} kg in total. ` : ''}Type the number printed on one dumbbell, whether you hold one or two.</p>}
             </div>
             <p className="earn-line">
               <b className="pos">+{fmt(kcal)} kcal</b> earned
