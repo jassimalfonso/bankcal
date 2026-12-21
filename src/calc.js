@@ -174,6 +174,41 @@ export function plan(p, currentWeight, todayKey = dayKey()) {
   return { rateNeeded: Math.round(rateNeeded * 100) / 100, rate: Math.round(rate * 100) / 100, pctPerWeek: Math.round((rateNeeded / w) * 1000) / 10, pace: paceFor(rateNeeded, w), daysLeft, toLose, needed: Math.round(needed), deficit: active ? Math.round(Math.min(needed, SAFE_MAX_DEFICIT)) : 0, tooFast: active && tooFast, realisticEnd, reached: toLose === 0, notStarted, expired: expired && toLose > 0, active }
 }
 
+// How long the goal really takes with the budget this person actually gets. The plan says what the
+// date needs, but the budget can't always give it: it never drops under the safe minimum, weekend
+// mode hands some of the week's deficit back, and a lighter body burns less as the weeks go by.
+// So this walks forward a week at a time with the real budget and says when the target is reached.
+//   wanted   the daily deficit the plan (or simple goal) asks for
+//   gives    what the budget gives today · rate: that in kg a week
+//   limited  the budget can't give what the date needs (by more than a rounding step)
+export function goalForecast(p, todayKey = dayKey()) {
+  const target = p?.goal !== 'maintain' ? +p?.targetWeight : 0
+  const bd = p ? breakdown(p) : null
+  if (!bd || !(target > 0) || !(+p.weight > target)) return null
+  const wanted = bd.deficit, adj = Math.max(-500, Math.min(500, +p.tdeeAdjust || 0))
+  const dayDeficit = (w) => {
+    const tdee = bmr({ ...p, weight: w }) * ACTIVITY[0].f + adj
+    const budget = p.customBudget > 0 ? +p.customBudget : Math.max(bd.floor, Math.round((tdee - wanted) / 10) * 10)
+    const wp = weekendPlan(p, budget, { floor: bd.floor })
+    return tdee - budget - (wp ? wp.cost / 7 : 0)
+  }
+  const gives = dayDeficit(+p.weight)
+  const base = { wanted: Math.round(wanted), gives: Math.round(gives), rate: Math.round(((gives * 7) / KCAL_PER_KG) * 100) / 100, floor: bd.floor, atFloor: !(p.customBudget > 0) && bd.auto <= bd.floor, limited: gives < wanted - 25 }
+  if (!(gives > 20)) return { ...base, never: true, days: null, date: null }
+  let w = +p.weight, days = 0
+  while (w > target && days < 3650) {
+    const d = dayDeficit(w)
+    if (!(d > 20)) return { ...base, never: true, days: null, date: null }
+    const week = (d * 7) / KCAL_PER_KG
+    if (w - week <= target) { days += Math.ceil(((w - target) / week) * 7); w = target } else { w -= week; days += 7 }
+  }
+  return { ...base, never: false, days, date: dayKey(new Date(parseDay(todayKey).getTime() + days * DAY)) }
+}
+
+// A weight as it was typed: two decimals kept, a trailing zero dropped (97.15, 97.1, 97.0)
+export const r2 = (n) => Math.round(+n * 100) / 100
+export const fmtKg = (n) => r2(n).toFixed(2).replace(/0$/, '')
+
 export const prettyDate = (k) => parseDay(k).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 
 // ───────── Workouts ─────────
@@ -265,14 +300,29 @@ export function bmiInfo(weightKg, heightCm, standard = 'who') {
 }
 
 // ───────── Goal-date recommendations ─────────
-export function recommendDates(currentKg, targetKg, from = new Date()) {
+// With the person's profile, the choices fit them: paces are a share of body weight (a quarter,
+// a half and three quarters of 1% a week, the usual safe range), and nothing is offered that
+// their budget can't deliver. The budget never goes under the safe minimum, so the fastest real
+// pace is (maintenance − minimum) a day; anything above that becomes one honest "Fastest" choice
+// instead of a date they would never reach.
+export function recommendDates(currentKg, targetKg, from = new Date(), profile = null) {
   const toLose = (+currentKg || 0) - (+targetKg || 0)
   if (!(toLose > 0)) return []
-  return [
-    { id: 'gentle', label: 'Gentle', rate: 0.25, note: 'Easiest to keep' },
-    { id: 'steady', label: 'Steady', rate: 0.5, note: 'Recommended', best: true },
-    { id: 'faster', label: 'Faster', rate: 0.75, note: 'Needs discipline' },
-  ].map((o) => {
+  const step = (r) => Math.max(0.1, Math.round(r * 20) / 20)
+  const bd = profile ? breakdown({ ...profile, weight: +currentKg }) : null
+  let opts = [
+    { id: 'gentle', label: 'Gentle', rate: bd ? step(Math.min(1, +currentKg * 0.0025)) : 0.25, note: 'Easiest to keep' },
+    { id: 'steady', label: 'Steady', rate: bd ? step(Math.min(1, +currentKg * 0.005)) : 0.5, note: 'Recommended', best: true },
+    { id: 'faster', label: 'Faster', rate: bd ? step(Math.min(1, +currentKg * 0.0075)) : 0.75, note: 'Needs discipline' },
+  ]
+  if (bd) {
+    const most = Math.floor((Math.min(SAFE_MAX_DEFICIT, bd.tdee - bd.floor) * 7 / KCAL_PER_KG) * 20) / 20 // kg a week, rounded down
+    if (most >= 0.1 && opts.some((o) => o.rate > most)) {
+      opts = opts.filter((o) => o.rate < most)
+      opts.push({ id: 'most', label: 'Fastest', rate: most, note: 'The most your budget safely allows', best: !opts.some((o) => o.best) })
+    }
+  }
+  return opts.map((o) => {
     const weeks = Math.ceil(toLose / o.rate)
     const d = new Date(from); d.setDate(d.getDate() + weeks * 7)
     return { ...o, weeks, date: dayKey(d) }

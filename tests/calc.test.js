@@ -511,3 +511,43 @@ test('first-week water loss never reads as "you burn more": no raise suggested',
     if (r.ready) assert.ok(Math.abs(r.gap) < 0.3, `gap ${r.gap}`)
   }
 })
+
+test('goal forecast: what the real budget gives, and when that reaches the target', () => {
+  const today = '2026-12-21'
+  // a smaller woman: maintenance about 1,640, so the 1,200 minimum allows about 440 a day
+  const her = { sex: 'f', weight: 62, height: 158, age: 34, goal: 'lose05', targetWeight: 56, endDate: '2027-02-15', startDate: '2026-12-01' }
+  const bd = c.breakdown(her)
+  assert.equal(bd.auto, 1200) // at the safe minimum
+  const f = c.goalForecast(her, today)
+  assert.ok(f.limited && f.atFloor, 'the date needs more than the budget gives')
+  assert.ok(f.gives < f.wanted && f.gives === bd.tdee - 1200)
+  assert.ok(f.date > her.endDate, `arrives ${f.date}, later than the date asked for`)
+  // the forecast slows as the body gets lighter: it takes longer than today's pace alone would say
+  assert.ok(f.days > ((62 - 56) * 7700) / f.gives)
+  // a plan the budget can meet isn't flagged, and lands close to its own date
+  const him = { sex: 'm', weight: 97, height: 175, age: 32, goal: 'lose05', targetWeight: 90, endDate: '2027-04-30', startDate: '2026-12-01' }
+  const g = c.goalForecast(him, today)
+  assert.equal(g.limited, false)
+  assert.ok(Math.abs((new Date(g.date) - new Date(him.endDate)) / 864e5) <= 14, g.date)
+  // weekend mode at the minimum hands some of the week back, so it takes longer still
+  const wk = c.goalForecast({ ...her, weekend: { on: true, size: 300 } }, today)
+  assert.ok(wk.days > f.days && wk.gives < f.gives)
+  assert.equal(c.goalForecast({ ...him, goal: 'maintain' }, today), null)
+  assert.equal(c.fmtKg(97.15), '97.15'); assert.equal(c.fmtKg(97.1), '97.1'); assert.equal(c.fmtKg(97), '97.0'); assert.equal(c.r2(97.154), 97.15)
+})
+
+test('pace choices fit the person: scaled to body weight, never faster than the budget can give', () => {
+  const from = new Date(2026, 11, 21)
+  const her = { sex: 'f', weight: 62, height: 158, age: 34, goal: 'lose05' }
+  const a = c.recommendDates(62, 56, from, her)
+  const most = ((c.breakdown(her).tdee - 1200) * 7) / 7700
+  assert.ok(a.every((o) => o.rate <= most + 1e-9), JSON.stringify(a.map((o) => [o.id, o.rate])))
+  assert.equal(a.at(-1).id, 'most'); assert.equal(a.filter((o) => o.best).length, 1)
+  // each choice, once picked, is a plan the budget can actually deliver
+  for (const o of a) assert.equal(c.goalForecast({ ...her, targetWeight: 56, endDate: o.date, startDate: '2026-12-21' }, '2026-12-21').limited, false, o.id)
+  const him = { sex: 'm', weight: 97, height: 175, age: 32, goal: 'lose05' }
+  const b = c.recommendDates(97, 80, from, him)
+  assert.deepEqual(b.map((o) => o.rate).slice(0, 2), [0.25, 0.5])
+  assert.ok(b.at(-1).rate <= 1 && b.at(-1).rate >= 0.65)
+  for (const o of b) assert.equal(c.goalForecast({ ...him, targetWeight: 80, endDate: o.date, startDate: '2026-12-21' }, '2026-12-21').limited, false, o.id)
+})

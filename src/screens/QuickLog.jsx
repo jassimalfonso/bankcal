@@ -9,21 +9,23 @@ import { useEscape, useSheetDrag } from '../motion'
 import { useRepeat } from '../Hold'
 
 const r1 = (n) => Math.round(n * 10) / 10
+const r2 = (n) => Math.round(n * 100) / 100
+const show = (n) => r2(n).toFixed(2).replace(/0$/, '') // 97.15, 97.1, 97.0
 
 export function QuickWeight({ profile, dayLog, onSave, onClose }) {
   const drag = useSheetDrag(onClose)
   useEscape(onClose)
   const last = +dayLog.weight || +profile.weight || 70
-  const [v, setV] = useState(last.toFixed(1))
+  const [v, setV] = useState(show(last))
   const kg = parseFloat(v)
   const ok = kg >= 25 && kg <= 350
-  const nudge = (d) => setV((x) => r1(Math.max(25, Math.min(350, (parseFloat(x) || last) + d))).toFixed(1))
+  const nudge = (d) => setV((x) => show(Math.max(25, Math.min(350, (parseFloat(x) || last) + d))))
   const less = useRepeat(() => nudge(-0.1), false)
   const more = useRepeat(() => nudge(0.1), false)
-  const diff = ok ? r1(kg - last) : 0
+  const diff = ok ? r2(kg - last) : 0
   return createPortal(
     <div className="sheet-wrap" onClick={onClose}>
-      <form className="sheet quick-log" style={drag.style} onClick={(e) => e.stopPropagation()} onSubmit={(e) => { e.preventDefault(); if (ok) onSave(r1(kg)) }} role="dialog" aria-label="Log your weight">
+      <form className="sheet quick-log" style={drag.style} onClick={(e) => e.stopPropagation()} onSubmit={(e) => { e.preventDefault(); if (ok) onSave(r2(kg)) }} role="dialog" aria-label="Log your weight">
         <div className="grabber-zone" {...drag.handle}><div className="grabber" /></div>
         <div className="sheet-head">
           <div><p className="muted">{+dayLog.weight > 0 ? 'Change today’s weight' : 'This morning’s weight'}</p><h2>⚖️ Weigh-in</h2></div>
@@ -31,10 +33,10 @@ export function QuickWeight({ profile, dayLog, onSave, onClose }) {
         </div>
         <div className="ql-dial">
           <button type="button" className="holdable pm minus" {...less} aria-label="0.1 kg less" />
-          <label><input inputMode="decimal" value={v} onFocus={(e) => e.target.select()} onChange={(e) => setV(e.target.value.replace(',', '.').replace(/[^\d.]/g, '').slice(0, 5))} aria-label="Weight in kg" /><span>kg</span></label>
+          <label><input inputMode="decimal" value={v} onFocus={(e) => e.target.select()} onChange={(e) => setV(e.target.value.replace(',', '.').replace(/[^\d.]/g, '').replace(/(\.\d\d).+/, '$1').slice(0, 6))} aria-label="Weight in kg" /><span>kg</span></label>
           <button type="button" className="holdable pm plus" {...more} aria-label="0.1 kg more" />
         </div>
-        <p className="ql-note">{!ok ? 'Type your weight in kg.' : diff === 0 ? `Starts at your last weigh-in (${last.toFixed(1)} kg). Tap − or +, or hold to go faster.` : `${diff > 0 ? '+' : '−'}${Math.abs(diff).toFixed(1)} kg from your last weigh-in.`}</p>
+        <p className="ql-note">{!ok ? 'Type your weight in kg.' : diff === 0 ? `Starts at your last weigh-in (${show(last)} kg). Tap − or +, or type it exactly, e.g. 97.15.` : `${diff > 0 ? '+' : '−'}${show(Math.abs(diff))} kg from your last weigh-in.`}</p>
         <button className="btn-primary" disabled={!ok}>Save</button>
         <p className="fine center">Best after waking, after the bathroom and before eating.</p>
       </form>

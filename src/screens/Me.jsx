@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, Children, cloneElement, isValidElement } from 'react'
 import { useSideFit } from '../motion'
-import { suggestMacros, macroGoal, maintainStatus, targetCheck, KCAL_PER_KG, ageOf, DEFAULT_BED, DEFAULT_WAKE, breakdown, dailyBudget, dayKey, fmt, prettyDate, recommendDates } from '../calc'
+import { suggestMacros, macroGoal, maintainStatus, targetCheck, KCAL_PER_KG, ageOf, DEFAULT_BED, DEFAULT_WAKE, breakdown, dailyBudget, dayKey, fmt, prettyDate, recommendDates, goalForecast, weekendPlan } from '../calc'
 import Character, { ACCESSORIES } from '../Character'
 import { HabitPicker } from './Habits'
 import { BUILD, VERSION } from '../update'
@@ -117,6 +117,7 @@ export default function Me({ guest, guestLeft, user, profile: p, updateProfile, 
     set({ height: toCm(next.ft, next.inch) })
   }
   const bd = breakdown(p)
+  const fc = goalForecast(p) // what the real budget gives, and when that reaches the target
   const ms = maintainStatus(p)
   // reached the target: stop the plan and keep this weight
   const keepIt = () => set({ goal: 'maintain', maintainWeight: +p.targetWeight || +p.weight, targetWeight: null, endDate: null, startDate: null, customBudget: null })
@@ -182,7 +183,7 @@ export default function Me({ guest, guestLeft, user, profile: p, updateProfile, 
             <div className="recs">
               <p className="recs-title">How fast?</p>
               <div className="recs-row">
-                {recommendDates(p.weight, p.targetWeight).map((r) => (
+                {recommendDates(p.weight, p.targetWeight, new Date(), p).map((r) => (
                   <button key={r.id} className={`rec ${p.endDate === r.date ? 'on' : ''} ${r.best ? 'best' : ''}`} onClick={() => pickPace(r.date, r.label)}>
                     <b>{r.label}</b>
                     <span>{prettyDate(r.date)}</span>
@@ -211,14 +212,18 @@ export default function Me({ guest, guestLeft, user, profile: p, updateProfile, 
           ) : bd.plan.notStarted ? (
             <p><b>Your plan starts on {prettyDate(p.startDate)}.</b> </p>
           ) : bd.plan.tooFast ? (
-            <p><b>That date is too fast.</b> Losing {bd.plan.toLose.toFixed(1)} kg in {bd.plan.daysLeft} days needs {fmt(bd.plan.needed)} kcal less a day. BankCal caps it at a safe 1,000, so you’ll lose about {bd.plan.rate} kg a week, not {bd.plan.rateNeeded}. A realistic date is <b>{prettyDate(bd.plan.realisticEnd)}</b>.
-              <button className="link-btn" onClick={() => set({ endDate: bd.plan.realisticEnd })}>Use that date</button></p>
+            <p><b>That date is too fast.</b> Losing {bd.plan.toLose.toFixed(1)} kg in {bd.plan.daysLeft} days needs {fmt(bd.plan.needed)} kcal less a day. {fc && !fc.never ? <>Your budget can safely give {fmt(fc.gives)} kcal less a day, so you’ll lose about {fc.rate} kg a week, not {bd.plan.rateNeeded}. A realistic date is <b>{prettyDate(fc.date)}</b>.</> : <>BankCal caps it at a safe 1,000, so you’ll lose about {bd.plan.rate} kg a week, not {bd.plan.rateNeeded}. A realistic date is <b>{prettyDate(bd.plan.realisticEnd)}</b>.</>}
+              <button className="link-btn" onClick={() => set({ endDate: fc && !fc.never ? fc.date : bd.plan.realisticEnd })}>Use that date</button></p>
+          ) : fc?.limited && !fc.never ? (
+            <p><b>Your date needs more than your budget can give.</b> Reaching {p.targetWeight} kg by {prettyDate(p.endDate)} needs {fmt(bd.plan.needed)} kcal less a day. Your budget gives {fmt(fc.gives)}{fc.atFloor ? `, because it never goes under the safe minimum of ${fmt(fc.floor)} kcal` : ''}{weekendPlan(p)?.cost > 0 ? `${fc.atFloor ? ', and' : ', because'} weekend mode uses some of the week` : ''}. That’s about {fc.rate} kg a week, which gets you there around <b>{prettyDate(fc.date)}</b>.
+              {(p.burnMode ?? 'all') !== 'none' ? ' To get there sooner without eating less, set “Calories you burn” above to Add half or Just track: then your steps and workouts speed things up.' : ' Your steps and workouts already come on top, so active days bring it closer.'}
+              <button className="link-btn" onClick={() => set({ endDate: fc.date })}>Use that date</button></p>
           ) : (
-            <p><b>{bd.plan.pace === 'fast' ? 'On plan, at a fast pace.' : 'On plan.'}</b> {bd.plan.toLose.toFixed(1)} kg to go in {bd.plan.daysLeft} days, so you eat {fmt(bd.plan.deficit)} kcal less than you burn each day.</p>
+            <p><b>{bd.plan.pace === 'fast' ? 'On plan, at a fast pace.' : 'On plan.'}</b> {bd.plan.toLose.toFixed(1)} kg to go in {bd.plan.daysLeft} days, so you eat {fmt(bd.plan.deficit)} kcal less than you burn each day{fc && !fc.never ? `, about ${fc.rate} kg a week` : ''}.</p>
           )}
         </div>
       )}
-      {bd?.plan?.active && bd.plan.pace !== 'steady' && <PaceTable plan={bd.plan} weight={+p.weight} />}
+      {bd?.plan?.active && (bd.plan.pace !== 'steady' || fc?.limited) && <PaceTable plan={bd.plan} weight={+p.weight} fc={fc} />}
       {tc?.tooLow && (
         <div className="card plan-note warn">
           <p><b>{p.targetWeight} kg is below a healthy weight for your height</b> (BMI {tc.bmi}; healthy starts at 18.5). The lowest healthy weight for you is about <b>{tc.lowest} kg</b>.
@@ -513,14 +518,16 @@ function Num({ value, onChange, unit, ph, decimal, 'aria-label': al }) {
 }
 
 // What the plan means each week: needed pace vs what BankCal will budget, and how hard that is.
-function PaceTable({ plan, weight }) {
+function PaceTable({ plan, weight, fc }) {
   const label = { steady: 'Steady and easy to keep', fast: 'Fast but within safe limits', extreme: 'Extreme' }[plan.pace]
-  const perMonth = Math.round(plan.rate * 4.35 * 10) / 10
+  const rate = fc && !fc.never ? fc.rate : plan.rate // what the real budget gives, safe minimum and weekend mode included
+  const perMonth = Math.round(rate * 4.35 * 10) / 10
   return (
     <div className="card pace">
       <div className="pace-row"><span>Your date needs</span><b>{plan.rateNeeded} kg/week</b></div>
       <div className="pace-row"><span>That’s</span><b>{plan.pctPerWeek}% of body weight a week</b></div>
-      <div className="pace-row"><span>Your budget gives</span><b>≈ {plan.rate} kg/week · {perMonth} kg/month</b></div>
+      <div className="pace-row"><span>Your budget gives</span><b>≈ {rate} kg/week · {perMonth} kg/month</b></div>
+      {fc && !fc.never && <div className="pace-row"><span>At that pace you arrive</span><b>{prettyDate(fc.date)}</b></div>}
       <div className="pace-row"><span>Pace</span><b className={`pace-tag ${plan.pace}`}>{label}</b></div>
       <p className="fine">Each kg of body fat is about {KCAL_PER_KG.toLocaleString('en')} kcal. Most of the loss is fat at these rates, though the first week or two also drops some water. Safe guidance is up to about 1 kg (or 1% of body weight) a week{weight ? `, ${Math.min(1, Math.round(weight) / 100).toFixed(2)} kg for you` : ''}.</p>
     </div>

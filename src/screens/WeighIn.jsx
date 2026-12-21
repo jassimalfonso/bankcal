@@ -32,7 +32,7 @@ export function WeighCard({ profile, dayLog, today, setDay, updateProfile }) {
   const ok = kg >= 25 && kg <= 350
   const save = () => {
     if (!ok) return
-    const w = Math.round(kg * 10) / 10
+    const w = Math.round(kg * 100) / 100 // kept as typed, to two decimals
     setDay(today, { weight: w }); updateProfile({ weight: w })
     setV(''); setEditing(false); setOpen(true)
   }
@@ -53,7 +53,7 @@ export function WeighCard({ profile, dayLog, today, setDay, updateProfile }) {
           <p className="weigh-q">{editing ? 'Correct today’s weight' : sched.late ? 'Weigh-in time. Any day this week works.' : sched.weekly ? 'It’s weigh-in day! What does the scale say?' : 'What does the scale say this morning?'}</p>
           <div className="weigh-row">
             <label className="weigh-in">
-              <input inputMode="decimal" value={v} onChange={(e) => setV(e.target.value.replace(/[^\d.]/g, '').slice(0, 5))} placeholder={profile.weight ? String(profile.weight) : '70.0'} aria-label="Today’s weight in kg" />
+              <input inputMode="decimal" value={v} onChange={(e) => setV(e.target.value.replace(',', '.').replace(/[^\d.]/g, '').replace(/(\.\d\d).+/, '$1').slice(0, 6))} placeholder={profile.weight ? String(profile.weight) : '70.0'} aria-label="Today’s weight in kg" />
               <span>kg</span>
             </label>
             <button className="btn-primary" disabled={!ok}>Save</button>
