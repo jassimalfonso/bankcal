@@ -22,20 +22,20 @@
   --shadow: 0 1px 2px rgba(20, 20, 40, 0.04), 0 6px 20px rgba(20, 20, 40, 0.05);
   color-scheme: light;
 }
-.theme-moss { --accent: #45b866; --accent-2: #a6e3a1; --soft: #e7f6e7; --on-accent: #fff; --accent-ink: #2e7d45; --accent-fill: #2e7d45; }
-.theme-plum { --accent: #f0689a; --accent-2: #ffc6d6; --soft: #ffe9f0; --on-accent: #fff; --accent-ink: #d21359; --accent-fill: #d21359; }
-.theme-sky { --accent: #3b97e8; --accent-2: #acd6fb; --soft: #e5f2fe; --on-accent: #fff; --accent-ink: #156fbf; --accent-fill: #156fbf; }
-.theme-sun { --accent: #f0952a; --accent-2: #ffd79e; --soft: #fff1de; --on-accent: #fff; --accent-ink: #a35c0a; --accent-fill: #a35c0a; }
-.theme-coral { --accent: #ef6b57; --accent-2: #ffc2b4; --soft: #ffebe5; --on-accent: #fff; --accent-ink: #ce2a12; --accent-fill: #ce2a12; }
-.theme-teal { --accent: #1f9e9a; --accent-2: #9fe0dc; --soft: #e0f5f3; --on-accent: #fff; --accent-ink: #177976; --accent-fill: #177976; }
-.theme-violet { --accent: #8a63e6; --accent-2: #cdb9ff; --soft: #efe8ff; --on-accent: #fff; --accent-ink: #7749e4; --accent-fill: #7749e4; }
-.theme-mint { --accent: #2bb39a; --accent-2: #a4ecd9; --soft: #e1f7f1; --on-accent: #fff; --accent-ink: #1d7c6b; --accent-fill: #1d7c6b; }
-.theme-navy { --accent: #3556c9; --accent-2: #b3c3fb; --soft: #e7ecfd; --on-accent: #fff; --accent-ink: #3455ca; --accent-fill: #3455ca; }
-.theme-lilac { --accent: #b06fd8; --accent-2: #e3c4f7; --soft: #f5e9fc; --on-accent: #fff; --accent-ink: #9841cd; --accent-fill: #9841cd; }
-.theme-berry { --accent: #d2417b; --accent-2: #f7b3cf; --soft: #fde6ef; --on-accent: #fff; --accent-ink: #c32c69; --accent-fill: #c32c69; }
-.theme-rose { --accent: #d9827f; --accent-2: #f6cdc8; --soft: #fbeeec; --on-accent: #fff; --accent-ink: #c43d38; --accent-fill: #c43d38; }
-.theme-gold { --accent: #c99a12; --accent-2: #f1dc94; --soft: #fbf3d9; --on-accent: #fff; --accent-ink: #8b6a0b; --accent-fill: #8b6a0b; }
-.theme-cocoa { --accent: #9a6a48; --accent-2: #e2c7ae; --soft: #f6ece3; --on-accent: #fff; --accent-ink: #8f6142; --accent-fill: #8f6142; }
+.theme-moss { --accent: #45b866; --accent-2: #a6e3a1; --soft: #e7f6e7; --on-accent: #fff; --accent-ink: #1a8839; --accent-fill: #35a956; }
+.theme-plum { --accent: #f0689a; --accent-2: #ffc6d6; --soft: #ffe9f0; --on-accent: #fff; --accent-ink: #cf3d74; --accent-fill: #fa5a95; }
+.theme-sky { --accent: #3b97e8; --accent-2: #acd6fb; --soft: #e5f2fe; --on-accent: #fff; --accent-ink: #0075dc; --accent-fill: #3b97e8; }
+.theme-sun { --accent: #f0952a; --accent-2: #ffd79e; --soft: #fff1de; --on-accent: #fff; --accent-ink: #b46100; --accent-fill: #e17a00; }
+.theme-coral { --accent: #ef6b57; --accent-2: #ffc2b4; --soft: #ffebe5; --on-accent: #fff; --accent-ink: #b8513f; --accent-fill: #ef6b57; }
+.theme-teal { --accent: #1f9e9a; --accent-2: #9fe0dc; --soft: #e0f5f3; --on-accent: #fff; --accent-ink: #008480; --accent-fill: #1f9e9a; }
+.theme-violet { --accent: #8a63e6; --accent-2: #cdb9ff; --soft: #efe8ff; --on-accent: #fff; --accent-ink: #804aff; --accent-fill: #8a63e6; }
+.theme-mint { --accent: #2bb39a; --accent-2: #a4ecd9; --soft: #e1f7f1; --on-accent: #fff; --accent-ink: #06856d; --accent-fill: #1da78d; }
+.theme-navy { --accent: #3556c9; --accent-2: #b3c3fb; --soft: #e7ecfd; --on-accent: #fff; --accent-ink: #3556c9; --accent-fill: #3556c9; }
+.theme-lilac { --accent: #b06fd8; --accent-2: #e3c4f7; --soft: #f5e9fc; --on-accent: #fff; --accent-ink: #a936f0; --accent-fill: #b06fd8; }
+.theme-berry { --accent: #d2417b; --accent-2: #f7b3cf; --soft: #fde6ef; --on-accent: #fff; --accent-ink: #e1095f; --accent-fill: #d2417b; }
+.theme-rose { --accent: #d9827f; --accent-2: #f6cdc8; --soft: #fbeeec; --on-accent: #fff; --accent-ink: #ac5a57; --accent-fill: #de7572; }
+.theme-gold { --accent: #c99a12; --accent-2: #f1dc94; --soft: #fbf3d9; --on-accent: #fff; --accent-ink: #966f00; --accent-fill: #bd8d04; }
+.theme-cocoa { --accent: #9a6a48; --accent-2: #e2c7ae; --soft: #f6ece3; --on-accent: #fff; --accent-ink: #a86332; --accent-fill: #9a6a48; }
 .theme-mono { --accent: #2b2b30; --accent-2: #b9b9c2; --soft: #ececf0; --on-accent: #fff; --accent-ink: #2b2b30; --accent-fill: #2b2b30; }
 
 :root[data-mode='dark'] [class*='theme-'] { --accent-ink: var(--accent); }
@@ -2758,3 +2758,24 @@ body:has(.sheet-wrap) .buddy-cheer { bottom: auto; top: calc(env(safe-area-inset
 /* a section's side note stays on one line beside its title */
 .block-head .rt-sum { white-space: nowrap; flex: none; }
 .block-head .group-title { min-width: 0; }
+
+/* The quieter half of a page: slim rows in one card, opening in place */
+.more-list { border-radius: 22px; box-shadow: var(--shadow); }
+.more-row { display: grid; grid-template-columns: 32px 1fr auto; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 10px 16px; background: var(--card); text-align: left; }
+.more-item + .more-item > .more-row { border-top: 1px solid var(--line); }
+.more-item:first-child > .more-row { border-radius: 22px 22px 0 0; }
+.more-item:last-child > .more-row { border-radius: 0 0 22px 22px; }
+.more-item:only-child > .more-row { border-radius: 22px; }
+.more-e { font-size: 21px; text-align: center; }
+.more-t { min-width: 0; }
+.more-t b { display: block; font-size: 16px; font-weight: 850; }
+.more-t small { display: block; margin-top: 1px; font-size: 14px; font-weight: 650; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.more-row i { font-style: normal; font-size: 22px; color: var(--muted); transition: transform 0.25s var(--ease); }
+.more-item.open > .more-row { background: var(--soft); }
+.more-item.open > .more-row i { transform: rotate(90deg); }
+.more-body { padding: 12px 0; animation: rise 0.25s var(--ease) backwards; }
+.more-body > h2.group-title:first-child, .more-body > section > h2.group-title:first-child, .more-body > section > .block-head:first-child { display: none; }
+.more-body > :first-child { margin-top: 0; }
+.how summary { min-height: 40px; display: flex; align-items: center; font-size: 14px; font-weight: 800; color: var(--accent-ink, var(--accent)); cursor: pointer; list-style: none; }
+.how summary::-webkit-details-marker { display: none; }
+.progress .eta { margin: 10px 0 18px; }

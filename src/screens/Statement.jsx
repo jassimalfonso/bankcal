@@ -2,12 +2,13 @@ import Calendar from './Calendar'
 import { MILESTONES } from '../milestones'
 import { useRef, useState } from 'react'
 import { useSideFit } from '../motion'
-import { DEFAULT_BED, DEFAULT_WAKE, sumMacros, dayKey, deficitDays, earned, sleepInsights, sleepCoach, SLEEP_STRATEGIES, weightCheck, fmt, KCAL_PER_KG, fmtSleep, sleepHours, SLEEP_TARGET } from '../calc'
+import { DEFAULT_BED, DEFAULT_WAKE, sumMacros, dayKey, earned, sleepInsights, sleepCoach, SLEEP_STRATEGIES, weightCheck, fmt, KCAL_PER_KG, fmtSleep, sleepHours, SLEEP_TARGET } from '../calc'
 import { Row, mealKey } from './Today'
 import BodyCard from './BodyCard'
 import Progress from './Progress'
 import ShareSheet from './ShareSheet'
 import ReplaySheet from './ReplaySheet'
+import More from '../More'
 import Fold from '../Fold'
 import Activity from './Activity'
 import { WeeklyCard } from './DailyCards'
@@ -27,10 +28,13 @@ export default function Statement(props) {
   const [open, setOpen] = useState(false) // a tapped bar opens that day's details under the chart
   const [view, setView] = useState('week')
   const [replay, setReplay] = useState(false)
+  const [row, setRow] = useState(null) // which row of the list at the bottom is open
+  const wc = weightCheck({ profile: props.profile, entries: mine, todayKey: props.today })
   const replaySeen = replay || (() => { try { return !!localStorage.getItem('bankcal:replay-seen') } catch { return true } })()
   const recapRef = useRef(null)
   const sideRef = useRef(null)
   useSideFit(sideRef, recapRef, view)
+  const nights = days.map((d) => sleepHours(props.profile?.days?.[d.key]?.sleep)).filter((h) => h != null)
   const sel = days.find((d) => d.key === pick)
   const logged = days.filter((d) => d.net != null)
   const top = Math.max(budget ?? 0, ...days.map((d) => d.spent), 1) * 1.08
@@ -51,7 +55,10 @@ export default function Statement(props) {
       {view !== 'month' && <div id="recap" ref={recapRef}><WeeklyCard {...props} /></div>}
       </div>
       {view === 'month' ? <Calendar {...props} /> : <>
+      <h2 className="group-title">Your goal</h2>
+      <Progress {...props} />
 
+      <h2 className="group-title">What you ate</h2>
       <section className="card chart">
         <div className="bars">
           {budget != null && <div className="budget-line" style={{ bottom: `calc(26px + (100% - 48px) * ${budget / top})` }}><span>Budget {fmt(budget)}</span></div>}
@@ -81,11 +88,8 @@ export default function Statement(props) {
           {props.profile?.days?.[sel.key]?.party ? ' · 🎉 celebration day' : ''}{sel.items.length ? <> · ate {fmt(sel.spent)}{budgetFor(sel.key) != null ? ` of ${fmt(budgetFor(sel.key))}` : ''}{sel.net != null ? <> · <span className={sel.net < 0 ? 'calm' : 'pos'}>{sel.net >= 0 ? `${fmt(sel.net)} under` : `${fmt(-sel.net)} over`}</span></> : ''}</> : ' · nothing logged'}
           <small>{open ? ' Tap the bar again to close' : ' Tap a bar for that day’s details'}</small>
         </p>
-        {open && <DayDetail d={sel} budget={budgetFor(sel.key)} profile={props.profile} onFull={() => document.getElementById('day-list')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} />}
+        {open && <DayDetail d={sel} budget={budgetFor(sel.key)} profile={props.profile} onFull={() => { setRow('day'); setTimeout(() => document.getElementById('more-day')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60) }} />}
       </section>
-
-      <DeficitCard {...props} keys={days.map((d) => d.key)} />
-      <WeightCheckCard {...props} />
 
       <button className="card replay-card" onClick={() => { setReplay(true); try { localStorage.setItem('bankcal:replay-seen', '1') } catch { /* ignore */ } }}>
         <span className="rc-play" aria-hidden="true">▶</span>
@@ -93,22 +97,17 @@ export default function Statement(props) {
       </button>
       {replay && <ReplaySheet mine={mine} profile={props.profile} budgetFor={budgetFor} notify={props.notify} onClose={() => setReplay(false)} />}
 
-      <SleepWeek days={days} log={props.profile?.days ?? {}} profile={props.profile} mine={mine} setDay={props.setDay} />
-      <Fold spaced height={250} more="Show tonight’s plan"><SleepCoach profile={props.profile} mine={mine} /></Fold>
       </>}
 
-      <h2 className="group-title">Progress</h2>
-      <Progress {...props} />
+      {wc.ready && <WeightCheckCard {...props} />}
 
-      <Milestones badges={props.profile?.badges ?? {}} character={props.profile?.character} notify={props.notify} />
-
-      <h2 className="group-title">Your body</h2>
-      <Fold height={240} more="Show the plan"><BodyCard {...props} /></Fold>
-
-      <h2 className="group-title" id="day-list">
-        {sel.key === dayKey() ? 'Today' : sel.d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' })}
-        {sel.net != null && <span className={sel.net < 0 ? 'neg' : 'pos'}>{sel.net >= 0 ? `${fmt(sel.net)} saved` : `${fmt(-sel.net)} above budget`}</span>}
-      </h2>
+      <More title="More" open={row} setOpen={setRow} items={[
+        view !== 'month' && { id: 'sleep', emoji: '😴', title: 'Sleep', sum: nights.length ? `${fmtSleep(nights.reduce((a, h) => a + h, 0) / nights.length)} a night this week` : 'Nothing logged this week', body: () => <>
+          <SleepWeek days={days} log={props.profile?.days ?? {}} profile={props.profile} mine={mine} setDay={props.setDay} />
+          <Fold spaced height={250} more="Show tonight’s plan"><SleepCoach profile={props.profile} mine={mine} /></Fold></> },
+        { id: 'miles', emoji: '🏅', title: 'Milestones', sum: `${Object.keys(props.profile?.badges ?? {}).length} earned so far`, body: () => <Milestones badges={props.profile?.badges ?? {}} character={props.profile?.character} notify={props.notify} /> },
+        { id: 'body', emoji: '🧍', title: 'Your body', sum: 'Healthy range and your plan', body: () => <BodyCard {...props} /> },
+        { id: 'day', emoji: '🗓️', title: sel.key === dayKey() ? 'Today’s log' : sel.d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' }), sum: sel.items.length ? `${sel.items.length} food${sel.items.length > 1 ? 's' : ''}, ${fmt(sel.spent)} kcal` : 'Nothing logged', body: () => <>
       {sel.items.length ? (
         <ul className="card list">{sel.items.map((e) => <Row key={e.id} e={e} cats={props.profile?.foodCats} onEdit={() => props.editEntry?.(e)} />)}</ul>
       ) : (
@@ -122,6 +121,8 @@ export default function Statement(props) {
             receipt={null} celebrate={(t) => props.notify?.(t)} fresh={null} pastDay />
         </>
       )}
+        </> },
+      ]} />
     </>
   )
 }
@@ -326,66 +327,6 @@ function Milestones({ badges, character, notify }) {
         {next.length > 2 && <button className="link-btn" onClick={() => setAll((x) => !x)}>{all ? 'Show fewer' : `Show all ${next.length} coming up`}</button>}
       </div>
     </>
-  )
-}
-
-// The real calorie deficit this week: what your body used minus what you ate.
-// This is what turns into fat loss (about 7,700 kcal per kg), so it's the motivating number.
-function DeficitCard({ mine, profile, keys, today }) {
-  const [pickD, setPickD] = useState(null)
-  const rows = deficitDays({ entries: mine, profile, keys, todayKey: today })
-  if (!rows) return null
-  const done = rows.filter((r) => r.deficit != null && !r.today)
-  const now = rows.find((r) => r.today && r.deficit != null)
-  const total = done.reduce((a, r) => a + r.deficit, 0) + (now?.deficit ?? 0)
-  const kg = total / KCAL_PER_KG
-  const maintain = profile.goal === 'maintain' && !(+profile.targetWeight > 0 && +profile.weight > +profile.targetWeight)
-  const counted = done.length + (now ? 1 : 0)
-  if (!counted) {
-    return <section className="card deficit empty"><h3>Calorie deficit</h3><p>Log your meals and your weekly deficit shows up here: the calories your body burned beyond what you ate.</p></section>
-  }
-  const inDeficit = done.filter((r) => r.deficit > 0).length
-  const avg = Math.round(total / counted)
-  const top = Math.max(300, ...rows.map((r) => Math.abs(r.deficit ?? 0)))
-  const headline = maintain
-    ? Math.abs(avg) <= 200 ? 'Right on balance ⚖️' : avg > 0 ? 'A little under maintenance' : 'A little over maintenance'
-    : total > 0 ? (kg >= 0.25 ? 'Fat is melting 🔥' : 'Nice, you’re in a deficit 💪') : 'No deficit this week, yet'
-  const line = maintain
-    ? `You average ${fmt(Math.abs(avg))} kcal a day ${avg >= 0 ? 'under' : 'over'} what your body uses. For maintaining, close to zero is the goal.`
-    : total > 0
-      ? `Your body burned ${fmt(total)} kcal more than you ate. That's about ${kg.toFixed(2)} kg of fat${inDeficit ? `, with ${inDeficit} of ${done.length} full days in a deficit` : ''}.`
-      : `You ate ${fmt(-total)} kcal more than your body used. A few lighter days or an extra walk turns it around.`
-  return (
-    <section className={`card deficit ${maintain ? 'maint' : total > 0 ? 'good' : 'over'}`}>
-      <div className="df-head">
-        <div>
-          <p className="df-label">Calorie deficit · this week</p>
-          <h3>{headline}</h3>
-        </div>
-        {!maintain && total > 0 && <div className="df-kg"><b>{kg >= 0.1 ? kg.toFixed(1) : kg.toFixed(2)}</b><small>kg fat</small></div>}
-      </div>
-      <p className="df-line">{line}</p>
-      <div className={`df-days ${rows.some((r) => r.deficit != null && r.deficit <= 0) ? '' : 'no-down'}`} aria-label="Deficit by day">
-        {rows.map((r) => {
-          const d = new Date(r.key + 'T12:00')
-          const h = r.deficit == null ? 0 : Math.max(6, (Math.abs(r.deficit) / top) * 44)
-          return (
-            <button key={r.key} className={`df-day ${r.deficit == null ? 'none' : r.deficit > 0 ? 'plus' : 'minus'} ${r.today ? 'today' : ''} ${pickD === r.key ? 'on' : ''}`}
-              onClick={() => setPickD(pickD === r.key ? null : r.key)} aria-label={`${r.key}: ${r.deficit == null ? 'nothing logged' : `${r.deficit > 0 ? 'deficit' : 'extra'} ${fmt(Math.abs(r.deficit))} kcal`}`}>
-              <span className="df-up">{r.deficit > 0 && <i style={{ height: h }} />}</span>
-              <span className="df-down">{r.deficit != null && r.deficit <= 0 && <i style={{ height: h }} />}</span>
-              <small>{r.today ? 'Today' : d.toLocaleDateString('en-GB', { weekday: 'short' }).slice(0, 2)}</small>
-            </button>
-          )
-        })}
-      </div>
-      {pickD && (() => {
-        const r = rows.find((x) => x.key === pickD)
-        const when = new Date(pickD + 'T12:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })
-        return <p className="chart-detail"><b>{when}</b>{r.deficit == null ? ' · nothing logged' : <> · used {fmt(r.used)} · ate {fmt(r.ate)} · <span className={r.deficit > 0 ? 'pos' : 'calm'}>{r.deficit > 0 ? `${fmt(r.deficit)} deficit` : `${fmt(-r.deficit)} extra`}</span></>}</p>
-      })()}
-      <p className="df-foot">Tap a day for details. Up = burned more than you ate, down = a bigger day. {now ? 'Today counts as you go.' : ''} Days with nothing logged are left out.</p>
-    </section>
   )
 }
 

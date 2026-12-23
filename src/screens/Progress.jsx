@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { WINS, recentWins } from '../habits'
-import { dayKey, fmt, maintainStatus, plan, prettyDate, startOf, weightTrend } from '../calc'
+import { goalForecast, dayKey, fmt, maintainStatus, plan, prettyDate, startOf, weightTrend } from '../calc'
 
 const DAY = 86400000
 const toDate = (k) => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d) }
@@ -42,7 +42,12 @@ export default function Progress({ profile, goSetup, updateProfile }) {
   const change = last.w - first.w
   let etaText = null
   if (target && last.w > target) {
-    if (slope != null && slope < -0.005) {
+    // one goal date for the whole app: your own trend once there are two weeks of weigh-ins,
+    // and before that what your budget gives (the first days are mostly water, far too fast)
+    const early = !(fit?.days >= 14) ? goalForecast({ ...profile, weight: last.w }) : null
+    if (early && !early.never) {
+      etaText = <>On your budget you’ll reach <b>{target} kg</b> around <b>{prettyDate(early.date)}</b>. After two weeks of weigh-ins this follows your own pace.</>
+    } else if (slope != null && slope < -0.005) {
       const days = Math.ceil((last.w - target) / -slope)
       const d = new Date(last.t + days * DAY)
       etaText = <>At your current pace ({(slope * 7).toFixed(2)} kg/week) you’ll reach <b>{target} kg</b> around <b>{d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</b>.</>
@@ -120,6 +125,7 @@ export default function Progress({ profile, goSetup, updateProfile }) {
           )}
         </div>
       )}
+      {etaText && <p className="eta">{etaText}</p>}
       <div className="progress-top">
         <b>{cur.w} kg</b>
         <span>{at == null
@@ -153,13 +159,13 @@ export default function Progress({ profile, goSetup, updateProfile }) {
         {pts.length > 1 && <span className="wx now" style={{ left: pct(x(last.t), W) }} aria-hidden="true">{short(last.k)}</span>}
         {proj && <span className="wx b" aria-hidden="true">{new Date(proj.t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span>}
       </div>
+      <details className="how"><summary>How to read this chart</summary>
       <ul className="wkey" aria-label="How to read the chart">
         <li><i className="k-line" aria-hidden="true" /><span><b>Your weigh-ins.</b> Each dot is one {weekly ? 'weekly ' : ''}weigh-in. Tap or drag to read any of them.</span></li>
         {proj && <li><i className="k-dash" aria-hidden="true" /><span><b>Your direction.</b> A straight line through your weigh-ins, so one high or low day doesn’t matter. It carries on to show about where you’d be in two weeks: <b>≈ {proj.w.toFixed(1)} kg</b>.</span></li>}
       </ul>
-      {proj && fit.days < 14 && <p className="fine trend-note">This is an early estimate from {Math.round(fit.days) + 1} days. The first week often drops fast (mostly water), so it settles after about two weeks of weigh-ins.</p>}
+      </details>
       {!proj && <p className="fine trend-note">{weekly ? 'Weigh in on the same day and time each week for a fair comparison.' : 'Keep weighing in. After about a week, a dashed line shows your direction. Daily ups and downs of 1–2 kg are just water and salt.'}</p>}
-      {etaText && <p className="eta">{etaText}</p>}
       {(() => {
         const wins = recentWins(profile, dayKey(), 30)
         if (!wins.length) return null

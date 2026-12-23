@@ -1,4 +1,5 @@
-import { useMemo, useRef, useState } from 'react'
+import { Fragment, useMemo, useRef, useState } from 'react'
+import More from '../More'
 import { VacationBanner, JoinVacation } from './Breaks'
 import { createPortal } from 'react-dom'
 import { useCountUp, useSwipe, useSideFit, useEscape, useSheetDrag } from '../motion'
@@ -122,6 +123,68 @@ export default function Today(props) {
     notify(`Spent ${fmt(r.kcal)} kcal on ${r.name}`, () => removeEntry(id))
   }
 
+  const section = (id) => {
+        if (id === 'words') return <WordsCard key="words" words={words} profile={profile} updateProfile={props.updateProfile} notify={props.notify} onReplay={openWords} />
+        if (id === 'weigh') return budget != null ? <WeighCard key="weigh" {...props} /> : null
+        if (id === 'habits') return <HabitsCard key="habits" {...props} />
+        if (id === 'partner') return props.partner ? <PartnerCard key="partner" partner={props.partner} today={props.today} notify={notify} profile={profile} myTicks={weekTicks(profile, props.today)} streakDays={props.streakDays} /> : null
+        if (id === 'journal') return <JournalCard key="journal" {...props} />
+        if (id === 'deposits') return budget != null ? <section key="deposits" className="block"><Activity {...props} /></section> : null
+        if (id === 'eat') return recent.length > 0 ? (
+          <section key="eat" className="block">
+            <h2 className="group-title">Eat again</h2>
+            <div className="quick">
+              {recent.map((r) => (
+                <button key={r.id} className="quick-chip" onClick={() => quickAdd(r)}>
+                  {r.photo ? <img src={r.photo} alt="" /> : <span className="q-dot">+</span>}
+                  <span className="q-name">{r.name}</span>
+                  <span className="q-kcal">{fmt(r.kcal)}</span>
+                </button>
+              ))}
+            </div>
+          </section>
+        ) : null
+        if (id === 'meals') return (
+          <section key="meals" className="block">
+            <h2 className="group-title">Meals{todays.length > 1 && <MealView value={mealView} onChange={setMealView} />}</h2>
+            <MealShortcut {...props} />
+            {todays.length === 0 ? (
+              <p className="empty-line">No meals yet today. Tap + before you eat.</p>
+            ) : (
+              (() => {
+                const row = (e) => <Row key={e.id} e={e} cats={profile?.foodCats} fresh={props.fresh === e.id} onEdit={() => props.editEntry?.(e)} onAgain={props.logFood ? () => { again(e); usedRowTip() } : undefined} onHold={() => { setMenu(e); usedRowTip() }} onDelete={() => { removeEntry(e.id); notify(`Removed ${e.name}`, () => addEntry({ name: e.name, kcal: e.kcal, meal: e.meal, photo: e.photo, cat: e.cat })) }} />
+                if (mealView === 'all' || todays.length < 2) return <ul className="card list">{todays.map(row)}</ul>
+                // grouped: by meal (Breakfast, Lunch…) or by food type (Meals, Drinks…)
+                const groups = mealView === 'meal'
+                  ? ['Breakfast', 'Lunch', 'Snack', 'Dinner'].map((m) => ({ key: m, label: m, e: { Breakfast: '🌅', Lunch: '☀️', Snack: '🍪', Dinner: '🌙' }[m], items: todays.filter((x) => mealKey(x.meal) === m) }))
+                  : CATS.map((c) => ({ key: c.id, label: c.label, e: c.e, items: todays.filter((x) => catOf(x, profile?.foodCats) === c.id) }))
+                return groups.filter((g) => g.items.length).map((g) => (
+                  <div key={g.key} className="meal-group">
+                    <p className="mg-head"><span>{g.e} {g.label}</span><small>{fmt(g.items.reduce((a, x) => a + x.kcal, 0))} kcal</small></p>
+                    <ul className="card list">{g.items.map(row)}</ul>
+                  </div>
+                ))
+              })()
+            )}
+            {rowTip && todays.length > 0 && <p className="fine row-tip">Hold a food for more options. Swipe it right to log it again.</p>}
+          </section>
+        )
+        return null
+      }
+
+  // Today shows what fits this part of the day; everything else waits in one short list below.
+  const hour = new Date().getHours(), log = props.dayLog ?? {}
+  const has = { weigh: budget != null, partner: !!props.partner, deposits: budget != null, eat: recent.length > 0 }
+  const fits = new Set(['meals', 'partner', ...(hour >= 4 && hour < 11 ? ['words', ...(+log.weight > 0 ? [] : ['weigh'])] : hour >= 11 && hour < 17 ? ['eat'] : hour >= 17 && hour < 20 ? ['habits'] : ['journal'])])
+  const order = fullLayout(profile.layout2).filter((id) => has[id] !== false)
+  const nowIds = order.filter((id) => fits.has(id))
+  if (!profile.layout2) nowIds.sort((a, b) => (b === 'meals') - (a === 'meals')) // food first, unless you arranged your own order
+  const laterIds = order.filter((id) => !fits.has(id))
+  const sumOf = {
+    words: 'Verse and quote', weigh: +log.weight > 0 ? `${log.weight} kg today` : 'Not weighed in yet today', habits: 'Small things, ticked off',
+    deposits: earn.total > 0 ? `+${fmt(earn.total)} kcal from moving` : 'Steps, sleep and workouts', eat: `${recent.length} foods you had lately`, journal: 'A private note, if you like',
+  }
+
   return (
     <>
       <div className="side-col" ref={sideRef}>
@@ -238,61 +301,19 @@ export default function Today(props) {
         </button>
       )}
       {profile.water && <WaterCard {...props} />}
-      <CardStack order={fullLayout(profile.layout2)} names={SECTION_NAMES} icons={SECTION_ICONS} arranging={arranging} setArranging={setArranging}
-        onChange={(layout2) => props.updateProfile({ layout2 })} render={(id) => {
-        if (id === 'words') return <WordsCard key="words" words={words} profile={profile} updateProfile={props.updateProfile} notify={props.notify} onReplay={openWords} />
-        if (id === 'weigh') return budget != null ? <WeighCard key="weigh" {...props} /> : null
-        if (id === 'habits') return <HabitsCard key="habits" {...props} />
-        if (id === 'partner') return props.partner ? <PartnerCard key="partner" partner={props.partner} today={props.today} notify={notify} profile={profile} myTicks={weekTicks(profile, props.today)} streakDays={props.streakDays} /> : null
-        if (id === 'journal') return <JournalCard key="journal" {...props} />
-        if (id === 'deposits') return budget != null ? <section key="deposits" className="block"><Activity {...props} /></section> : null
-        if (id === 'eat') return recent.length > 0 ? (
-          <section key="eat" className="block">
-            <h2 className="group-title">Eat again</h2>
-            <div className="quick">
-              {recent.map((r) => (
-                <button key={r.id} className="quick-chip" onClick={() => quickAdd(r)}>
-                  {r.photo ? <img src={r.photo} alt="" /> : <span className="q-dot">+</span>}
-                  <span className="q-name">{r.name}</span>
-                  <span className="q-kcal">{fmt(r.kcal)}</span>
-                </button>
-              ))}
-            </div>
-          </section>
-        ) : null
-        if (id === 'meals') return (
-          <section key="meals" className="block">
-            <h2 className="group-title">Meals{todays.length > 1 && <MealView value={mealView} onChange={setMealView} />}</h2>
-            <MealShortcut {...props} />
-            {todays.length === 0 ? (
-              <p className="empty-line">No meals yet today. Tap + before you eat.</p>
-            ) : (
-              (() => {
-                const row = (e) => <Row key={e.id} e={e} cats={profile?.foodCats} fresh={props.fresh === e.id} onEdit={() => props.editEntry?.(e)} onAgain={props.logFood ? () => { again(e); usedRowTip() } : undefined} onHold={() => { setMenu(e); usedRowTip() }} onDelete={() => { removeEntry(e.id); notify(`Removed ${e.name}`, () => addEntry({ name: e.name, kcal: e.kcal, meal: e.meal, photo: e.photo, cat: e.cat })) }} />
-                if (mealView === 'all' || todays.length < 2) return <ul className="card list">{todays.map(row)}</ul>
-                // grouped: by meal (Breakfast, Lunch…) or by food type (Meals, Drinks…)
-                const groups = mealView === 'meal'
-                  ? ['Breakfast', 'Lunch', 'Snack', 'Dinner'].map((m) => ({ key: m, label: m, e: { Breakfast: '🌅', Lunch: '☀️', Snack: '🍪', Dinner: '🌙' }[m], items: todays.filter((x) => mealKey(x.meal) === m) }))
-                  : CATS.map((c) => ({ key: c.id, label: c.label, e: c.e, items: todays.filter((x) => catOf(x, profile?.foodCats) === c.id) }))
-                return groups.filter((g) => g.items.length).map((g) => (
-                  <div key={g.key} className="meal-group">
-                    <p className="mg-head"><span>{g.e} {g.label}</span><small>{fmt(g.items.reduce((a, x) => a + x.kcal, 0))} kcal</small></p>
-                    <ul className="card list">{g.items.map(row)}</ul>
-                  </div>
-                ))
-              })()
-            )}
-            {rowTip && todays.length > 0 && <p className="fine row-tip">Hold a food for more options. Swipe it right to log it again.</p>}
-          </section>
-        )
-        return null
-      }} />
+      {arranging
+        ? <CardStack order={fullLayout(profile.layout2)} names={SECTION_NAMES} icons={SECTION_ICONS} arranging={arranging} setArranging={setArranging}
+            onChange={(layout2) => props.updateProfile({ layout2 })} render={section} />
+        : <>
+            {nowIds.map((id) => <Fragment key={id}>{section(id)}</Fragment>)}
+            <More title="More for today" end={<button className="link-btn" onClick={() => setArranging(true)}>Arrange</button>}
+              items={laterIds.map((id) => ({ id, emoji: SECTION_ICONS[id], title: SECTION_NAMES[id], sum: sumOf[id], body: () => section(id) }))} />
+          </>}
       {menu && <RowMenu e={todays.find((x) => x.id === menu.id) ?? menu} onClose={() => setMenu(null)}
         onAgain={props.logFood ? () => { again(menu); setMenu(null) } : null}
         onEdit={() => { setMenu(null); props.editEntry?.(menu) }}
         onMeal={(m) => { const was = menu.meal; props.updateEntry?.(menu.id, { meal: m }); notify(`Moved ${menu.name} to ${m}`, () => props.updateEntry?.(menu.id, { meal: was })); setMenu(null) }}
         onRemove={() => { const e = menu; removeEntry(e.id); notify(`Removed ${e.name}`, () => addEntry({ name: e.name, kcal: e.kcal, meal: e.meal, photo: e.photo, cat: e.cat, serving: e.serving, ...macrosOf(e) })); setMenu(null) }} />}
-      {!arranging && <p className="arrange-tip">Hold a card’s title (⠿) and drag it to move it. <button className="arrange-link" onClick={() => setArranging(true)}>Or arrange as a list</button></p>}
 
     </>
   )

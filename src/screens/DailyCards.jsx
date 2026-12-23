@@ -258,8 +258,6 @@ export function WeeklyCard({ profile, mine, budgetFor, today, onClose, notify, s
   const kg = def > 0 ? def / KCAL_PER_KG : 0
   const nowW = (() => { const ws = Object.entries(profile.days ?? {}).filter(([, v]) => +v?.weight > 0).sort(([a], [b]) => (a < b ? 1 : -1)); return ws.length ? +ws[0][1].weight : +profile.weight })()
   const togo = profile.goal !== 'maintain' && +profile.targetWeight > 0 ? nowW - +profile.targetWeight : null
-  const perWeek = dd.length ? (def / dd.length) * 7 / KCAL_PER_KG : 0
-  const eta = togo > 0 && perWeek > 0.05 ? (() => { const t = new Date(); t.setDate(t.getDate() + Math.round((togo / perWeek) * 7)); return t.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) })() : null
   const pid = partner?.partners?.[0]
   const pname = pid ? partner.shares?.[pid]?.name : null
   const cheers = pid ? (partner.received?.[pid]?.log ?? []).filter((c) => c.at >= new Date(w.from + 'T00:00').getTime()).length : 0
@@ -292,7 +290,7 @@ export function WeeklyCard({ profile, mine, budgetFor, today, onClose, notify, s
               ? <>≈ <b>{kg.toFixed(2)} kg of fat</b> over {dd.length} logged day{dd.length > 1 ? 's' : ''} (7,700 kcal ≈ 1 kg)</>
               : <>You ate about what you burned over {dd.length} logged day{dd.length > 1 ? 's' : ''}, so your weight held steady.</>}</p>
             {togo != null && (togo > 0
-              ? <p className="rcd-goal">🎯 {kg > 0 ? <>That’s <b>{Math.min(100, (kg / togo) * 100).toFixed(0)}%</b> of the {togo.toFixed(1)} kg to your goal of {profile.targetWeight} kg.</> : <>{togo.toFixed(1)} kg to your goal of {profile.targetWeight} kg.</>}{eta ? <> At this pace (≈ {perWeek.toFixed(2)} kg a week) you’d get there around <b>{eta}</b>.</> : ''}</p>
+              ? <p className="rcd-goal">🎯 {kg > 0 ? <>That’s <b>{Math.min(100, (kg / togo) * 100).toFixed(0)}%</b> of the {togo.toFixed(1)} kg to your goal of {profile.targetWeight} kg.</> : <>{togo.toFixed(1)} kg to your goal of {profile.targetWeight} kg.</>}</p>
               : <p className="rcd-goal">🎉 You’re at your goal weight. Maintenance mode might suit you now.</p>)}
           </div>
         )}
