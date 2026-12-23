@@ -162,7 +162,7 @@ export function useSideFit(sideRef, panelRef, key) {
     const fit = () => {
       const cs = getComputedStyle(side)
       if (cs.display === 'contents') { set(1); delete side.dataset.loose; return } // phones: no side column
-      const room = (window.visualViewport?.height ?? window.innerHeight) - (parseFloat(cs.top) || 14) - 134 // the tab bar and the space kept clear under the page
+      const room = (window.visualViewport?.height ?? window.innerHeight) - (parseFloat(cs.top) || 14) - (window.innerWidth >= 1024 ? 28 : 134) // on a computer the tabs sit at the side; otherwise the tab bar and the space kept clear under the page
       set(1)
       const total = side.getBoundingClientRect().height
       const natural = panel ? panel.getBoundingClientRect().height : 0

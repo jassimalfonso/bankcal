@@ -143,3 +143,13 @@ test('quotes are spread out: no theme two days running, no author twice in a for
     }
   }
 })
+
+test('computer shortcuts stay quiet while typing, with a window open or with Ctrl held', async () => {
+  const { shortcutFor } = await import('../src/keyboard.js')
+  const k = (key, x = {}) => ({ key, target: { tagName: 'BODY' }, ...x })
+  assert.equal(shortcutFor(k('n')), 'food'); assert.equal(shortcutFor(k('N')), 'food'); assert.equal(shortcutFor(k('2')), 'week')
+  assert.equal(shortcutFor(k('n'), true), null)
+  assert.equal(shortcutFor(k('n', { target: { tagName: 'TEXTAREA' } })), null)
+  assert.equal(shortcutFor(k('n', { ctrlKey: true })), null)
+  assert.equal(shortcutFor(k('q')), null)
+})

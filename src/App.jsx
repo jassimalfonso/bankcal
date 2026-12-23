@@ -38,6 +38,7 @@ import SignIn from './screens/SignIn'
 import Onboarding from './screens/Onboarding'
 import { play } from './sound'
 import { IconMe, IconTrain, IconPlus, IconStatement, IconToday } from './icons'
+import { onPC, shortcutFor } from './keyboard'
 
 // Light, dark, or auto (follow the phone). Auto is resolved here to plain 'light' or 'dark' on the
 // page, so every dark-mode style applies in auto as well, and it switches live with the phone.
@@ -284,6 +285,19 @@ function Bank({ user }) {
   const yKey = (() => { const [y, m, d] = today.split('-').map(Number); return dayKey(new Date(y, m - 1, d - 1)) })()
   const yEntries = entries.filter((e) => e.day === yKey)
   const yesterday = yEntries.length && budgetFor(yKey) != null ? { net: budgetFor(yKey) - yEntries.reduce((a, e) => a + e.kcal, 0) } : null
+  // keyboard shortcuts on a computer
+  useEffect(() => {
+    const onKey = (e) => {
+      if (!onPC() || !profile) return
+      const go = shortcutFor(e, !!document.querySelector('.sheet-wrap, .dawn, [role="dialog"], [aria-modal="true"]'))
+      if (!go) return
+      e.preventDefault(); setPlus(false)
+      if (go === 'food') setAdding(true); else if (go === 'workout') setWorking(true); else setTab(go)
+    }
+    addEventListener('keydown', onKey)
+    return () => removeEventListener('keydown', onKey)
+  }, [!profile]) // eslint-disable-line react-hooks/exhaustive-deps
+
   // One-time re-check. From 11 Dec the weight check could read first-week water loss as "you burn
   // more than we thought" and offer a bigger budget. Anyone who accepted a raise since then gets it
   // worked out again with the corrected sum (which skips that first week), once, and is told.
@@ -438,7 +452,7 @@ function Bank({ user }) {
       {plus && <div className="plus-veil" onClick={() => setPlus(false)} />}
       {plus && (
         <div className="plus-menu" role="menu">
-          {!heldPlus && <p className="plus-tip">Tip: hold + to go straight to Log food</p>}
+          {onPC() ? <p className="plus-tip">Tip: press N to log food, W for a workout</p> : !heldPlus && <p className="plus-tip">Tip: hold + to go straight to Log food</p>}
           <div className="plus-quick">
             <button role="menuitem" onClick={() => { setPlus(false); setAdding({ peek: true }) }} aria-label="Check a food: see its calories, nothing logged"><span>🔍</span><b>Check</b></button>
             <button role="menuitem" onClick={() => { setPlus(false); setQuick('weight') }} aria-label="Log your weight"><span>⚖️</span><b>Weight</b></button>

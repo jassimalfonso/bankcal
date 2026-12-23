@@ -829,7 +829,7 @@ button.hello-back, .hello-back { animation: fade 0.5s var(--ease) both; }
 .cal { padding: 16px 14px 14px; }
 .cal-head { display: flex; justify-content: space-between; align-items: center; padding: 0 4px 12px; }
 .cal-head b { font-size: 16px; font-weight: 850; }
-.cal-head button { width: 36px; height: 36px; border-radius: 12px; background: var(--bg); font-size: 21px; font-weight: 800; color: var(--ink); line-height: 1; }
+.cal-head button { width: 40px; height: 40px; padding: 0 0 3px; display: grid; place-items: center; text-align: center; border-radius: 12px; background: var(--bg); font-size: 21px; font-weight: 800; color: var(--ink); line-height: 1; }
 .cal-head button:disabled { opacity: 0.3; }
 .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
 .cal-wd { text-align: center; font-size: 12px; font-weight: 800; color: var(--muted); padding-bottom: 4px; }
@@ -2762,3 +2762,35 @@ body:has(.sheet-wrap) .buddy-cheer { bottom: auto; top: calc(env(safe-area-inset
 /* fields without a box of their own still show when you're typing in them */
 .name-in:focus-visible, .ds-row input:focus-visible, .serving-row input:focus-visible, .mf-fix-serving:focus-visible, .nb-write textarea:focus-visible { box-shadow: 0 0 0 2px var(--accent); border-radius: 10px; }
 .weigh-in:focus-within, .ex-search:focus-within { box-shadow: 0 0 0 2px var(--accent); }
+
+/* ───── Computer (1024px and up) ─────
+   Progress, Train and Settings use the width like Today does: title and main panel on the left,
+   staying put, everything else on the right. */
+@media (min-width: 1024px) {
+  .screen:not(.tab-today):has(> .side-col:not(.solo)) { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); column-gap: 36px; align-items: start; max-width: 1040px; margin: 0 auto; }
+  .screen:not(.tab-today):has(> .side-col:not(.solo)) > * { grid-column: 2; min-width: 0; max-width: none; margin-left: 0; margin-right: 0; }
+  .screen:not(.tab-today) > .side-col:not(.solo) { display: block; grid-column: 1; grid-row: 1 / span 200; position: sticky; top: 28px; align-self: start; }
+  .screen:not(.tab-today) > .side-col:not(.solo) > * { max-width: none; margin-left: 0; margin-right: 0; }
+  .screen > .side-col[data-loose] { position: static; }
+  .screen:not(.tab-today) > .side-col:not(.solo) + * { margin-top: 0; }
+  .screen:not(.tab-today) > .group-title { margin-left: 4px; }
+  /* no dock at the bottom here, so nothing needs to fade out behind it */
+  body:has(.app)::after, body[data-bg]:not([data-bg='plain']):has(.app)::after { content: none; }
+  .toast { bottom: 28px; }
+}
+/* a mouse can't swipe sideways: rows of chips wrap instead of hiding the rest */
+@media (min-width: 1024px) and (pointer: fine) {
+  .quick, .recent, .chips, .quick-ws, .cat-filter, .serving-chips, .ci-tabs, .emoji-row { flex-wrap: wrap; overflow-x: visible; }
+}
+/* dark mode: the deepest themes get a lighter shade for text */
+:root[data-mode='dark'] .theme-violet.theme-violet { --accent-ink: #9673e8; }
+:root[data-mode='dark'] .theme-navy.theme-navy { --accent-ink: #6e85d8; }
+:root[data-mode='dark'] .theme-berry.theme-berry { --accent-ink: #d95f90; }
+:root[data-mode='dark'] .theme-cocoa.theme-cocoa { --accent-ink: #a87f62; }
+@media (prefers-color-scheme: dark) {
+  :root[data-mode='auto'] .theme-violet.theme-violet { --accent-ink: #9673e8; }
+  :root[data-mode='auto'] .theme-navy.theme-navy { --accent-ink: #6e85d8; }
+  :root[data-mode='auto'] .theme-berry.theme-berry { --accent-ink: #d95f90; }
+  :root[data-mode='auto'] .theme-cocoa.theme-cocoa { --accent-ink: #a87f62; }
+}
+@media (min-width: 1024px) { .sheet { padding-top: 22px; } }
