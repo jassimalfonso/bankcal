@@ -36,7 +36,7 @@
 .theme-rose { --accent: #d9827f; --accent-2: #f6cdc8; --soft: #fbeeec; --on-accent: #fff; --accent-ink: #ac5a57; --accent-fill: #de7572; }
 .theme-gold { --accent: #c99a12; --accent-2: #f1dc94; --soft: #fbf3d9; --on-accent: #fff; --accent-ink: #966f00; --accent-fill: #bd8d04; }
 .theme-cocoa { --accent: #9a6a48; --accent-2: #e2c7ae; --soft: #f6ece3; --on-accent: #fff; --accent-ink: #a86332; --accent-fill: #9a6a48; }
-.theme-mono { --accent: #2b2b30; --accent-2: #b9b9c2; --soft: #ececf0; --on-accent: #fff; --accent-ink: #f2f2f5; --accent-fill: #f2f2f5; }
+.theme-mono { --accent: #2b2b30; --accent-2: #b9b9c2; --soft: #ececf0; --on-accent: #fff; --accent-ink: #2b2b30; --accent-fill: #2b2b30; }
 
 :root[data-mode='dark'] [class*='theme-'] { --accent-ink: var(--accent); }
 :root[data-mode='dark'] { --pos: #3cbf74; --bg: #101114; --card: #1e1f24; --ink: #f5f5f7; --muted: #9a9ba3; --line: #303138; --veil: rgba(0, 0, 0, 0.6); --shadow: none; color-scheme: dark; }
