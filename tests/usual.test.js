@@ -99,13 +99,13 @@ import { MOTIVATION, GOOD_DAY, RING_LINES, pickBy, dailyMotivation } from '../sr
 test('motivation: a big pool with no duplicates, and no repeats until the list has gone round', () => {
   assert.ok(MOTIVATION.length >= 120)
   assert.equal(new Set(MOTIVATION.map((m) => m.text.toLowerCase())).size, MOTIVATION.length)
-  for (const m of [...MOTIVATION, ...GOOD_DAY]) assert.ok(!/earn|burn it off|make up for|fail|cheat|guilt/i.test(m.text), m.text)
-  const mem = {}; const store = { getItem: (k) => mem[k] ?? null, setItem: (k, v) => { mem[k] = v } }
-  const seen = []
-  for (let i = 0; i < MOTIVATION.length * 2; i++) seen.push(dailyMotivation(new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10), MOTIVATION, store).text)
+  for (const m of [...MOTIVATION, ...GOOD_DAY]) assert.ok(!/\bearn|burn it off|make up for|fail|cheat|guilt/i.test(m.text), m.text)
+  const on = (i) => dailyMotivation(new Date(Date.UTC(2026, 11, 25 + i)).toISOString().slice(0, 10)).text
+  const seen = Array.from({ length: MOTIVATION.length * 2 }, (_, i) => on(i))
   assert.equal(new Set(seen.slice(0, MOTIVATION.length)).size, MOTIVATION.length) // a full round, every line once
-  for (let i = 1; i < seen.length; i++) assert.notEqual(seen[i], seen[i - 1])
-  assert.equal(dailyMotivation('2026-01-05', MOTIVATION, { getItem: () => JSON.stringify({ day: '2026-01-05', order: [3], at: 0, n: MOTIVATION.length }), setItem() {} }), MOTIVATION[3]) // same all day
+  assert.equal(new Set(seen.slice(40, 40 + MOTIVATION.length)).size, MOTIVATION.length) // and any stretch that long, too
+  assert.equal(on(3), on(3)) // goes by the date alone: the same on every device
+  assert.ok(typeof on(-5) === 'string')
   assert.notEqual(pickBy(RING_LINES.full, '2026-11-30'), pickBy(RING_LINES.full, '2026-12-01')) // changes across a month end too
 })
 
@@ -114,7 +114,7 @@ test('the ring line reads the day: time, meals, what is left, steps', async () =
   const base = { name: 'Egg', budget: 1800 }
   const day = '2026-12-14'
   assert.match(ringLine({ ...base, spent: 400, hour: 9, meals: ['breakfast'] }, day), /1,400 left for lunch and dinner: about 630 and 770/)
-  assert.match(ringLine({ ...base, spent: 0, hour: 13 }, day), /logged|food today/i)
+  assert.match(ringLine({ ...base, spent: 0, hour: 13 }, day), /log|food today|had so far|empty here/i)
   assert.match(ringLine({ ...base, spent: 1650, hour: 19, meals: ['breakfast', 'lunch', 'dinner'] }, day), /150 kcal left|😅/)
   assert.match(ringLine({ ...base, spent: 2100, hour: 20 }, day), /./) // a bigger day still gets a light line
   // every line through a whole day stays kind, with no leftover placeholders
@@ -152,4 +152,26 @@ test('computer shortcuts stay quiet while typing, with a window open or with Ctr
   assert.equal(shortcutFor(k('n', { target: { tagName: 'TEXTAREA' } })), null)
   assert.equal(shortcutFor(k('n', { ctrlKey: true })), null)
   assert.equal(shortcutFor(k('q')), null)
+})
+
+test('daily verses: every one has a reflection and a context, and nothing repeats for over three months', async () => {
+  const { BIBLE_REFS, GOOD_REFS, OVER_REFS, VERSES_FROM, pick } = await import('../src/quotes.js')
+  const { REFLECTIONS } = await import('../src/reflections.js'); const { CONTEXT } = await import('../src/context.js')
+  assert.ok(BIBLE_REFS.length >= 100)
+  for (const r of BIBLE_REFS) assert.ok(REFLECTIONS[r] && CONTEXT[r], r)
+  const all = [...BIBLE_REFS, ...GOOD_REFS, ...OVER_REFS]
+  assert.equal(new Set(all).size, all.length)
+  for (const r of all) assert.match(r, /^[\w\s:.,-]+$/)
+  assert.equal(VERSES_FROM, '2026-12-25'); assert.equal(BIBLE_REFS[0], 'Luke 2:10-11') // Christmas morning
+  assert.ok(pick(GOOD_REFS, '2026-12-25', -99999))
+})
+
+test('the line about you: weeks before the same sentence comes back', async () => {
+  const { personalLine } = await import('../src/motivation.js')
+  const day = (i) => new Date(Date.UTC(2026, 11, 25 + i)).toISOString().slice(0, 10)
+  // a steady user whose numbers barely change: the hardest case for repeats
+  const f = { name: 'Egg', streakDays: 16, daysIn: 38, daysLogged: 36, away: 0, yNet: 200, ySteps: 9000, yWorkouts: 1, weekLogged: 7, weekWithin: 7, weekWorkouts: 5, lostKg: 2, goalPct: 10, goalLeft: 17, weekday: 3 }
+  const last = {}; let gap = 999
+  for (let i = 0; i < 120; i++) { const t = personalLine(f, day(i))?.text; if (!t) continue; assert.doesNotMatch(t, /undefined|NaN|\{name\}/); if (last[t] != null) gap = Math.min(gap, i - last[t]); last[t] = i }
+  assert.ok(gap >= 28, `same line after ${gap} days`)
 })

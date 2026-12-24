@@ -3,12 +3,84 @@ const fmt = (n) => Math.round(n).toLocaleString('en-US')
 // Short, well-known motivational sayings with their usual attribution.
 // One shows each day on the morning card; the close-day screen picks from
 // the "good" or "bounce back" lists.
+// Newest lines, shown first
+const FRESH = [
+  { text: 'The most wasted of all days is one without laughter.', by: 'Nicolas Chamfort', t: 'joy' },
+  { text: 'A merry heart goes all the day.', by: 'William Shakespeare', t: 'joy' },
+  { text: 'A cheerful look makes a dish a feast.', by: 'George Herbert', t: 'joy' },
+  { text: 'There is no sincerer love than the love of food.', by: 'George Bernard Shaw', t: 'joy' },
+  { text: 'One cannot think well, love well, sleep well, if one has not dined well.', by: 'Virginia Woolf', t: 'joy' },
+  { text: 'Laughter is brightest where food is best.', by: 'Irish proverb', t: 'joy' },
+  { text: 'Very little is needed to make a happy life.', by: 'Marcus Aurelius', t: 'joy' },
+  { text: 'Happiness depends upon ourselves.', by: 'Aristotle', t: 'joy' },
+  { text: 'Rest is not idleness.', by: 'John Lubbock', t: 'calm' },
+  { text: 'Sleep is that golden chain that ties health and our bodies together.', by: 'Thomas Dekker', t: 'calm' },
+  { text: 'Adopt the pace of nature: her secret is patience.', by: 'Ralph Waldo Emerson', t: 'calm' },
+  { text: 'Finish each day and be done with it. You have done what you could.', by: 'Ralph Waldo Emerson', t: 'calm' },
+  { text: 'Take rest; a field that has rested gives a bountiful crop.', by: 'Ovid', t: 'calm' },
+  { text: 'Nature does not hurry, yet everything is accomplished.', by: 'Lao Tzu', t: 'calm' },
+  { text: 'A good laugh and a long sleep are the two best cures for anything.', by: 'Irish proverb', t: 'calm' },
+  { text: 'Smile, breathe and go slowly.', by: 'Thich Nhat Hanh', t: 'calm' },
+  { text: 'Feelings come and go like clouds in a windy sky.', by: 'Thich Nhat Hanh', t: 'calm' },
+  { text: 'Simplify, simplify.', by: 'Henry David Thoreau', t: 'calm' },
+  { text: 'Fortune favours the bold.', by: 'Virgil', t: 'brave' },
+  { text: 'Life shrinks or expands in proportion to one’s courage.', by: 'Anaïs Nin', t: 'brave' },
+  { text: 'You must do the thing you think you cannot do.', by: 'Eleanor Roosevelt', t: 'brave' },
+  { text: 'Why not go out on a limb? That’s where the fruit is.', by: 'Frank Scully', t: 'brave' },
+  { text: 'A ship in harbour is safe, but that is not what ships are built for.', by: 'John A. Shedd', t: 'brave' },
+  { text: 'A smooth sea never made a skilled sailor.', by: 'English proverb', t: 'brave' },
+  { text: 'I am not afraid of storms, for I am learning how to sail my ship.', by: 'Louisa May Alcott', t: 'brave' },
+  { text: 'Habang may buhay, may pag-asa. (While there’s life, there’s hope.)', by: 'Filipino proverb', t: 'brave' },
+  { text: 'I am still learning.', by: 'Francisco Goya', t: 'learn' },
+  { text: 'No great thing is created suddenly.', by: 'Epictetus', t: 'learn' },
+  { text: 'Life can only be understood backwards; but it must be lived forwards.', by: 'Søren Kierkegaard', t: 'learn' },
+  { text: 'Trust yourself. You know more than you think you do.', by: 'Benjamin Spock', t: 'learn' },
+  { text: 'Better bend than break.', by: 'Scottish proverb', t: 'learn' },
+  { text: 'The creation of a thousand forests is in one acorn.', by: 'Ralph Waldo Emerson', t: 'learn' },
+  { text: 'To be beautiful means to be yourself.', by: 'Thich Nhat Hanh', t: 'learn' },
+  { text: 'Daig ng maagap ang masipag. (Being early beats working hard.)', by: 'Filipino proverb', t: 'learn' },
+  { text: 'No act of kindness, no matter how small, is ever wasted.', by: 'Aesop', t: 'kind' },
+  { text: 'If you want to go fast, go alone. If you want to go far, go together.', by: 'African proverb', t: 'kind' },
+  { text: 'Alone we can do so little; together we can do so much.', by: 'Helen Keller', t: 'kind' },
+  { text: 'Wherever there is a human being, there is an opportunity for a kindness.', by: 'Seneca', t: 'kind' },
+  { text: 'Gratitude is not only the greatest of virtues, but the parent of all the others.', by: 'Cicero', t: 'kind' },
+  { text: 'Act well your part; there all the honour lies.', by: 'Alexander Pope', t: 'kind' },
+  { text: 'Begin at once to live, and count each separate day as a separate life.', by: 'Seneca', t: 'today' },
+  { text: 'How we spend our days is, of course, how we spend our lives.', by: 'Annie Dillard', t: 'today' },
+  { text: 'With the new day comes new strength and new thoughts.', by: 'Eleanor Roosevelt', t: 'today' },
+  { text: 'Write it on your heart that every day is the best day in the year.', by: 'Ralph Waldo Emerson', t: 'today' },
+  { text: 'The sun is new each day.', by: 'Heraclitus', t: 'today' },
+  { text: 'No man ever steps in the same river twice.', by: 'Heraclitus', t: 'today' },
+  { text: 'Every day may not be good, but there is something good in every day.', by: 'Alice Morse Earle', t: 'today' },
+  { text: 'Nothing is worth more than this day.', by: 'Johann Wolfgang von Goethe', t: 'today' },
+  { text: 'An early-morning walk is a blessing for the whole day.', by: 'Henry David Thoreau', t: 'walk' },
+  { text: 'In every walk with nature one receives far more than he seeks.', by: 'John Muir', t: 'walk' },
+  { text: 'Solvitur ambulando. (It is solved by walking.)', by: 'Latin saying', t: 'walk' },
+  { text: 'All truly great thoughts are conceived while walking.', by: 'Friedrich Nietzsche', t: 'walk' },
+  { text: 'After dinner sit a while, after supper walk a mile.', by: 'English proverb', t: 'walk' },
+  { text: 'The moment my legs begin to move, my thoughts begin to flow.', by: 'Henry David Thoreau', t: 'walk' },
+  { text: 'Garlic makes everything better, including Tuesdays.', by: '', t: 'food' },
+  { text: 'Eat something crunchy today. It’s cheaper than therapy.', by: '', t: 'food' },
+  { text: 'Sinigang fixes most things. Scientists are catching up.', by: '', t: 'food' },
+  { text: 'A sandwich cut in triangles tastes better. {name} has done the research.', by: '', t: 'food' },
+  { text: 'Hummus is a vegetable if you believe hard enough. Bring carrots anyway.', by: '', t: 'food' },
+  { text: 'Put on one song and tidy up until it ends. Sneaky cardio.', by: '', t: 'move' },
+  { text: 'Take the long way back from the water cooler.', by: '', t: 'move' },
+  { text: 'Your chair will still be there in five minutes. Go for a wander.', by: '', t: 'move' },
+  { text: 'Heroes stretch. {name} read that somewhere.', by: '', t: 'move' },
+  { text: 'The phone sleeps in the other room. You sleep in this one.', by: '', t: 'rest' },
+  { text: 'An early night is self-care that costs nothing and has no queue.', by: '', t: 'rest' },
+  { text: 'Nobody has ever written “I wish I’d scrolled more” in a journal.', by: '', t: 'rest' },
+  { text: 'Trees don’t check their height every morning.', by: '', t: 'patience' },
+  { text: '{name} thinks you’re doing better than you think you are.', by: '', t: 'patience' },
+  { text: 'Bread takes time to rise. So do people.', by: '', t: 'patience' },
+  { text: 'Some progress is invisible. Wi-Fi is too, and we trust that.', by: '', t: 'patience' },
+]
 export const MOTIVATION = [
+  ...FRESH,
   { text: 'The journey of a thousand miles begins with one step.', by: 'Lao Tzu', t: 'start' },
   { text: 'Well begun is half done.', by: 'Aristotle', t: 'start' },
-  { text: 'He has half the deed done who has made a beginning.', by: 'Horace', t: 'start' },
   { text: 'Begin, be bold, and venture to be wise.', by: 'Horace', t: 'start' },
-  { text: 'Start where you are. Use what you have. Do what you can.', by: 'Arthur Ashe', t: 'start' },
   { text: 'Do what you can, with what you have, where you are.', by: 'Theodore Roosevelt', t: 'start' },
   { text: 'A year from now you may wish you had started today.', by: 'Karen Lamb', t: 'start' },
   { text: 'The best time to plant a tree was 20 years ago. The second best time is now.', by: 'Chinese proverb', t: 'start' },
@@ -24,21 +96,12 @@ export const MOTIVATION = [
   { text: 'Great works are performed not by strength but by perseverance.', by: 'Samuel Johnson', t: 'steady' },
   { text: 'Perseverance is not a long race; it is many short races one after the other.', by: 'Walter Elliot', t: 'steady' },
   { text: 'Fall seven times, stand up eight.', by: 'Japanese proverb', t: 'steady' },
-  { text: 'Our greatest glory is not in never falling, but in rising every time we fall.', by: 'Oliver Goldsmith', t: 'steady' },
-  { text: 'Energy and persistence conquer all things.', by: 'Benjamin Franklin', t: 'steady' },
-  { text: 'Little strokes fell great oaks.', by: 'Benjamin Franklin', t: 'steady' },
   { text: 'I am a slow walker, but I never walk back.', by: 'Abraham Lincoln', t: 'steady' },
   { text: 'Slow and steady wins the race.', by: 'Aesop', t: 'steady' },
   { text: 'Little by little, a little becomes a lot.', by: 'Tanzanian proverb', t: 'steady' },
-  { text: 'Little by little, one travels far.', by: 'Spanish proverb', t: 'steady' },
   { text: 'The man who moves a mountain begins by carrying away small stones.', by: 'Chinese proverb', t: 'steady' },
-  { text: 'A river cuts through rock, not because of its power, but because of its persistence.', by: 'Jim Watkins', t: 'steady' },
-  { text: 'Nothing in the world can take the place of persistence.', by: 'Calvin Coolidge', t: 'steady' },
   { text: 'Never give up, for that is just the place and time that the tide will turn.', by: 'Harriet Beecher Stowe', t: 'steady' },
-  { text: 'With ordinary talent and extraordinary perseverance, all things are attainable.', by: 'Thomas Fowell Buxton', t: 'steady' },
-  { text: 'Patience and perseverance have a magical effect before which difficulties disappear.', by: 'John Quincy Adams', t: 'steady' },
   { text: 'Don’t watch the clock; do what it does. Keep going.', by: 'Sam Levenson', t: 'steady' },
-  { text: 'It’s not whether you get knocked down; it’s whether you get up.', by: 'Vince Lombardi', t: 'steady' },
   { text: 'The best way out is always through.', by: 'Robert Frost', t: 'steady' },
   { text: 'Life is like riding a bicycle. To keep your balance, you must keep moving.', by: 'Albert Einstein', t: 'steady' },
   { text: 'Kapag may tiyaga, may nilaga. (Where there is patience, there is stew.)', by: 'Filipino proverb', t: 'steady' },
@@ -49,10 +112,7 @@ export const MOTIVATION = [
   { text: 'Success is the sum of small efforts, repeated day in and day out.', by: 'Robert Collier', t: 'habit' },
   { text: 'Motivation is what gets you started. Habit is what keeps you going.', by: 'Jim Ryun', t: 'habit' },
   { text: 'Discipline is the bridge between goals and accomplishment.', by: 'Jim Rohn', t: 'habit' },
-  { text: 'Success is nothing more than a few simple disciplines, practiced every day.', by: 'Jim Rohn', t: 'habit' },
   { text: 'You will never change your life until you change something you do daily.', by: 'John C. Maxwell', t: 'habit' },
-  { text: 'The secret of your future is hidden in your daily routine.', by: 'Mike Murdock', t: 'habit' },
-  { text: 'Small daily improvements over time lead to stunning results.', by: 'Robin Sharma', t: 'habit' },
   { text: 'Every action you take is a vote for the type of person you wish to become.', by: 'James Clear', t: 'habit' },
   { text: 'You do not rise to the level of your goals. You fall to the level of your systems.', by: 'James Clear', t: 'habit' },
   { text: 'Make each day your masterpiece.', by: 'John Wooden', t: 'habit' },
@@ -169,7 +229,7 @@ export function goodDayLine({ net = 0, budget = 0, moved = 0, streakDays = 0, we
   const say = (list) => ({ text: pickBy(list, dayKey).replaceAll('{name}', name), by: '' })
   if (STREAK_MARKS.includes(streakDays)) return say([`${streakDays} days in a row. That’s not luck any more, that’s you.`, `${streakDays} in a row. {name} is telling everyone.`])
   if (budget > 0 && net > budget * 0.4) return say(['Lots left in the bank today. Make sure you’re eating enough: tomorrow, enjoy your full budget.', 'A very light day. Fine once in a while, but your budget is there to be used. Eat well tomorrow.'])
-  if (moved > 0 && net >= 0) return say(['On budget and you moved. That’s the double.', 'You ate well and you moved today. {name} can’t think of anything to add.', 'Food sorted, body moved. A complete day.'])
+  if (moved > 0 && net >= 0) return say(['On budget and you moved. That’s the double.', 'You ate well and you moved today. {name} can’t think of anything to add.', 'Food sorted, body moved. A complete day.', 'Good food, good movement, good night.', 'Ate well, moved well. Sleep will finish the job.', 'You looked after yourself today, twice.', 'Budget kept, muscles used. {name} is taking notes.', 'A day with movement in it is a day well spent.', 'Tick, and tick. Feet up now.', 'That’s what a strong day looks like from the inside: pretty ordinary.', '{name} has filed today under “excellent”.'])
   if (net < 60) return say(['Landed it with almost nothing to spare. Precision work.', 'Right on the line. A perfectly spent budget is a thing of beauty.'])
   if (week?.days >= 5 && week.net > 0) return say([`Another one on budget, and your week is ${fmt(week.net)} kcal under. Tidy.`, `Good day, good week: ${fmt(week.net)} kcal under across the last ${week.days} days.`])
   const q = pickBy(GOOD_DAY, dayKey)
@@ -217,8 +277,6 @@ export const RING_LINES = {
   low: ['Running on fumes 😅 {name} votes for something light next.', 'Nearly there 😅 Something small would fit nicely.', 'The tank’s getting low 😅 {name} suggests a light one.', 'Last little bit 😅 Make it a good one.', 'Almost spent 😅 {name} is eyeing the salad.', 'Just a little left 😅 Go light and you’re golden.'],
 }
 
-// The day's motivation: walks the whole list in a shuffled order that's different on every phone,
-// so no line comes back until all the others have had their day. The day's pick is remembered.
 // Keeps a shuffled order from feeling samey: the same theme never lands two days running, a
 // quote and one of BankCal's own lines take turns where they can, and an author isn't heard
 // from twice within a fortnight. Greedy: for each day, take the first line left that fits.
@@ -234,25 +292,20 @@ export function spread(order, list) {
   return out
 }
 
-export function dailyMotivation(dayKey, list = MOTIVATION, store = typeof localStorage !== 'undefined' ? localStorage : null) {
-  const K = 'bankcal:motive'
-  try {
-    let st = JSON.parse(store?.getItem(K) || 'null')
-    if (st?.day === dayKey && list[st.order?.[st.at]]) return list[st.order[st.at]]
-    if (!st || !Array.isArray(st.order) || st.n !== list.length || st.at + 1 >= st.order.length) {
-      const last = st?.order?.[st.at]
-      const order = list.map((_, i) => i)
-      for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]] }
-      const spreadOut = spread(order, list)
-      if (spreadOut[0] === last && spreadOut.length > 1) [spreadOut[0], spreadOut[1]] = [spreadOut[1], spreadOut[0]] // never the same line two days running
-      st = { order: spreadOut, at: -1, n: list.length }
-    }
-    st = { ...st, at: st.at + 1, day: dayKey }
-    store?.setItem(K, JSON.stringify(st))
-    return list[st.order[st.at]]
-  } catch { return pickBy(list, dayKey) }
+// The day's motivation goes by the date alone, so your phone and your computer always agree, and an
+// app update can't start the list over. The order is mixed once (the same mix everywhere): newest
+// lines first, then the rest, and nothing comes back until every line has had its day.
+const WORDS_FROM = Date.UTC(2026, 11, 25) / 86400000
+const mix = (ids, seed) => { let x = seed; const r = () => ((x = (x * 1103515245 + 12345) % 2147483648) / 2147483648); const o = [...ids]; for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [o[i], o[j]] = [o[j], o[i]] } return o }
+let motiveOrder = null
+export function dailyMotivation(dayKey) {
+  motiveOrder ??= [
+    ...spread(mix(FRESH.map((_, i) => i), 11), MOTIVATION),
+    ...spread(mix(MOTIVATION.slice(FRESH.length).map((_, i) => i + FRESH.length), 23), MOTIVATION),
+  ]
+  const n = motiveOrder.length, d = dayNum(dayKey) - WORDS_FROM
+  return MOTIVATION[motiveOrder[((d % n) + n) % n]]
 }
-
 
 // ───────── A line about you ─────────
 // The morning words react to what you've actually been doing: your streak, yesterday, your week,
@@ -267,7 +320,7 @@ export function personalLine(f, dayKey) {
   if (!f) return null
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dayKey))
   const n = m ? Math.floor(Date.UTC(+m[1], +m[2] - 1, +m[3]) / 86400000) : 0
-  const one = (list) => list[n % list.length]
+  const one = (list) => list[n % list.length] // for the one-off moments
   const done = (text) => ({ text: text.replaceAll('{name}', f.name || 'Your buddy'), by: '', personal: true })
   // moments that only come once: these always get the morning
   if (f.daysIn >= 1 && f.daysIn <= 3) return done(one([`Day ${f.daysIn}. The only job this week is to log what you eat. That’s it.`, `Day ${f.daysIn}. No rules to learn yet: eat normally, log it, see what you notice.`]))
@@ -275,24 +328,28 @@ export function personalLine(f, dayKey) {
   if (STREAK_MARKS.includes(f.streakDays)) return done(one([`${f.streakDays} days in a row on budget. {name} has started bragging about you.`, `${f.streakDays} days in a row. At this point it’s just who you are.`]))
   if ([7, 30, 50, 100, 150, 200, 365].includes(f.daysIn)) return done(`Day ${f.daysIn} with {name}. You’ve logged on ${f.daysLogged} of them. That’s the habit that does the work.`)
   if (f.goalLeft > 0 && f.goalLeft <= 1) return done(`Only ${kg1(f.goalLeft)} kg to your goal. You can see it from here.`)
-  // everything else takes turns
+  // everything else takes turns: each fact brings several wordings, and moves on to the next one
+  // every time its turn comes round, so the same sentence is weeks apart
   const c = []
-  if (f.streakDays >= 2) c.push(one([`${f.streakDays} days in a row on budget. Today could be ${f.streakDays + 1}.`, `You’re on a ${f.streakDays}-day run. {name} is quietly impressed.`, `${f.streakDays} in a row and counting. Same again today?`]))
-  if (f.yNet != null && f.yNet >= 90) c.push(one([`Yesterday closed ${fmt(f.yNet)} kcal under budget. That’s about ${under(TREATS, f.yNet)} left in the bank.`, `You finished yesterday with ${fmt(f.yNet)} kcal to spare. Nicely judged.`]))
-  else if (f.yNet != null && f.yNet >= 0) c.push(one(['Yesterday landed right on budget. Neatly done.', 'You spent yesterday’s budget almost to the calorie. Precision work.']))
-  else if (f.yNet != null) c.push(one(['Yesterday was a well-fed day. Today’s budget is brand new and doesn’t know a thing about it.', 'Fresh budget, clean slate. Yesterday has already forgotten itself.', '{name} enjoyed yesterday. Today is a normal day, and normal days are the whole plan.']))
-  if (f.ySteps >= 8000) c.push(one([`${fmt(f.ySteps)} steps yesterday. Your shoes would like a word of thanks.`, `You walked ${fmt(f.ySteps)} steps yesterday. That’s roughly ${Math.round(f.ySteps / 1300)} km on foot.`]))
-  if (f.yWorkouts > 0) c.push(one(['You trained yesterday. Whatever feels a bit sore today is proof.', 'Yesterday’s workout is still working for you this morning. Muscles rebuild while you rest.']))
-  if (f.weekLogged >= 4 && f.weekWithin >= f.weekLogged - 1) c.push(one([`${f.weekWithin} of your last ${f.weekLogged} logged days on budget. That’s a pattern, not luck.`, `This week: ${f.weekWithin} days out of ${f.weekLogged} on budget. Whatever you’re doing, keep doing it.`]))
-  if (f.weekWorkouts >= 3) c.push(one([`${f.weekWorkouts} workouts in the last week. Strong is becoming a habit.`, `${f.weekWorkouts} workouts this week. {name} is getting tired just watching.`]))
-  if (f.lostKg >= 0.5) c.push(one([`${kg1(f.lostKg)} kg down since you started. That’s like putting down ${under(CARRIED, f.lostKg)}.`, `You’re carrying ${kg1(f.lostKg)} kg less than when you started. Your knees have noticed.`]))
-  if (f.goalPct >= 25 && f.goalPct < 100) c.push(`${f.goalPct}% of the way to your goal. ${f.goalPct >= 75 ? 'The home stretch.' : f.goalPct >= 50 ? 'More behind you than ahead.' : 'A proper chunk already done.'}`)
-  if (f.trainToday) c.push(one(['It’s one of your training days. Even the short version counts.', 'Training day. Ten minutes is a real workout. So is the full session.']))
-  if (f.weekday === 5) c.push('It’s Friday. Enjoy the weekend food, log it anyway, and let the week’s average do its job.')
-  if (f.weekday === 1) c.push('Monday. Nothing to fix from the weekend. Just a normal breakfast and off you go.')
+  const s = f.streakDays, y = f.yNet
+  if (s >= 2) c.push([`${s} days in a row on budget. Today could be ${s + 1}.`, `You’re on a ${s}-day run. {name} is quietly impressed.`, `${s} in a row and counting. Same again today?`, `${s} good days, back to back. Look at you.`, `The streak stands at ${s}. {name} is keeping the scoreboard dusted.`, `${s} days running. It’s starting to look easy.`])
+  if (y != null && y >= 90) c.push([`Yesterday closed ${fmt(y)} kcal under budget. That’s about ${under(TREATS, y)} left in the bank.`, `You finished yesterday with ${fmt(y)} kcal to spare. Nicely judged.`, `${fmt(y)} kcal still in the bank when yesterday ended. Smooth.`, `Yesterday had room for ${under(TREATS, y)} and you didn’t need it.`, `Yesterday: done, dusted, and ${fmt(y)} kcal to the good.`])
+  else if (y != null && y >= 0) c.push(['Yesterday landed right on budget. Neatly done.', 'You spent yesterday’s budget almost to the calorie. Precision work.', 'Yesterday came in right on the line. {name} did a slow clap.'])
+  else if (y != null) c.push(['Yesterday was a well-fed day. Today’s budget is brand new and doesn’t know a thing about it.', 'Fresh budget, clean slate. Yesterday has already forgotten itself.', '{name} enjoyed yesterday. Today is a normal day, and normal days are the whole plan.', 'Yesterday was tasty. Today is Today. Carry on.'])
+  if (f.ySteps >= 8000) c.push([`${fmt(f.ySteps)} steps yesterday. Your shoes would like a word of thanks.`, `You walked ${fmt(f.ySteps)} steps yesterday. That’s roughly ${Math.round(f.ySteps / 1300)} km on foot.`, `${fmt(f.ySteps)} steps yesterday. {name} got tired reading that.`, `Yesterday’s walk: about ${Math.round(f.ySteps / 1300)} km. No petrol used.`])
+  if (f.yWorkouts > 0) c.push(['You trained yesterday. Whatever feels a bit sore today is proof.', 'Yesterday’s workout is still working for you this morning. Muscles rebuild while you rest.', 'You moved yesterday, and your body kept the souvenir.', 'Yesterday you trained. Today you get to feel smug about it.', 'Muscles worked yesterday, muscles growing today. Eat some protein.'])
+  if (f.weekLogged >= 4 && f.weekWithin >= f.weekLogged - 1) c.push([`${f.weekWithin} of your last ${f.weekLogged} logged days on budget. That’s a pattern, not luck.`, `This week: ${f.weekWithin} days out of ${f.weekLogged} on budget. Whatever you’re doing, keep doing it.`, `${f.weekWithin} out of ${f.weekLogged} this week. {name} would frame that.`, `A ${f.weekWithin}-out-of-${f.weekLogged} week. Quietly excellent.`])
+  if (f.weekWorkouts >= 3) c.push([`${f.weekWorkouts} workouts in the last week. Strong is becoming a habit.`, `${f.weekWorkouts} workouts this week. {name} is getting tired just watching.`, `${f.weekWorkouts} workouts in seven days. Future you says thanks.`, `Your week had ${f.weekWorkouts} workouts in it. That’s more than most calendars manage.`])
+  if (f.lostKg >= 0.5) c.push([`${kg1(f.lostKg)} kg down since you started. That’s like putting down ${under(CARRIED, f.lostKg)}.`, `You’re carrying ${kg1(f.lostKg)} kg less than when you started. Your knees have noticed.`, `${kg1(f.lostKg)} kg lighter than day one. Every staircase agrees.`, `Since you started: ${kg1(f.lostKg)} kg down, and still enjoying your food. That’s the good way to do it.`])
+  if (f.goalPct >= 25 && f.goalPct < 100) c.push([`${f.goalPct}% of the way to your goal. ${f.goalPct >= 75 ? 'The home stretch.' : f.goalPct >= 50 ? 'More behind you than ahead.' : 'A proper chunk already done.'}`, `Goal progress: ${f.goalPct}%. {name} is colouring in the bar.`])
+  if (f.trainToday) c.push(['It’s one of your training days. Even the short version counts.', 'Training day. Ten minutes is a real workout. So is the full session.', 'Training day. {name} has already warmed up by watching you.', 'A workout is on the plan today. Put the shoes where you’ll trip over them.'])
+  if (f.weekday === 5) c.push(['It’s Friday. Enjoy the weekend food, log it anyway, and let the week’s average do its job.', 'Friday. The week did its thing, now let the weekend do its thing.', 'Friday already. Something nice for dinner?'])
+  if (f.weekday === 1) c.push(['Monday. Nothing to fix from the weekend. Just a normal breakfast and off you go.', 'Monday. Start small: water, breakfast, one good decision.', 'It’s Monday, and {name} is weirdly cheerful about it.'])
   if (!c.length) return null
-  const i = n % (c.length + 1) // the last turn belongs to the day's saying
-  return i < c.length ? done(c[i]) : null
+  const i = n % (c.length + 1) // the last turn is a quiet one: just the quote
+  if (i >= c.length) return null
+  const list = c[i]
+  return done(list[Math.floor(n / (c.length + 1)) % list.length])
 }
 
 // ───────── Lines that do some work ─────────
@@ -315,8 +372,8 @@ export function ringLine(c, dayKey) {
   const has = (m) => meals.includes(m)
   if (spent === 0) {
     if (hour < 11) return pickBy(RING_LINES.full, dayKey).replaceAll('{name}', name)
-    if (hour < 16) return say(['Nothing logged yet. If you’ve eaten, add it now while you remember what it was.', '{name} hasn’t seen any food today. Had breakfast? Pop it in.'])
-    return say([`The whole ${fmt(budget)} is still here. Add what you’ve had today and {name} will do the maths.`, 'A quiet log today. Even a rough entry beats a blank page.'])
+    if (hour < 16) return say(['Nothing logged yet. If you’ve eaten, add it now while you remember what it was.', '{name} hasn’t seen any food today. Had breakfast? Pop it in.', 'Your log is a blank page so far. What was breakfast?', '{name} is listening. What have you had so far?', 'Still empty here. One quick entry gets it rolling.'])
+    return say([`The whole ${fmt(budget)} is still here. Add what you’ve had today and {name} will do the maths.`, 'A quiet log today. Even a rough entry beats a blank page.', 'Nothing in the log yet. A best guess is good enough.', '{name} missed today’s menu. Fill it in?', 'Busy day? Add the big things and call it done.'])
   }
   const c2 = []
   const share = left / budget
@@ -340,7 +397,7 @@ export function ringLine(c, dayKey) {
 export function afterLog({ kind, left = null, budget = null, kcal = 0, hour = 12, steps = 0, name = 'Your buddy' }, key = 0) {
   const one = (list) => list[Math.abs(Math.round(key)) % list.length].replaceAll('{name}', name)
   if (kind === 'steps') return steps > 0 ? `About ${(steps / 1300).toFixed(1)} km on foot today.` : ''
-  if (kind === 'deposit') return one(['Tonight’s sleep just got better.', '{name} felt that one.', 'Done is better than perfect. And that’s done.', 'That’s one for the body and one for the mood.'])
+  if (kind === 'deposit') return one(['Tonight’s sleep just got better.', '{name} felt that one.', 'Done is better than perfect. And that’s done.', 'That’s one for the body and one for the mood.', 'Your heart says thanks. Literally.', 'Logged. Go and drink some water.', 'Nice one. {name} did a little spin.', 'Banked. Feels good, doesn’t it?'])
   if (kind !== 'spend' || left == null || !budget) return ''
   if (left < 0) return one(['A bigger day. No big deal.', '{name} enjoyed that too.'])
   if (left < budget * 0.15) return `Enough left for ${ideaFor(left)}.`

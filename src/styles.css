@@ -1498,12 +1498,6 @@ button.ms:active { transform: scale(0.96); }
   .app.entering .tabbar { animation: rail-in 0.6s var(--ease) 0.4s both; }
   @keyframes rail-in { from { opacity: 0; transform: translate(-30px, -50%); } }
 
-  /* Today: balance on the left, cards on the right */
-  .screen.tab-today { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); column-gap: 36px; align-items: start; max-width: 1040px; margin: 0 auto; }
-  .screen.tab-today > *, .screen.tab-today > .side-col > * { grid-column: 2; max-width: none; margin-left: 0; margin-right: 0; min-width: 0; }
-  .screen.tab-today .large-title { grid-column: 1 / -1; }
-  .screen.tab-today .hero { grid-column: 1; grid-row: 2 / span 4; position: sticky; top: 28px; align-self: start; margin-top: 0; }
-
   /* sheets as centred windows */
   .sheet-wrap { align-items: center; padding: 28px; }
   .sheet { max-width: 560px; max-height: 88dvh; border-radius: 28px; padding-bottom: 24px; animation: win-in 0.3s var(--ease); }
@@ -1523,9 +1517,16 @@ button.ms:active { transform: scale(0.96); }
   .chip:hover, .btn-soft:hover { filter: brightness(0.98); }
   .link-btn:hover { text-decoration: underline; text-underline-offset: 3px; }
 }
-/* short laptop screens: let the balance card scroll normally instead of pinning it */
-@media (min-width: 1024px) and (max-height: 860px) {
-  .screen.tab-today .hero { position: static; }
+/* short laptop windows: the balance card tightens up so it still fits whole and stays put */
+@media (min-width: 1024px) and (max-height: 720px) {
+  .screen.tab-today .hero { padding-top: 16px; padding-bottom: 14px; }
+  .screen.tab-today .hero .ring { zoom: 0.72; }
+  .screen.tab-today .hero .hero-num { margin-top: 8px; }
+  .screen.tab-today .hero .hero-stats { margin-top: 12px; padding-top: 12px; }
+}
+@media (min-width: 1024px) and (max-height: 600px) {
+  .screen.tab-today .hero .ring { zoom: 0.52; }
+  .screen.tab-today .hero .hero-break { display: none; } /* repeats the three numbers above it */
 }
 
 /* + menu: log food or a workout */
@@ -2764,16 +2765,19 @@ body:has(.sheet-wrap) .buddy-cheer { bottom: auto; top: calc(env(safe-area-inset
 .weigh-in:focus-within, .ex-search:focus-within { box-shadow: 0 0 0 2px var(--accent); }
 
 /* ───── Computer (1024px and up) ─────
-   Progress, Train and Settings use the width like Today does: title and main panel on the left,
-   staying put, everything else on the right. */
+   Every tab: title and main panel on the left, never moving while you scroll (top matches the
+   page's own padding, so there's no small slide first), everything else on the right. */
 @media (min-width: 1024px) {
-  .screen:not(.tab-today):has(> .side-col:not(.solo)) { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); column-gap: 36px; align-items: start; max-width: 1040px; margin: 0 auto; }
-  .screen:not(.tab-today):has(> .side-col:not(.solo)) > * { grid-column: 2; min-width: 0; max-width: none; margin-left: 0; margin-right: 0; }
-  .screen:not(.tab-today) > .side-col:not(.solo) { display: block; grid-column: 1; grid-row: 1 / span 200; position: sticky; top: 28px; align-self: start; }
-  .screen:not(.tab-today) > .side-col:not(.solo) > * { max-width: none; margin-left: 0; margin-right: 0; }
+  .screen:has(> .side-col:not(.solo)) { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); column-gap: 36px; align-items: start; max-width: 1040px; margin: 0 auto; }
+  .screen:has(> .side-col:not(.solo)) > * { grid-column: 2; min-width: 0; max-width: none; margin-left: 0; margin-right: 0; }
+  .screen > .side-col:not(.solo) { display: block; grid-column: 1; grid-row: 1 / span 200; position: sticky; top: 36px; align-self: start; }
+  .screen > .side-col:not(.solo) > * { max-width: none; margin-left: 0; margin-right: 0; }
+  .screen { padding-bottom: 28px; } /* no taller than the room the left side leaves, or the very end of the page would nudge it */
   .screen > .side-col[data-loose] { position: static; }
-  .screen:not(.tab-today) > .side-col:not(.solo) + * { margin-top: 0; }
-  .screen:not(.tab-today) > .group-title { margin-left: 4px; }
+  .screen > .side-col:not(.solo) + * { margin-top: 0; }
+  .screen > .group-title { margin-left: 4px; }
+  .screen.tab-today .hero { margin-top: 0; }
+  .screen.tab-today .large-title h1 { font-size: 30px; }
   /* no dock at the bottom here, so nothing needs to fade out behind it */
   body:has(.app)::after, body[data-bg]:not([data-bg='plain']):has(.app)::after { content: none; }
   .toast { bottom: 28px; }
