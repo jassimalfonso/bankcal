@@ -125,6 +125,8 @@ test('the ring line reads the day: time, meals, what is left, steps', async () =
   }
   assert.match(afterLog({ kind: 'spend', left: 1300, budget: 1800, kcal: 500, hour: 8 }), /590 for lunch and 720 for dinner/)
   assert.match(afterLog({ kind: 'steps', steps: 6500 }), /5\.0 km/)
+  // a number that isn't one (a broken entry) must never stop a log: every hour still gives a line or nothing
+  for (let hour = 0; hour < 24; hour++) for (const left of [NaN, -1, 0, 5]) assert.equal(typeof afterLog({ kind: 'spend', left, budget: 1800, kcal: 300, hour }), 'string')
   assert.equal(afterLog({ kind: 'spend', left: null, budget: null }), '')
 })
 

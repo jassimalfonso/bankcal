@@ -173,7 +173,10 @@ export default function AddSheet({ notify, partner, mine, todays, budget, onClos
     const on = () => {
       const full = Math.max(document.documentElement.clientHeight, window.innerHeight)
       const kb = full - v.height > 120 // keyboard is up
-      setView(kb ? { top: v.offsetTop, height: v.height } : null)
+      // only when it really changed: phones fire this many times a second while the keyboard moves,
+      // and redrawing the whole sheet each time made it feel stuck
+      const top = Math.round(v.offsetTop), height = Math.round(v.height)
+      setView((was) => (!kb ? null : was && was.top === top && was.height === height ? was : { top, height }))
     }
     on()
     v.addEventListener('resize', on)
@@ -213,6 +216,8 @@ export default function AddSheet({ notify, partner, mine, todays, budget, onClos
     return [...own, ...built].slice(0, 8)
   }, [name, recent, picked, myFoods, theirs])
 
+  // worked out once per search, not on every redraw
+  const anyStrong = useMemo(() => matchFoods(name).some((m) => m.strong), [name])
   // when changing something already logged today, don't count the old number twice
   // What's already logged on the day being logged to, so a repeat is easy to spot
   const dayEntries = forDay ? mine.filter((e) => e.day === forDay) : todays
@@ -451,7 +456,7 @@ export default function AddSheet({ notify, partner, mine, todays, budget, onClos
           const own = suggestions.filter((f) => f.portion === 'my food' || f.portion === 'your usual' || f.from || (f.seen && !ai.results?.some((r) => r.name === f.name)))
           // nothing in the built-in list matches every word: the online answer is likely the right one,
           // so it goes first and only a few loose matches follow
-          const loose = !picked && name.trim().length >= 3 && !matchFoods(name).some((m) => m.strong)
+          const loose = !picked && name.trim().length >= 3 && !anyStrong
           const rest = suggestions.filter((f) => !own.includes(f) && !f.seen && !f.from).slice(0, loose ? 4 : 8)
           const moreNow = more.q === name.trim() ? more : null
           const GROUPS = [['size', 'Other sizes'], ['style', 'Other styles'], ['brand', 'Restaurants and brands'], [undefined, 'Also']]

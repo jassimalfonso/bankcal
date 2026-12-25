@@ -47,7 +47,14 @@ export function useHold(onHold, ms = 450) {
     onPointerDown: (e) => {
       if (e.button) return
       clearTimeout(st.current.t)
-      st.current = { x: e.clientX, y: e.clientY, fired: false, t: setTimeout(() => { st.current.fired = true; st.current.t = null; guardOn(); buzz(12); cb.current?.() }, ms) }
+      st.current = { x: e.clientX, y: e.clientY, fired: false, t: setTimeout(() => {
+        st.current.fired = true; st.current.t = null; guardOn(); buzz(12)
+        // what the hold opens can cover this button, so the lift may never reach it (a mouse, mostly):
+        // listen on the whole page too, or the next real tap here would be swallowed
+        const s = st.current, lift = () => { window.removeEventListener('pointerup', lift, true); window.removeEventListener('pointercancel', lift, true); setTimeout(() => { s.fired = false }, 80) }
+        window.addEventListener('pointerup', lift, true); window.addEventListener('pointercancel', lift, true)
+        cb.current?.()
+      }, ms) }
     },
     onPointerMove: (e) => { const s = st.current; if (s.t && (Math.abs(e.clientX - s.x) > 10 || Math.abs(e.clientY - s.y) > 10)) clear() },
     onPointerUp: up, onPointerLeave: clear, onPointerCancel: up,

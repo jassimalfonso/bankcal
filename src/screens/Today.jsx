@@ -96,7 +96,7 @@ export default function Today(props) {
     const one = oneServing(e)
     props.logFood?.({ name: one.name, kcal: one.kcal, ...macrosOf(one), meal: mealFor(), ...(e.cat ? { cat: e.cat } : {}), ...(e.serving ? { serving: e.serving } : {}) })
   }
-  const spent = todays.reduce((a, e) => a + e.kcal, 0)
+  const spent = todays.reduce((a, e) => a + (+e.kcal || 0), 0)
   const left = budget != null ? budget - spent : null
   const party = !!props.party
   const over = !party && left != null && left < 0

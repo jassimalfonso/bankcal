@@ -357,7 +357,7 @@ export function personalLine(f, dayKey) {
 // what's left, steps, training) and says the most useful true thing, with real numbers.
 // It changes through the day. Never a telling-off: a bigger day keeps its light lines.
 const LIGHT_IDEAS = [[400, 'a proper plate: grilled chicken, rice and veg'], [250, 'eggs on toast or a bowl of soup'], [150, 'yoghurt and fruit'], [80, 'a banana or a boiled egg'], [0, 'a cup of tea']]
-const ideaFor = (kcal) => LIGHT_IDEAS.find(([n]) => kcal >= n)[1]
+const ideaFor = (kcal) => (LIGHT_IDEAS.find(([n]) => kcal >= n) ?? LIGHT_IDEAS.at(-1))[1] // never fails, even on a number that isn't one
 const dayNum = (dayKey) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dayKey)); return m ? Math.floor(Date.UTC(+m[1], +m[2] - 1, +m[3]) / 86400000) : 0 }
 const round10 = (n) => Math.round(n / 10) * 10
 

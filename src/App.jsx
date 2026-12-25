@@ -233,7 +233,9 @@ function Bank({ user }) {
     clearTimeout(receiptTimer.current)
     const left0 = budgetRef.current
     const left = left0 == null ? null : kind === 'spend' ? left0 - kcal : left0 + kcal
-    const more = afterLog({ kind, left, budget: budgetNow.current, kcal, hour: new Date().getHours(), steps: kind === 'steps' ? +(String(what).match(/([\d,]+) (?:steps )?today/)?.[1] ?? '0').replace(/,/g, '') : 0, name: nameRef.current }, Date.now() / 1000)
+    // the extra line is a nicety: it must never get in the way of the log itself
+    let more = ''
+    try { more = afterLog({ kind, left, budget: budgetNow.current, kcal, hour: new Date().getHours(), steps: kind === 'steps' ? +(String(what).match(/([\d,]+) (?:steps )?today/)?.[1] ?? '0').replace(/,/g, '') : 0, name: nameRef.current }, Date.now() / 1000) } catch { /* no extra line */ }
     setReceiptMsg({ kind, what, kcal, left, undo, more, key: Date.now() })
     receiptTimer.current = setTimeout(() => setReceiptMsg(null), 4500)
     if (id) { setFresh(id); setTimeout(() => setFresh((f) => (f === id ? null : f)), 2200) }
@@ -274,7 +276,7 @@ function Bank({ user }) {
   // a celebration day has no budget at all: nothing to go over, and the streak simply skips it
   const party = !!dayLog.party
   const budgetFor = (key) => { if (pf.days?.[key]?.party) return null; const b = key === today ? base : (pf.days?.[key]?.base ?? base); return b != null ? b + Math.round(earned(pf.days?.[key], pf.weight).total * share) : null }
-  const spent = todays.reduce((a, e) => a + e.kcal, 0)
+  const spent = todays.reduce((a, e) => a + (+e.kcal || 0), 0)
   budgetRef.current = budget != null && !party ? budget - spent : null
   budgetNow.current = budget != null && !party ? budget : null
   nameRef.current = pf.name
@@ -574,9 +576,8 @@ function Bank({ user }) {
               setAdding(false)
               return
             }
-            logFood(e)
-            setAdding(false)
-            setTab('today')
+            // the sheet always closes, even if something goes wrong while saving
+            try { logFood(e) } finally { setAdding(false); setTab('today') }
           }}
         />
         </ErrorBoundary>
