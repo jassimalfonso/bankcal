@@ -5,6 +5,7 @@ import Character, { ACCESSORIES } from '../Character'
 import { HabitPicker } from './Habits'
 import { BUILD, VERSION } from '../update'
 import { lastLookup } from '../ai'
+import { lastStop } from '../diag'
 import { PartnerSettings } from './Partner'
 import { BreaksSettings } from './Breaks'
 import { THEMES, BuddyGrid } from './Onboarding'
@@ -462,6 +463,11 @@ export default function Me({ guest, guestLeft, user, profile: p, updateProfile, 
       {(() => {
         const l = lastLookup()
         return l && <p className="foot">Last online {l.kind === 'photo' ? 'photo' : 'food'} lookup: {(l.total / 1000).toFixed(1)} s, of which the AI took {(l.ai / 1000).toFixed(1)} s ({l.model.replace('gemini-', '')}).</p>
+      })()}
+      {(() => {
+        // if the app ever stopped while it was open, what it was doing just before (for fixing it)
+        const f = lastStop()
+        return f && <p className="foot">Last time the app stopped by itself: {new Date(f.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} (version {f.v}). Just before: {f.did.map(([t, w]) => `${w} ${t === 0 ? 'at the end' : `${-t} s before`}`).join(', ')}.</p>
       })()}
     </>
   )

@@ -128,21 +128,35 @@ export function useStore(user) {
   return { profile, entries, updateProfile, setDay, addEntry, removeEntry, updateEntry, resetProgress, deleteAccount }
 }
 
-// Shrink a camera photo to a small JPEG thumbnail so cloud storage stays tiny (~8–15 KB).
-export function compressPhoto(file, max = 280) {
+// Shrink a camera photo to small JPEGs: one per size asked for, biggest first.
+// The photo is opened once and each smaller size is made from the one before, then everything is
+// let go straight away. (A phone photo takes around 50 MB while open. Opening it twice at once,
+// for a few photos in a row, could leave an iPhone with no memory to spare.)
+export function shrinkPhoto(file, sizes = [280]) {
   return new Promise((resolve, reject) => {
     const img = new Image()
     const url = URL.createObjectURL(file)
+    const free = () => { URL.revokeObjectURL(url); img.onload = img.onerror = null; img.src = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==' }
     img.onload = () => {
-      const scale = Math.min(1, max / Math.max(img.width, img.height))
-      const c = document.createElement('canvas')
-      c.width = Math.round(img.width * scale)
-      c.height = Math.round(img.height * scale)
-      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height)
-      URL.revokeObjectURL(url)
-      resolve(c.toDataURL('image/jpeg', 0.68))
+      try {
+        const out = []
+        let from = img, fw = img.naturalWidth || img.width, fh = img.naturalHeight || img.height, prev = null
+        for (const max of [...sizes].sort((a, b) => b - a)) {
+          const scale = Math.min(1, max / Math.max(fw, fh))
+          const c = document.createElement('canvas')
+          c.width = Math.max(1, Math.round(fw * scale)); c.height = Math.max(1, Math.round(fh * scale))
+          c.getContext('2d').drawImage(from, 0, 0, c.width, c.height)
+          out.push([max, c.toDataURL('image/jpeg', 0.68)])
+          if (prev) prev.width = prev.height = 0 // hands the memory back now, not whenever the phone gets round to it
+          from = prev = c; fw = c.width; fh = c.height
+        }
+        if (prev) prev.width = prev.height = 0
+        free()
+        resolve(sizes.map((m) => out.find(([k]) => k === m)[1]))
+      } catch (e) { free(); reject(e) }
     }
-    img.onerror = reject
+    img.onerror = (e) => { free(); reject(e) }
     img.src = url
   })
 }
+export const compressPhoto = (file, max = 280) => shrinkPhoto(file, [max]).then(([one]) => one)

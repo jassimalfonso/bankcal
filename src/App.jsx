@@ -16,6 +16,7 @@ import ErrorBoundary from './ErrorBoundary'
 import { applyUpdate, onUpdateReady } from './update'
 import { WEEKDAYS, myWorkouts, partnerWorkouts, sameDose, withMoreSets } from './training'
 import { afterLog, personalLine } from './motivation'
+import { crumb } from './diag'
 
 const DEMO = import.meta.env.MODE === 'demo'
 import { weightCheck, fmtSleep, sleepHours, weighInReport, goalProgress, startOf, weekSummary, burnShare, weekBalance, vacationOn, partnerProgress, dailyBudget, dayKey, earned, fmt, isBedtime, isBirthday, isWindDown, logicalDayKey, streak, streakInfo, describeWorkout, DEFAULT_BED, workoutKcal, WORKOUTS } from './calc'
@@ -348,6 +349,7 @@ function Bank({ user }) {
       return
     }
     const id = store.addEntry({ ...e, day: today })
+    crumb('food saved')
     receipt({ kind: 'spend', what: e.name, kcal: e.kcal, id, undo: () => store.removeEntry(id) })
   }
   // Close my day: available any time once something is logged; can be reopened

@@ -7,6 +7,8 @@ import ErrorBoundary from './ErrorBoundary'
 import { startUpdates } from './update'
 import { startKeyboardHelp } from './keyboard'
 import { startSound } from './sound'
+import { startDiag } from './diag'
+import { VERSION } from './update'
 import { BUDDIES, Buddy } from './buddies'
 import Move, { MOVES } from './Moves'
 import Character, { ACCESSORIES } from './Character'
@@ -14,6 +16,7 @@ import Character, { ACCESSORIES } from './Character'
 startUpdates()
 startKeyboardHelp()
 startSound()
+startDiag(VERSION)
 
 // demo only: ?buddies shows every buddy big, in each mood (for design checks)
 const gallery = import.meta.env.MODE === 'demo' && location.search.includes('buddies')

@@ -79,14 +79,19 @@ export function play(name) {
 }
 
 // Phones keep sound locked until a real tap. iPhones only accept the END of a tap
-// (finger lifted / click), so we listen to every kind of touch, and keep listening,
-// because iPhones also put the sound back to sleep when the app goes to the background.
+// (finger lifted / click), so we listen to every kind of touch.
+// The sound is woken once, on the first tap. After that the phone is only asked again when a sound
+// is actually waiting to play: iPhones put sound to sleep after the camera, a call or a trip to
+// another app, and asking them to wake it on every single tap and keypress did nothing useful.
+let unlocked = false
 function wake() {
   const AC = window.AudioContext || window.webkitAudioContext
   if (!AC) return
   try {
+    const due = waiting && Date.now() - waiting.at < 60000
+    if (unlocked && !due) { waiting = null; return }
     ctx ??= new AC()
-    const go = () => { if (ctx.state !== 'running') return; if (waiting && Date.now() - waiting.at < 60000 && soundOn()) { const w = waiting; waiting = null; run(w.name) } else waiting = null }
+    const go = () => { if (ctx.state !== 'running') return; unlocked = true; if (waiting && Date.now() - waiting.at < 60000 && soundOn()) { const w = waiting; waiting = null; run(w.name) } else waiting = null }
     if (ctx.state === 'running') go(); else ctx.resume().then(go).catch(() => {})
   } catch { /* ignore */ }
 }
@@ -94,12 +99,12 @@ function wake() {
 export function startSound() {
   if (typeof window === 'undefined') return
   for (const ev of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(ev, wake, { passive: true, capture: true })
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && ctx && ctx.state !== 'running') ctx.resume().catch(() => {}) })
 }
 
 // For the "Play a sound" button in Settings: says whether this phone let the sound through
 export async function testSound() {
-  try { wake(); await ctx?.resume() } catch { /* ignore */ }
+  // (never waits for ever: a phone that won't wake its sound just says so)
+  try { unlocked = false; wake(); await Promise.race([ctx?.resume(), new Promise((ok) => setTimeout(ok, 1500))]) } catch { /* ignore */ }
   if (!ctx) return 'unsupported'
   if (ctx.state !== 'running') return 'blocked'
   run('win')

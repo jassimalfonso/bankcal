@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { CATS, catById, catOf, keyOf as catKey } from '../foodCats'
-import { compressPhoto } from '../store'
+import { shrinkPhoto } from '../store'
+import { crumb } from '../diag'
 import { dayKey, macrosOf, fmt, mealFor } from '../calc'
 import { searchFoods } from '../foods'
 import { askFood, cleanFoods, warmFood } from '../ai'
@@ -163,6 +164,7 @@ export default function AddSheet({ notify, partner, mine, todays, budget, onClos
   // the name box grows with the text (for phones that can't size it themselves)
   useEffect(() => { const el = inputRef.current; if (!el || CSS.supports?.('field-sizing', 'content')) return; el.style.height = 'auto'; el.style.height = `${Math.min(140, el.scrollHeight + 4)}px` }, [name])
   useEffect(() => { warmFood() }, []) // wake the online search while the person is still typing
+  useEffect(() => { crumb(editing ? 'food sheet (edit)' : peek ? 'food sheet (check)' : 'food sheet'); return () => crumb('food sheet closed') }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Keep the sheet inside the part of the screen the keyboard leaves visible (iPhone),
   // so the results under the search box are never hidden behind the keyboard.
@@ -246,6 +248,7 @@ export default function AddSheet({ notify, partner, mine, todays, budget, onClos
     setName(f.name)
     setKcal(String(f.kcal))
     setPicked(true)
+    crumb('food picked')
     setLook({ busy: false, msg: '' })
     setBase({ kcal: f.kcal, portion: f.portion, cat: f.cat, ...(f.per100 ? { per100: f.per100 } : {}), ...(f.from ? { from: f.from, own: f.kcal, serving: f.serving || realPortion(f.portion), whole: f.whole } : {}), ...(f.full > 0 && Math.abs(f.full - f.kcal) >= 5 ? { full: f.full, own: f.kcal, from: f.from, fullPortion: f.fullPortion, listed: f.listed, serving: f.serving || realPortion(f.portion) } : {}) })
     setServing(f.serving || realPortion(f.portion))
@@ -295,7 +298,9 @@ export default function AddSheet({ notify, partner, mine, todays, budget, onClos
     if (onlineCache.has(k)) { setAi({ busy: false, err: '', results: onlineCache.get(k), items: null, confidence: '' }); return }
     setAi({ busy: true, err: '', results: null, items: null, confidence: '' })
     try {
+      crumb('search sent')
       const j = await askFood({ mode: 'search', q })
+      crumb('search answered')
       const found = cleanFoods(j.results)
       if (!j.db) keepOnline(k, found) // database stand-ins aren't kept or shared: the AI answer is better when it's back
       if (asked.current !== k) return // they kept typing; a newer search is on its way
@@ -338,7 +343,9 @@ export default function AddSheet({ notify, partner, mine, todays, budget, onClos
     if (!f) return
     try {
       // 1024 px keeps small print on packets readable
-      const [thumb, big] = await Promise.all([compressPhoto(f), compressPhoto(f, 1024)])
+      crumb('photo chosen')
+      const [big, thumb] = await shrinkPhoto(f, [1024, 280])
+      crumb('photo shrunk')
       setPhoto(thumb)
       lastPhoto.current = big
       // a barcode in the photo: the product's own label numbers, no estimating (Android reads it on the phone)
@@ -373,7 +380,9 @@ export default function AddSheet({ notify, partner, mine, todays, budget, onClos
     const t = setTimeout(() => setSlow(true), 10000)
     try {
       setAi({ busy: true, err: '', results: null, items: null, confidence: '' })
+      crumb('photo sent')
       const j = await askFood({ mode: 'photo', image: big })
+      crumb('photo answered')
       if (showPack(j.pack)) return // the AI read a barcode in the photo and the product was found
       const total = Math.round(Number(String(j.kcal ?? '').replace(/[^\d.]/g, '')))
       if (!Number.isFinite(total) || total <= 0) throw new Error('Couldn’t spot food or a calorie label in that photo. Type it in instead.')
@@ -403,6 +412,7 @@ export default function AddSheet({ notify, partner, mine, todays, budget, onClos
 
   function save() {
     if (!valid) return
+    crumb(photo ? 'spend pressed (photo)' : picked ? 'spend pressed (picked)' : 'spend pressed (typed)')
     const nm = name.trim()
     const cat = catOf({ name: nm, cat: picked ? base?.cat : undefined }, cats)
     const sv = serving.trim().slice(0, 30)

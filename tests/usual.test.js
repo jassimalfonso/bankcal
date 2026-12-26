@@ -177,3 +177,15 @@ test('the line about you: weeks before the same sentence comes back', async () =
   for (let i = 0; i < 120; i++) { const t = personalLine(f, day(i))?.text; if (!t) continue; assert.doesNotMatch(t, /undefined|NaN|\{name\}/); if (last[t] != null) gap = Math.min(gap, i - last[t]); last[t] = i }
   assert.ok(gap >= 28, `same line after ${gap} days`)
 })
+
+test('flight recorder: only a stop while something was being done counts', async () => {
+  const { readStop } = await import('../src/diag.js')
+  const now = 1_000_000_000
+  const run = (o) => readStop({ v: '1.0.0', vis: 'visible', beat: now - 60000, crumbs: [[now - 62000, 'food sheet'], [now - 60500, 'spend pressed (typed)']], ...o }, now)
+  assert.equal(run().did.at(-1)[1], 'spend pressed (typed)') // died on screen, half a second after Spend
+  assert.equal(run().did.at(-1)[0], -0.5)
+  assert.equal(run({ vis: 'hidden' }), null) // put away normally
+  assert.equal(run({ beat: now - 1000 }), null) // a quick reload, not a freeze
+  assert.equal(run({ crumbs: [[now - 400000, 'food sheet']] }), null) // sat idle, then the phone closed it
+  assert.equal(readStop(null, now), null)
+})
